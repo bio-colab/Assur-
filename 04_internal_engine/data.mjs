@@ -64,7 +64,10 @@ export function project(k) {
     NORTH_TERRACE: polygon(f.northern_terrace_polygon_meters),
     GATE_OPENINGS: gates.flatMap((id) => {
       const g = lookup(id).geometry_and_orientation;
-      return g.portals.map((p) => ({ ...p, id, span: g.passage_width_m / 10, rot: g.azimuth_deg }));
+      return g.portals.map((p) => ({
+        ...p, id, span: g.passage_width_m / 10, rot: g.azimuth_deg,
+        d: lookup(id).dimensions_meters.depth_m / 10,
+      }));
     }),
     GRADING_CENTRES: Object.fromEntries(
       grading.map((id) => {

@@ -6,7 +6,8 @@
 // DATA_MODEL.claims(id), DATA_MODEL.finds(id), DATA_MODEL.inscriptions(id),
 // DATA_MODEL.phases(id), DATA_MODEL.fabricZones, DATA_MODEL.cityElements,
 // DATA_MODEL.lodLevel(distanceUnits), DATA_MODEL.smokeSources(),
-// DATA_MODEL.atmosphereVisible(state, lod).
+// DATA_MODEL.atmosphereVisible(state, lod),
+// DATA_MODEL.streetEdgeStones(element, portals).
 function buildModel(atlas) {
   const group = (entries) => {
     const map = new Map();
@@ -103,6 +104,41 @@ function buildModel(atlas) {
     atmosphereVisible(state, lod) {
       return !!state && !state.certaintyOn && !state.historic &&
         state.renderMode !== "ruins" && lod < 3;
+    },
+    // Street edge stones [licence emphasis] as pure geometry, so Node
+    // tests own the placement and the viewer only builds boxes. Stones
+    // are kept out of every gate portal's clearance box (passage span
+    // and gate depth, plus 0.25 margin): the Mushlalu landing path
+    // starts at the gate centre, so its east stones landed inside the
+    // passage itself (across 0.156/0.174 < span/2 0.25, tops exactly
+    // at the portal-ray height) and blocked Elias's walking portal
+    // check in CI (1.29.4). A gate threshold stays clear; the flat
+    // street ribbon and edge lines still cross at ground level.
+    streetEdgeStones(el, portals) {
+      const inClearance = (x, z) => (portals || []).some((p) => {
+        const a = (p.rot * Math.PI) / 180;
+        const dx = x - p.x, dz = z - p.z;
+        const along = dx * Math.sin(a) - dz * Math.cos(a);
+        const across = dx * Math.cos(a) + dz * Math.sin(a);
+        return Math.abs(along) <= p.d / 2 + 0.25 &&
+          Math.abs(across) <= p.span / 2 + 0.25;
+      });
+      const out = [];
+      for (let i = 0; i < el.path.length - 1; i++) {
+        const [x1, z1] = el.path[i], [x2, z2] = el.path[i + 1];
+        const len = Math.hypot(x2 - x1, z2 - z1);
+        const nx = -(z2 - z1) / len, nz = (x2 - x1) / len;
+        const n = Math.max(2, Math.floor(len / 0.8));
+        for (let k = 0; k <= n; k++) {
+          const t = k / n, x = x1 + (x2 - x1) * t, z = z1 + (z2 - z1) * t;
+          for (const side of [-1, 1]) {
+            const ex = x + nx * side * (el.width / 2 + 0.05);
+            const ez = z + nz * side * (el.width / 2 + 0.05);
+            if (!inClearance(ex, ez)) out.push({ x: ex, z: ez, rot: t * 3 + side });
+          }
+        }
+      }
+      return out;
     },
   };
 }

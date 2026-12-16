@@ -245,21 +245,13 @@ const CITY_DETAIL_KINDS = new Set(["ships", "vegetation", "market", "workshops",
         grp.add(ribbon(off, 0.09, edgeMat, 0.09));
       }
       const edgeStone = stdMat({ color: 0xd8c9a4, roughness: 0.95 });
-      for (let i = 0; i < el.path.length - 1; i++) {
-        const [x1, z1] = el.path[i], [x2, z2] = el.path[i + 1];
-        const len = Math.hypot(x2 - x1, z2 - z1);
-        const nx = -(z2 - z1) / len, nz = (x2 - x1) / len;
-        const n = Math.max(2, Math.floor(len / 0.8));
-        for (let k = 0; k <= n; k++) {
-          const t = k / n, x = x1 + (x2 - x1) * t, z = z1 + (z2 - z1) * t;
-          for (const side of [-1, 1]) {
-            const ex = x + nx * side * (el.width / 2 + 0.05);
-            const ez = z + nz * side * (el.width / 2 + 0.05);
-            grp.add(box(0.2, 0.14, 0.2, edgeStone, ex,
-              getSurfaceElevation(ex, ez) + 0.1, ez, t * 3 + side));
-          }
-        }
-      }
+      // Placement is pure loader geometry: stones stay out of every
+      // gate portal's clearance box, so a street that starts at a gate
+      // centre (Mushlalu landing, processional street) never drops a
+      // boulder in the passage (CI portal check, 1.29.4).
+      for (const s of DATA_MODEL.streetEdgeStones(el, GATE_OPENINGS))
+        grp.add(box(0.2, 0.14, 0.2, edgeStone, s.x,
+          getSurfaceElevation(s.x, s.z) + 0.1, s.z, s.rot));
     }
     else if (el.kind === "canal")
       grp.add(ribbon(el.path, el.width,

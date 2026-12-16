@@ -66,6 +66,9 @@ const rasters = ["ashur-map@2x.jpg", "abb-10_big.png", "assur-nord.png"].map((na
     b64 = readFileSync(file("../05_reference_maps_and_reviews/maps/" + name)).toString("base64");
   } catch {
     b64 = read("../05_reference_maps_and_reviews/maps/" + name + ".b64").replace(/\s/g, "");
+    // Restore the canonical binary so tests and tools that read the map
+    // files directly work in text-only checkouts (CI, connector snapshot).
+    writeFileSync(file("../05_reference_maps_and_reviews/maps/" + name), Buffer.from(b64, "base64"));
   }
   return "data:image/" + ["jpeg", "png", "webp"][i] + ";base64," + b64;
 });

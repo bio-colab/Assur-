@@ -47,24 +47,43 @@ test("atmosphere visibility leaves certainty, ruins, plan and far LOD", () => {
   const base = { certaintyOn: false, historic: false, renderMode: "reconstruct" };
   assert.equal(m.atmosphereVisible(base, 0), true);
   assert.equal(m.atmosphereVisible(base, 1), true);
-  assert.equal(m.atmosphereVisible(base, 2), false); // far LOD
+  assert.equal(m.atmosphereVisible(base, 2), true); // far zoom: smoke stays
+  assert.equal(m.atmosphereVisible(base, 3), false); // beyond orbit range
   assert.equal(m.atmosphereVisible({ ...base, certaintyOn: true }, 0), false);
   assert.equal(m.atmosphereVisible({ ...base, historic: true }, 0), false);
   assert.equal(m.atmosphereVisible({ ...base, renderMode: "ruins" }, 0), false);
 });
 
-test("midday is the initial light and the golden hour remains available", () => {
+test("golden hour is the tagged licence default, midday stays selectable", () => {
   const scene = read("04_internal_engine/src/viewer/scene.js");
   assert.match(scene, /golden: \{\s*\n\s*tag: "licence"/);
   assert.match(scene, /midday: \{\s*\n\s*tag: "licence"/);
   assert.match(scene, /applySunPreset\(UI\.sunPreset\)/);
   assert.match(scene, /sky-gradient-licence/);
   const state = read("04_internal_engine/src/ui/state.js");
-  assert.match(state, /sunPreset: "midday"/);
+  assert.match(state, /sunPreset: "golden"/);
   const materials = read("04_internal_engine/src/viewer/materials.js");
   for (const name of ["riverDeep", "smokeGrey", "skyHorizonGolden", "skyZenith"])
     assert.match(materials, new RegExp(name + ': \\{ hex: 0x[0-9a-f]+, tag: "licence" \\}'), name);
   assert.match(materials, /palmGreen: \{ hex: 0x[0-9a-f]+, tag: "inferred" \}/);
+});
+
+test("sun presets genuinely differ: midday brighter/higher, golden fill readable", () => {
+  const scene = read("04_internal_engine/src/viewer/scene.js");
+  const preset = (name) => {
+    const block = scene.match(new RegExp(name + ": \\{([\\s\\S]*?)\\n  \\},"))[1];
+    const num = (k) => Number(block.match(new RegExp(k + ": ([0-9.]+)"))[1]);
+    return {
+      sun: num("sunIntensity"), hemi: num("hemiIntensity"),
+      exposure: num("exposure"),
+      y: Number(block.match(/sunPos: \[-?\d+, (\d+),/)[1]),
+    };
+  };
+  const g = preset("golden"), m = preset("midday");
+  assert.ok(m.sun > g.sun, "midday sun must exceed golden (was weaker: toggle looked inert)");
+  assert.ok(m.y > g.y * 2, "midday sun much higher");
+  assert.ok(g.hemi >= 0.9 && g.exposure >= 1.15, "golden shadow side readable");
+  assert.ok(m.hemi >= 1.0, "midday bright neutral fill");
 });
 
 test("bank greenery and shore boats are anchored, era 4, east stays fields", () => {

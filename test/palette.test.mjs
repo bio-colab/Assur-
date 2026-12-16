@@ -63,3 +63,31 @@ test("DATA.md declares palette tags and caveats", () => {
   assert.match(data, /تبييض البيوت الشامل غير/);
   assert.match(data, /لا أرجواني موركس في السوق/);
 });
+
+test("visual polish 1.27: continuous glaze, craft in water, lime ~1/8", () => {
+  const monuments = read("04_internal_engine/src/viewer/monuments.js");
+  const cityJs = read("04_internal_engine/src/viewer/city.js");
+  const fabricJs = read("04_internal_engine/src/viewer/fabric.js");
+  const state = read("04_internal_engine/src/ui/state.js");
+  const iface = read("04_internal_engine/src/ui/interface.js");
+  // Continuous bands along Ashur long walls; detached slab gone.
+  assert.match(monuments, /glazeBand\(o\.w - 0\.4/);
+  assert.ok(!monuments.includes("addBox(recGrp, 2.2, 0.42, 0.22"), "no detached slab");
+  assert.match(monuments, /Math\.sign\(z\) \* 0\.22/); // Tabira flush on arch faces
+  // Merlons centred on wall thickness.
+  assert.match(monuments, /addCrenellations\(recGrp, o\.w, o\.d, baseY \+ o\.h, mTemp, o\.id, wt \/ 2\)/);
+  // Quffa double-sided with solid floor; tapered boat hull.
+  assert.match(cityJs, /hullMat\.side = THREE\.DoubleSide/);
+  assert.match(cityJs, /solid inner floor/);
+  assert.match(cityJs, /taper bow\/stern/);
+  // All 7 craft east of the quay line (quay x 51..60 at z 11..34).
+  const craft = city.elements.filter((e) => e.kind === "ships").flatMap((e) => e.items);
+  assert.equal(craft.length, 7);
+  for (const c of craft) assert.ok(c.x > 50, "craft in water x=" + c.x);
+  // Lime hash ~1/8 and darker parapet rim.
+  assert.match(fabricJs, /hash < 0\.125/);
+  assert.match(fabricJs, /multiplyScalar\(0\.78\)/);
+  // Default opening mode is reconstruction, applied explicitly.
+  assert.match(state, /renderMode: "reconstruct"/);
+  assert.match(iface, /showGeneral\("reconstruct"\);/);
+});

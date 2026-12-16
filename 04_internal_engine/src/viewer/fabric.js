@@ -32,25 +32,29 @@ const fabricZoneMeshes = new Map();
       dummy.rotation.set(0, b.rot, 0);
       // Walls stop below the parapet so total height is unchanged.
       dummy.position.set(b.x, y, b.z);
-      dummy.scale.set(b.w, b.h - 0.09, b.d);
+      dummy.scale.set(b.w, b.h - 0.14, b.d);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
       // Parapet rim: slightly proud slab; roof slab inset below its top.
-      dummy.position.set(b.x, y + b.h - 0.09, b.z);
-      dummy.scale.set(b.w + 0.03, 0.09, b.d + 0.03);
+      dummy.position.set(b.x, y + b.h - 0.14, b.z);
+      dummy.scale.set(b.w + 0.08, 0.14, b.d + 0.08);
       dummy.updateMatrix();
       rim.setMatrixAt(i, dummy.matrix);
-      dummy.position.set(b.x, y + b.h - 0.07, b.z);
+      dummy.position.set(b.x, y + b.h - 0.1, b.z);
       dummy.scale.set(Math.max(b.w - 0.14, 0.1), 0.03, Math.max(b.d - 0.14, 0.1));
       dummy.updateMatrix();
       roof.setMatrixAt(i, dummy.matrix);
       // Deterministic per-block tint variation from position (no RNG here).
       const v = 0.88 + 0.2 * Math.abs(Math.sin(b.x * 12.9898 + b.z * 78.233));
-      const lime = Math.abs(Math.sin(b.x * 3.7 - b.z * 9.1)) > 0.92;
-      if (lime) tint.setRGB(1.28, 1.2, 1.04); // selective lime plaster
+      // ~1 in 8 lime-plastered: uniform hash, not a sine threshold
+      // (the old |sin|>0.92 clustered and barely read over the mud map).
+      const hash = Math.abs(Math.sin(b.x * 127.1 + b.z * 311.7) * 43758.5453) % 1;
+      const lime = hash < 0.125;
+      if (lime) tint.setRGB(1.5, 1.42, 1.2); // selective lime plaster
       else tint.setRGB(v, v * 0.97, v * 0.92);
       mesh.setColorAt(i, tint);
-      rim.setColorAt(i, tint);
+      // Parapet rim darker than walls so the roof edge reads at distance.
+      rim.setColorAt(i, tint.clone().multiplyScalar(0.78));
     });
     for (const m of [mesh, rim, roof]) {
       m.castShadow = true;

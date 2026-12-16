@@ -38,13 +38,21 @@ function buildModel(atlas) {
     phases: (id) => (atlas.PHASES.monuments[id] || []),
     finds: (id) => findsBy.get(id) || [],
     inscriptions: (id) => inscriptionsBy.get(id) || [],
-    // LOD by camera distance in engine units (1 unit = 10 m):
-    // 0 near (full detail), 1 mid (fabric + labels), 2 far (fabric off,
-    // labels off) — keeps city-scale views cheap on phones.
+    // LOD by camera distance in engine units (1 unit = 10 m), calibrated
+    // to the actual camera distances in camera.js/views.js: monument
+    // focus 42-155, north view 165, DEFAULT view 213 (landscape) up to
+    // 390 (portrait cap), wheel zoom max 390. The old 55/110 thresholds
+    // sat below every default view, so fabric/city/smoke were hidden at
+    // all times (bug fixed in 1.26.1). Levels: 0 near (<160, focus
+    // views), 1 city (<260, default landscape: everything + labels),
+    // 2 far (<400, default portrait / max zoom-out: fabric, city detail
+    // and smoke stay, ordinary labels drop to avoid clutter),
+    // 3 beyond max orbit distance (detail off; safety only).
     lodLevel(distanceUnits) {
-      if (distanceUnits < 55) return 0;
-      if (distanceUnits < 110) return 1;
-      return 2;
+      if (distanceUnits < 160) return 0;
+      if (distanceUnits < 260) return 1;
+      if (distanceUnits < 400) return 2;
+      return 3;
     },
     // Smoke sources [licence]: a deterministic subset of the housing
     // fabric (every 6th block in fabric.json order, ~56 hearths) plus
@@ -81,7 +89,7 @@ function buildModel(atlas) {
     // far LOD. Pure: state is a plain object, lod from lodLevel().
     atmosphereVisible(state, lod) {
       return !!state && !state.certaintyOn && !state.historic &&
-        state.renderMode !== "ruins" && lod < 2;
+        state.renderMode !== "ruins" && lod < 3;
     },
   };
 }

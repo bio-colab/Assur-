@@ -69,25 +69,29 @@ function addPalmTree(parent, x, y, z) {
   trunk.position.set(x, y + 0.67, z);
   trunk.castShadow = true;
   parent.add(trunk);
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    const frond = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.82, 4), leafMat);
-    frond.position.set(x + Math.cos(a) * 0.3, y + 1.32, z + Math.sin(a) * 0.3);
-    frond.rotation.z = -Math.PI / 2.6;
-    frond.rotation.y = -a;
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const pivot = new THREE.Group();
+    pivot.position.set(x, y + 1.36, z);
+    pivot.rotation.y = -a;
+    const frond = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.95, 4), leafMat);
+    frond.scale.z = 0.35; // flattened frond blade
+    frond.position.set(0.42, 0.05, 0);
+    frond.rotation.z = -Math.PI / 2.35; // arc outward and droop
     frond.castShadow = true;
-    parent.add(frond);
+    pivot.add(frond);
+    parent.add(pivot);
   }
 }
 
 // Stepped merlons [documented: reliefs show three-step crenellations on
 // walls, towers and temple gates — not on every house]. Each merlon is
 // three stacked, shrinking steps; total height unchanged from before.
-function addCrenellations(targetGrp, w, d, topY, mat, id) {
-  const step = 0.85;
-  const cw = 0.34,
-    ch = 0.28,
-    cd = 0.28;
+function addCrenellations(targetGrp, w, d, topY, mat, id, inset = 0.14) {
+  const step = 0.95;
+  const cw = 0.42,
+    ch = 0.36,
+    cd = 0.34;
   const merlon = (x, z, alongX) => {
     for (let i = 0; i < 3; i++) {
       const f = 1 - i * 0.28;
@@ -101,10 +105,12 @@ function addCrenellations(targetGrp, w, d, topY, mat, id) {
       targetGrp.add(m);
     }
   };
-  for (let x = -w / 2 + 0.3; x <= w / 2 - 0.3; x += step)
-    for (let z of [-d / 2 + cd / 2, d / 2 - cd / 2]) merlon(x, z, true);
-  for (let z = -d / 2 + 0.8; z <= d / 2 - 0.8; z += step)
-    for (let x of [-w / 2 + cd / 2, w / 2 - cd / 2]) merlon(x, z, false);
+  // Merlons centred on the wall thickness (inset = half wall width), not
+  // perched on the outer edge where they read as flat hatch marks.
+  for (let x = -w / 2 + inset + 0.2; x <= w / 2 - inset - 0.2; x += step)
+    for (let z of [-d / 2 + inset, d / 2 - inset]) merlon(x, z, true);
+  for (let z = -d / 2 + inset + 0.6; z <= d / 2 - inset - 0.6; z += step)
+    for (let x of [-w / 2 + inset, w / 2 - inset]) merlon(x, z, false);
 }
 
 const buildingStairs = [];
@@ -153,22 +159,9 @@ function buildMonument(o) {
     new THREE.BoxGeometry(o.w * 1.01, fDepth, o.d * 1.01),
     foundationMat,
   );
-  const footingCenter = baseY - fDepth / 2 + 0.02;
-  const footingVertices = foundation.geometry.attributes.position;
-  const yaw = (o.rot * Math.PI) / 180;
-  for (let i = 0; i < footingVertices.count; i++) {
-    if (footingVertices.getY(i) > 0) continue;
-    const x = footingVertices.getX(i), z = footingVertices.getZ(i);
-    const surface = getSurfaceElevation(
-      o.x + x * Math.cos(yaw) - z * Math.sin(yaw),
-      o.z + x * Math.sin(yaw) + z * Math.cos(yaw),
-    );
-    footingVertices.setY(i, Math.min(footingVertices.getY(i), surface - footingCenter - 0.05));
-  }
-  foundation.geometry.computeVertexNormals();
-  foundation.position.set(0, footingCenter, 0);
+  foundation.position.set(0, baseY - fDepth / 2 + 0.02, 0);
   foundation.receiveShadow = true;
-  foundation.userData = { monumentId: o.id, slopedAccess: true };
+  foundation.userData = { monumentId: o.id };
   if (!portals.length) grp.add(foundation);
 
   function addBox(target, w, h, d, x, y, z, material) {
@@ -268,7 +261,6 @@ function buildMonument(o) {
       matBaked(0xc4955c),
       count,
     );
-    steps.userData.navigationSurface = true;
     const matrix = new THREE.Matrix4();
     for (let i = 0; i < count; i++) {
       const h = rise * (1 - i / count);
@@ -324,10 +316,30 @@ function buildMonument(o) {
     );
     // Sennacherib's East Forecourt (Ostanbau) extending NE toward Tigris bluff
     addBox(recGrp, 2.4, o.h * 0.82, o.d * 0.76, o.w / 2 + 1.15, baseY + o.h * 0.41, 0, mTemp);
-    // Glazed-brick portal frieze on main entrance
-    addBox(recGrp, 2.2, 0.42, 0.22, -o.w / 2 - 0.06, baseY + o.h * 0.72, 0, matGlaze);
-    // Stepped battlements (Andrae 1938)
-    addCrenellations(recGrp, o.w, o.d, baseY + o.h, mTemp, o.id);
+    // Continuous glazed-brick bands hugging the long walls [documented
+    // colours: GlAssur; distribution along the facade inferred]. Thin
+    // band meshes proud of the wall face, UV-tiled so rosettes stay in
+    // scale along the full 110 m length — not a detached portal slab.
+    const glazeBand = (len, x, y, z, rotY) => {
+      const band = new THREE.Mesh(new THREE.BoxGeometry(len, 0.3, 0.07), matGlaze);
+      const uv = band.geometry.attributes.uv;
+      for (let i = 0; i < uv.count; i++)
+        uv.setX(i, uv.getX(i) * Math.max(1, Math.round(len / 0.6)));
+      band.position.set(x, y, z);
+      band.rotation.y = rotY;
+      band.castShadow = true;
+      band.userData = { monumentId: o.id };
+      recGrp.add(band);
+      clickMeshes.push(band);
+    };
+    for (const side of [-1, 1])
+      for (const fy of [0.8, 0.54])
+        glazeBand(o.w - 0.4, 0, baseY + o.h * fy, side * (o.d / 2 + 0.035), 0);
+    for (const fy of [0.8, 0.54]) // west front + Ostanbau east face
+      glazeBand(o.d - 0.4, -o.w / 2 - 0.035, baseY + o.h * fy, 0, Math.PI / 2);
+    glazeBand(o.d * 0.72, o.w / 2 + 1.15 + 1.24, baseY + o.h * 0.66, 0, Math.PI / 2);
+    // Stepped battlements (Andrae 1938), centred on the 1.3-unit walls
+    addCrenellations(recGrp, o.w, o.d, baseY + o.h, mTemp, o.id, wt / 2);
 
     // Ruins: Low eroded wall foundations
     addBox(ruinGrp, o.w, 0.45, o.d, 0, baseY + 0.225, 0, mDark);
@@ -355,7 +367,7 @@ function buildMonument(o) {
     // Twin inner sanctuary portals
     addBox(recGrp, 0.55, o.h * 0.78, 0.7, -0.6, baseY + o.h * 0.39, -0.25, mDark);
     addBox(recGrp, 0.55, o.h * 0.78, 0.7, 0.6, baseY + o.h * 0.39, -0.25, mDark);
-    addCrenellations(recGrp, o.w, o.d, baseY + o.h * 0.55, mTemp, o.id);
+    addCrenellations(recGrp, o.w, o.d, baseY + o.h * 0.55, mTemp, o.id, awt / 2);
     for (let s of [-1, 1]) {
       for (let i = 0; i < 3; i++) {
         const f = 1 - i * 0.22;
@@ -464,9 +476,11 @@ function buildMonument(o) {
           // Restrained glazed accent at the main gate only [inferred
           // distribution: report allows glazed touches at a principal
           // gate, not every gate; Berlin held a glazed wall section].
-          if (tab && !worn && z === 0)
-            addBox(group, p.span + 0.7, 0.11, 0.06, 0, baseY + o.h * 0.84,
-              offset + z + 0.42, matGlaze);
+          if (tab && !worn && z !== 0)
+            // Flush on each outer arch face (arch depth 0.39, face at
+            // ±0.195), spanning the passage width — not floating above.
+            addBox(group, p.span + 0.45, 0.17, 0.05, 0, baseY + o.h * 0.8,
+              offset + z + Math.sign(z) * 0.22, matGlaze);
         }
       }
     }
@@ -488,7 +502,6 @@ function buildMonument(o) {
       for (let i = 0; i < pos.count; i++)
         if (pos.getY(i) > 0 && pos.getZ(i) < 0) pos.setY(i, low - high / 2);
       slope.geometry.computeVertexNormals();
-      slope.userData.slopedAccess = true;
       gateApproaches.push({ o, start, edge, end, low, high });
     }
     if (o.id === "mushlalu_gate") {

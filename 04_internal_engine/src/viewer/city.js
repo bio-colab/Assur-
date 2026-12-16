@@ -45,25 +45,43 @@ const CITY_DETAIL_KINDS = new Set(["ships", "vegetation", "market", "workshops",
     const grp = new THREE.Group();
     const y = getSurfaceElevation(x, z);
     const trunk = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.05, 0.09, 1.15, 6),
+      new THREE.CylinderGeometry(0.045, 0.09, 1.2, 6),
       stdMat({ color: 0x8a6a44, roughness: 1 }),
     );
-    trunk.position.set(x, y + 0.55 * s, z);
-    trunk.rotation.z = 0.08;
+    trunk.position.set(x, y + 0.58 * s, z);
+    trunk.rotation.z = 0.07;
     trunk.scale.setScalar(s);
     trunk.castShadow = true;
     grp.add(trunk);
-    // Palm green [inferred] with deterministic per-tree variation.
-    const crownTint = new THREE.Color(VISUAL_PALETTE.palmGreen.hex)
-      .multiplyScalar(0.85 + 0.3 * Math.abs(Math.sin(x * 7.13 + z * 3.71)));
-    const crown = new THREE.Mesh(
-      new THREE.ConeGeometry(0.62, 0.34, 8),
-      stdMat({ color: crownTint, roughness: 1 }),
+    // Crown of drooping frond blades [inferred greens, licence form]:
+    // flattened cones on yaw pivots, two palette greens alternating —
+    // reads as a palm, not a mushroom. Deterministic per-tree tint.
+    const tintF = 0.85 + 0.3 * Math.abs(Math.sin(x * 7.13 + z * 3.71));
+    const greens = [0x4d7c3a, 0x5d8a42].map((hex) =>
+      stdMat({
+        color: new THREE.Color(hex).multiplyScalar(tintF),
+        roughness: 1,
+        side: THREE.DoubleSide,
+      }));
+    for (let i = 0; i < 9; i++) {
+      const pivot = new THREE.Group();
+      pivot.position.set(x + 0.08 * s, y + 1.2 * s, z);
+      pivot.rotation.y = -(i / 9) * Math.PI * 2 + (x * 0.37) % 1;
+      const frond = new THREE.Mesh(new THREE.ConeGeometry(0.17, 1.0, 4), greens[i % 2]);
+      frond.scale.set(s, s, 0.32 * s);
+      frond.position.set(0.44 * s, 0.06 * s, 0);
+      frond.rotation.z = -Math.PI / 2.3;
+      frond.castShadow = true;
+      pivot.add(frond);
+      grp.add(pivot);
+    }
+    const dates = new THREE.Mesh(
+      new THREE.SphereGeometry(0.11, 7, 6),
+      stdMat({ color: 0xa86a2e, roughness: 1 }),
     );
-    crown.position.set(x + 0.09 * s, y + 1.18 * s, z);
-    crown.scale.set(s, s, s);
-    crown.castShadow = true;
-    grp.add(crown);
+    dates.scale.set(s, 1.35 * s, s);
+    dates.position.set(x + 0.1 * s, y + 1.08 * s, z);
+    grp.add(dates);
     return grp;
   };
   // River craft [documented types, licence forms]: Sennacherib's Tigris
@@ -77,12 +95,14 @@ const CITY_DETAIL_KINDS = new Set(["ships", "vegetation", "market", "workshops",
     const cargoMat = matMud(VISUAL_PALETTE.mudbrick.hex);
     if (type === "quffa") {
       // Round basket boat: tapered bitumen-coated hull, cargo jars inside.
-      const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.55, 0.5, 14, 1, true), bitumen);
+      const hullMat = bitumen.clone();
+      hullMat.side = THREE.DoubleSide; // interior visible from above
+      const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.55, 0.5, 14, 1, true), hullMat);
       hull.position.y = 0.25;
       hull.castShadow = true;
       grp.add(hull);
-      const bottom = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.06, 14), bitumen);
-      bottom.position.y = 0.03;
+      const bottom = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.55, 0.3, 14), hullMat);
+      bottom.position.y = 0.15; // solid inner floor, no see-through ring
       grp.add(bottom);
       const rim = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.05, 6, 18), wood);
       rim.rotation.x = Math.PI / 2;
@@ -108,9 +128,20 @@ const CITY_DETAIL_KINDS = new Set(["ships", "vegetation", "market", "workshops",
     } else {
       // Wooden boat: long hull, raised bow/stern, oars shipped, small
       // furled sail only [sail itself is licence; rowing/towing documented].
-      grp.add(box(2.6, 0.34, 0.62, wood, 0, 0.17, 0));
-      grp.add(box(0.55, 0.52, 0.5, wood, 1.38, 0.36, 0));
-      grp.add(box(0.45, 0.64, 0.46, wood, -1.34, 0.42, 0));
+      const hullGeo = new THREE.BoxGeometry(2.9, 0.36, 0.66, 6, 1, 1);
+      const hp = hullGeo.attributes.position;
+      for (let i = 0; i < hp.count; i++) {
+        const fx = Math.abs(hp.getX(i)) / 1.45; // taper bow/stern + bottom
+        hp.setZ(i, hp.getZ(i) * (1 - 0.62 * fx * fx) * (hp.getY(i) < 0 ? 0.72 : 1));
+        if (hp.getY(i) > 0) hp.setY(i, hp.getY(i) + 0.14 * fx * fx); // sheer rise
+      }
+      hullGeo.computeVertexNormals();
+      const hull = new THREE.Mesh(hullGeo, wood);
+      hull.position.y = 0.18;
+      hull.castShadow = true;
+      grp.add(hull);
+      grp.add(box(0.34, 0.5, 0.3, wood, 1.42, 0.42, 0));
+      grp.add(box(0.3, 0.62, 0.28, wood, -1.4, 0.48, 0));
       grp.add(box(2.62, 0.07, 0.66, bitumen, 0, 0.36, 0)); // bitumen gunwale strip
       grp.add(box(0.9, 0.3, 0.5, cargoMat, -0.35, 0.5, 0));
       for (const side of [-1, 1])
@@ -195,7 +226,7 @@ const CITY_DETAIL_KINDS = new Set(["ships", "vegetation", "market", "workshops",
     const grp = new THREE.Group();
     grp.name = "city-" + el.id;
     if (el.kind === "street")
-      grp.add(ribbon(el.path, el.width, stdMat({ color: 0xd8c49a, roughness: 1 })));
+      grp.add(ribbon(el.path, el.width, stdMat({ color: 0xa8895c, roughness: 1 }), 0.07));
     else if (el.kind === "canal")
       grp.add(ribbon(el.path, el.width,
         stdMat({ color: 0x3a7ca3, roughness: 0.35, transparent: true, opacity: 0.85 }), 0.03));
@@ -215,8 +246,12 @@ const CITY_DETAIL_KINDS = new Set(["ships", "vegetation", "market", "workshops",
       }
     } else if (el.kind === "fields") {
       el.items.forEach((f, i) => {
+        // 1.27.1: desaturated olive field tones toward the palette (bright
+        // green rectangles read as confetti), deterministic per-patch tint.
+        const fc = new THREE.Color([0x77804f, 0x828a58, 0x6b7a4a][i % 3]);
+        fc.offsetHSL(0, 0, ((i * 37) % 7 - 3) * 0.012);
         const patch = box(f.w, 0.04, f.d,
-          stdMat({ color: [0x6d9440, 0x87a84a, 0x59803a][i % 3], roughness: 1, transparent: true, opacity: 0.82 }),
+          stdMat({ color: fc, roughness: 1, transparent: true, opacity: 0.75 }),
           f.x, getSurfaceElevation(f.x, f.z) + 0.05, f.z, f.rot);
         patch.castShadow = false;
         grp.add(patch);

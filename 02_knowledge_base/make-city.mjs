@@ -77,10 +77,10 @@ const elements = [
     basis: ["prinzen_palast"],
     basis_ar: "أنواع موثقة في نقش سنحاريب على دجلة: قفة دائرية مبيّتمة وكلك على قرب جلدية منفوخة وقارب خشبي بمجاديف؛ راسية عند رصيف الميناء الموثق في سجل قصر ولي العهد؛ نموذج معلن، لا أسماء ولا نقوش ولا سفينة بعينها",
     era_from: 4, era_to: 4,
-    items: [
-      { x: 54.2, z: 13.5, rot: 0.42, s: 1, type: "quffa" },
-      { x: 57.6, z: 21, rot: 0.38, s: 1.25, type: "kelek" },
-      { x: 60.4, z: 29.5, rot: 0.34, s: 0.9, type: "boat" },
+    items: [ // moored east of the quay line, fully in the water
+      { x: 57.4, z: 13.5, rot: 0.42, s: 1, type: "quffa" },
+      { x: 60.8, z: 21, rot: 0.38, s: 1.25, type: "kelek" },
+      { x: 63.6, z: 29.5, rot: 0.34, s: 0.9, type: "boat" },
     ],
   },
   {
@@ -186,10 +186,10 @@ const elements = [
     basis_ar: "أنواع موثقة في نقش سنحاريب: قفة دائرية وقارب خشبي بمجاديف؛ توزيعها راسية على الشاطئ شمال الميناء وجنوبه نموذج معلن مستوحى بصرياً، لا مواضع موثقة ولا سفن بحرية",
     era_from: 4, era_to: 4,
     items: [
-      { x: 47.5, z: -6, rot: 0.36, s: 0.85, type: "quffa" },
-      { x: 52.5, z: 4, rot: 0.4, s: 0.8, type: "boat" },
-      { x: 65.5, z: 42, rot: 0.3, s: 0.9, type: "quffa" },
-      { x: 68, z: 52, rot: 0.28, s: 0.85, type: "boat" },
+      { x: 50.7, z: -6, rot: 0.36, s: 0.85, type: "quffa" },
+      { x: 55.7, z: 4, rot: 0.4, s: 0.8, type: "boat" },
+      { x: 68.7, z: 42, rot: 0.3, s: 0.9, type: "quffa" },
+      { x: 71.2, z: 52, rot: 0.28, s: 0.85, type: "boat" },
     ],
   },
 ];

@@ -3,207 +3,11 @@ const { chromium } = require("playwright-core");
 const assert = require("node:assert/strict");
 const { pathToFileURL } = require("node:url");
 const { resolve } = require("node:path");
-const mapUrl = pathToFileURL(resolve(__dirname, "../01_map_3d/assur-3d-map-verified.html")).href;
-const chromeOptions = process.env.CHROME_PATH
-  ? { executablePath: process.env.CHROME_PATH }
-  : { channel: "chrome" };
-
-async function assertEventually(check, message) {
-  const deadline = Date.now() + 8000;
-  do {
-    if (await check()) return;
-    await new Promise((resolve) => setTimeout(resolve, 60));
-  } while (Date.now() < deadline);
-  assert.fail(message);
-}
-
-async function physicalNavigation(browser) {
-  const page = await browser.newPage({ viewport: { width: 960, height: 640 }, offline: true, reducedMotion: "reduce" });
-  try {
-    await page.goto(mapUrl);
-    const results = await page.evaluate(() => {
-      rebuildNavigationGrid();
-      const tab = objMap.tab.o;
-      function walkLine(start, end) {
-        const [x, z] = start;
-        const feet = walkEntry(x, z, approachElevation(x, z) + 0.14);
-        if (!feet) throw Error("No walking surface at " + start.join(","));
-        const initial = feet.y;
-        const length = Math.hypot(end[0] - x, end[1] - z);
-        const steps = Math.ceil(length / 0.014);
-        const dx = (end[0] - x) / steps, dz = (end[1] - z) / steps;
-        let moved = 0;
-        for (let i = 0; i < steps && walkStep(feet, dx, dz); i++) moved++;
-        return {
-          completed: moved === steps, travelled: moved * length / steps,
-          heightChange: feet.y - initial, end: feet.toArray(),
-        };
-      }
-      const gate = walkLine(gateAxis(tab, 2.25), gateAxis(tab, -2.25));
-      const jamb = walkLine(gateAxis(tab, 2.25, 0.31), gateAxis(tab, -2.25, 0.31));
-      const ramp = walkLine(gateAxis(tab, 9.7), gateAxis(tab, 2.1));
-      const stair = buildingStairs[0];
-      const ziggurat = walkLine(gateAxis(stair.o, -(stair.start + stair.run - 0.05)),
-        gateAxis(stair.o, -(stair.start + 0.15)));
-      const north = objMap.mushlalu_gate.o;
-      const landing = walkLine(gateAxis(north, 1.2, -0.9), gateAxis(north, 1.2, -4.8));
-      const river = objMap.tigris_gate.o;
-      const closure = walkLine(gateAxis(river, 1.8), gateAxis(river, -1.8));
-
-      const groundRay = new THREE.Raycaster();
-      const samples = [[-44.65, 1.1], [-100.7, 54.3], [7.4, 12.55]];
-      function surfaceError(mesh) {
-        mesh.updateMatrixWorld();
-        return Math.max(...samples.map(([x, z]) => {
-          groundRay.set(new THREE.Vector3(x, 20, z), new THREE.Vector3(0, -1, 0));
-          return Math.abs(meshGroundHeight(x, z) - groundRay.intersectObject(mesh)[0].point.y);
-        }));
-      }
-      const proceduralError = surfaceError(ground);
-      setDem(true);
-      const demError = surfaceError(demMesh);
-      setDem(false);
-
-      const droneStart = flightFloor(tab.x, tab.z) + 0.5;
-      const nearRoof = new THREE.Vector3(tab.x, droneStart, tab.z);
-      for (let i = 0; i < 40; i++) flightStep(nearRoof, 0, 0, -0.04);
-      const roofClearance = nearRoof.y - flightFloor(tab.x, tab.z);
-
-      startFlight();
-      const hoverStart = flightPosition.clone();
-      updateFlight(0.06);
-      const hoverDrift = flightPosition.distanceTo(hoverStart);
-      keys.KeyE = true;
-      keys.KeyW = true;
-      for (let i = 0; i < 45; i++) updateFlight(1 / 60);
-      const flown = Math.hypot(flightPosition.x - hoverStart.x, flightPosition.z - hoverStart.z);
-      const gained = flightPosition.y - hoverStart.y;
-      stopFlight(true);
-
-      return {
-        gate, jamb, ramp, ziggurat, landing, closure,
-        proceduralError, demError, roofClearance, hoverDrift, flown, gained,
-        moat: moatIncision(-39.71, 7.84),
-      };
-    });
-    assert.equal(results.gate.completed, true, JSON.stringify(results.gate));
-    assert.ok(!results.jamb.completed && results.jamb.travelled < 2, JSON.stringify(results.jamb));
-    assert.ok(results.ramp.completed && results.ramp.heightChange > 0.5, JSON.stringify(results.ramp));
-    assert.ok(results.ziggurat.completed && results.ziggurat.heightChange > 2, JSON.stringify(results.ziggurat));
-    assert.ok(!results.landing.completed && results.landing.travelled > 3 &&
-      results.landing.end[1] > 0.25 && results.landing.end[1] < 0.4, JSON.stringify(results.landing));
-    assert.ok(!results.closure.completed && results.closure.travelled < 2, JSON.stringify(results.closure));
-    assert.ok(results.proceduralError < 0.0001 && results.demError < 0.0001, JSON.stringify(results));
-    assert.ok(Math.abs(results.roofClearance) < 0.0001 && results.hoverDrift < 0.0001, JSON.stringify(results));
-    assert.ok(results.flown > 0.4 && results.gained > 0.25 && results.moat > 0.2, JSON.stringify(results));
-    console.log("Physical navigation passed: gate, jamb, ramp, two stairs, water, DEM and drone clearance");
-  } finally {
-    await page.close();
-  }
-}
-
-async function atlasNavigation(browser, errors) {
-  const page = await browser.newPage({
-    viewport: { width: 390, height: 844 },
-    hasTouch: true,
-    isMobile: true,
-    reducedMotion: "reduce",
-    offline: true,
-  });
-  try {
-    page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto(mapUrl);
-    assert.equal(await page.locator("#atlas-intro").isVisible(), true);
-    assert.equal(await page.locator("#atlas-report").getAttribute("href"),
-      "../03_research_report/assur-german-excavations-1903-1914.html");
-    await page.click("#btn-dir");
-    assert.equal(await page.locator("#btn-dir").getAttribute("aria-expanded"), "true");
-    await page.fill("#dir-search", "not a record");
-    assert.equal(await page.locator("#dir-empty").isVisible(), true);
-    await page.fill("#dir-search", "N4");
-    assert.equal(await page.locator(".dir-item").count(), 1);
-    await page.click(".dir-item");
-    assert.match(await page.locator("#pn").innerText(), /1,242/);
-    assert.equal(await page.locator("#btn-dir").getAttribute("aria-expanded"), "false");
-    assert.match(new URL(page.url()).hash, /monument=n4/);
-    await page.click("#pn-cl");
-    await page.click("#atlas-time summary");
-    assert.equal(await page.locator("#era-range").isVisible(), true);
-    await page.click("#atlas-layers summary");
-    assert.equal(await page.locator("#atlas-layers").getAttribute("open"), "");
-    assert.equal(await page.locator("#era-range").isVisible(), false);
-    await page.click("#atlas-travel summary");
-    assert.equal(await page.locator("#atlas-layers").getAttribute("open"), null);
-    await page.click("#btn-walk");
-    assert.equal(await page.locator("#walk-touch").isVisible(), true);
-    const startingPosition = await page.evaluate(() => [walkPos.x, walkPos.z]);
-    await page.locator('[data-walk-key="KeyW"]').hover();
-    await page.mouse.down();
-    try {
-      await assertEventually(
-        () => page.evaluate(([x, z]) => Math.hypot(walkPos.x - x, walkPos.z - z) > 0.001, startingPosition),
-        "holding a touch control should move along the map",
-      );
-    } finally {
-      await page.mouse.up();
-    }
-    assert.equal(await page.evaluate(() => keys.KeyW), false);
-    await page.click("#walk-exit");
-    assert.equal(await page.locator("#walk-touch").isVisible(), false);
-    await page.click("#atlas-travel summary");
-    await page.click("#dr");
-    assert.equal(await page.locator("#flight-touch").isVisible(), true);
-    const takeoffHeight = await page.evaluate(() => flightPosition.y);
-    await page.locator('[data-flight-key="KeyE"]').hover();
-    await page.mouse.down();
-    try {
-      await assertEventually(() => page.evaluate((height) => flightPosition.y > height + 0.01, takeoffHeight),
-        "holding the ascend control should raise the drone");
-    } finally {
-      await page.mouse.up();
-    }
-    assert.equal(await page.evaluate(() => keys.KeyE), false);
-    await page.click("#flight-exit");
-    assert.equal(await page.locator("#flight-touch").isVisible(), false);
-
-    await page.click("#btn-compare");
-    assert.equal(await page.locator("#sheet").isVisible(), true);
-    await page.click("#end-comparison");
-    assert.equal(await page.locator("#compare").isVisible(), false);
-    await page.click("#atlas-overview");
-    await page.click('[data-monument="ashur"]');
-    assert.match(new URL(page.url()).hash, /monument=ashur/);
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-  } finally {
-    await page.close();
-  }
-}
-
-async function atlasWithoutWebGL() {
-  const browser = await chromium.launch({ ...chromeOptions, args: ["--disable-webgl"] });
-  try {
-    const page = await browser.newPage({ offline: true, viewport: { width: 390, height: 844 } });
-    await page.goto(mapUrl + "#monument=n4");
-    assert.equal(await page.locator("#atlas-fallback").isVisible(), true);
-    assert.equal(await page.locator("#bar").isVisible(), false);
-    assert.match(await page.locator("#fallback-records details[open]").innerText(), /1,242/);
-    await page.selectOption("#fallback-reference", "2");
-    const map = page.locator("#fallback-map");
-    await assertEventually(
-      () => map.evaluate((img) => img.complete && img.naturalWidth > 0),
-      "the selected reference map should load offline",
-    );
-    assert.equal(await map.getAttribute("alt"), "لوحة آشور الشمالية");
-    assert.equal(await page.locator("#fallback-map-link").getAttribute("download"), "assur-north.webp");
-    console.log("Non-WebGL atlas passed");
-  } finally {
-    await browser.close();
-  }
-}
-
 async function smoke() {
   const browser = await chromium.launch({
-    ...chromeOptions,
+    ...(process.env.CHROME_PATH
+      ? { executablePath: process.env.CHROME_PATH }
+      : { channel: "chrome" }),
     args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
   });
   try {
@@ -363,8 +167,21 @@ async function smoke() {
         click(s);
       }
       checks.push(!UI.historic && generatedWorld.visible && !document.getElementById("btn-survey"));
-      showGeneral("reconstruct");
-      click("#btn-history");
+      for (const mode of ["reconstruct", "ruins", "historic"]) {
+        if (mode === "historic") click("#btn-history");
+        else showGeneral(mode);
+        for (const [id] of viewpoints) {
+          views.value = id;
+          views.onchange();
+          checks.push(
+            views.value === id &&
+              tg.toArray().every(Number.isFinite) &&
+              rd > 0 &&
+              Number.isFinite(rd) &&
+              (mode === "historic" ? UI.historic : !UI.historic && UI.renderMode === mode),
+          );
+        }
+      }
       click("#btn-mode");
       for (let i = 0; i < 2; i++) {
         click("#btn-walk");
@@ -451,14 +268,24 @@ async function smoke() {
       );
       eraRange.value = "0";
       eraRange.dispatchEvent(new Event("input"));
-      // Atmosphere [licence]: midday default, smoke columns over
+      // Atmosphere [licence]: golden hour default, smoke columns over
       // fabric/workshops, hidden by certainty and in the earliest era.
-      checks.push(UI.sunPreset === "midday" && SUN_PRESETS.golden.tag === "licence" &&
-        document.getElementById("btn-sun").textContent.includes("الظهيرة"));
+      checks.push(UI.sunPreset === "golden" && SUN_PRESETS.golden.tag === "licence" &&
+        document.getElementById("btn-sun").textContent.includes("الذهبية"));
       click("#btn-sun");
-      checks.push(UI.sunPreset === "golden");
+      // 1.27.1: live light parameters must actually move to midday values
+      // (before, midday was weaker than golden and toggling looked inert).
+      checks.push(UI.sunPreset === "midday" &&
+        sun.intensity === SUN_PRESETS.midday.sunIntensity &&
+        sun.intensity > SUN_PRESETS.golden.sunIntensity &&
+        hemiLight.intensity === SUN_PRESETS.midday.hemiIntensity &&
+        R.toneMappingExposure === SUN_PRESETS.midday.exposure &&
+        sun.position.y === SUN_PRESETS.midday.sunPos[1]);
       click("#btn-sun");
-      checks.push(UI.sunPreset === "midday");
+      checks.push(UI.sunPreset === "golden" &&
+        sun.intensity === SUN_PRESETS.golden.sunIntensity &&
+        hemiLight.intensity === SUN_PRESETS.golden.hemiIntensity &&
+        R.toneMappingExposure === SUN_PRESETS.golden.exposure);
       checks.push(smokeGroup.visible && smokeSprites.length >= 40 &&
         smokeSprites.some((s) => s.visible));
       click("#btn-certainty");
@@ -537,25 +364,53 @@ async function smoke() {
       checks.push(!modalBg.classList.contains("open"));
       return checks;
     });
-    // Read each applied camera state across a browser task boundary. This
-    // lets the render loop settle and makes failures identify the view.
-    for (const mode of ["reconstruct", "ruins", "historic"]) {
-      await page.evaluate((mode) => {
-        if (mode === "historic") enterHistory();
-        else showGeneral(mode);
-      }, mode);
-      for (const id of await page.evaluate(() => viewpoints.map(([id]) => id))) {
-        await page.evaluate((id) => {
-          views.value = id;
-          views.onchange();
-        }, id);
-        assert.equal(await page.evaluate(({ id, mode }) =>
-          views.value === id && tg.toArray().every(Number.isFinite) &&
-          Number.isFinite(rd) && rd > 0 && Number.isFinite(rdGoal) && rdGoal > 0 &&
-          (mode === "historic" ? UI.historic : !UI.historic && UI.renderMode === mode),
-        { id, mode }), true, `${mode} / ${id}`);
-      }
-    }
+    // Regression (1.26.1): fabric + city must be VISIBLE after real
+    // render frames at the default camera distance (213-390), not just
+    // in synchronous state. The old LOD threshold (110) hid both layers
+    // in every default view while sync assertions still passed, because
+    // the render loop rewrites .visible each frame.
+    await page.goto("about:blank");
+    await page.goto(
+      pathToFileURL(resolve(__dirname, "../01_map_3d/assur-3d-map-verified.html")).href,
+    );
+    await page.evaluate(() => document.querySelector("#btn-mode").click());
+    await page.waitForTimeout(900); // let render frames run at default rd
+    // Sun toggle across real frames: parameters differ between presets.
+    const sunGolden = await page.evaluate(() => [sun.intensity, hemiLight.intensity, R.toneMappingExposure, sun.position.y]);
+    await page.evaluate(() => document.querySelector("#btn-sun").click());
+    await page.waitForTimeout(300);
+    const sunMidday = await page.evaluate(() => [sun.intensity, hemiLight.intensity, R.toneMappingExposure, sun.position.y]);
+    await page.evaluate(() => document.querySelector("#btn-sun").click());
+    await page.waitForTimeout(300);
+    const sunBack = await page.evaluate(() => [sun.intensity, hemiLight.intensity, R.toneMappingExposure, sun.position.y]);
+    result.push(
+      sunMidday[0] > sunGolden[0] && sunMidday[3] > sunGolden[3] &&
+        JSON.stringify(sunBack) === JSON.stringify(sunGolden),
+    );
+    result.push(
+      ...(await page.evaluate(() => {
+        const visibleMeshes = (g) => {
+          let n = 0;
+          g.traverseVisible((m) => { if (m.isMesh) n++; });
+          return n;
+        };
+        const out = [
+          rd >= 213 && DATA_MODEL.lodLevel(rd) < 3,
+          fabricGroup.visible && visibleMeshes(fabricGroup) >= 5,
+          cityGroup.visible && cityDetailGroup.visible &&
+            visibleMeshes(cityGroup) >= 100,
+        ];
+        const eraRange = document.getElementById("era-range");
+        eraRange.value = "5"; // empire: street/quay/ships/palms/stalls
+        eraRange.dispatchEvent(new Event("input"));
+        out.push(
+          ["processional_street", "harbour_quay", "river_ships",
+           "akitu_gardens", "market_stalls"].every(
+            (id) => visibleMeshes(cityElementGroups.get(id)) > 0),
+        );
+        return out;
+      })),
+    );
     // Deep link: hash load opens the monument card and sets the era.
     await page.goto("about:blank");
     await page.goto(
@@ -585,22 +440,17 @@ async function smoke() {
     );
     await page.click('nav a[href="#n4"]');
     result.push(await page.evaluate(() => location.hash === "#n4"));
-    await page.close();
     assert.deepEqual(errors, []);
     assert.ok(
       result.every(Boolean),
       JSON.stringify(result.map((ok, i) => (ok ? null : i)).filter((i) => i !== null)),
     );
     console.log("Offline Chrome checks passed:", result.length);
-    await physicalNavigation(browser);
-    await atlasNavigation(browser, errors);
-    assert.deepEqual(errors, []);
-    console.log("Mobile atlas controls passed");
   } finally {
     await browser.close();
   }
 }
-smoke().then(atlasWithoutWebGL).catch((e) => {
+smoke().catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

@@ -44,14 +44,22 @@ test("loader eraMatch and geoLatLon are pure and correct", () => {
   assert.ok(Math.abs(lon - 43.259167) < 0.00005);
 });
 
-test("LOD levels by camera distance", () => {
+test("LOD levels calibrated to actual camera distances", () => {
   const m = loadModel();
-  assert.equal(m.lodLevel(10), 0);
-  assert.equal(m.lodLevel(54), 0);
-  assert.equal(m.lodLevel(55), 1);
-  assert.equal(m.lodLevel(109), 1);
-  assert.equal(m.lodLevel(110), 2);
-  assert.equal(m.lodLevel(300), 2);
+  // Focus views 42-155 and north view 165: near/city, full detail.
+  assert.equal(m.lodLevel(42), 0);
+  assert.equal(m.lodLevel(159), 0);
+  assert.equal(m.lodLevel(165), 1);
+  // DEFAULT view: 213 landscape, up to 390 portrait cap (camera.js).
+  // Fabric/city/smoke hide only at lod 3, so the default view must
+  // never reach it — regression test for the 1.26.0 invisibility bug,
+  // where the old 110 threshold hid both layers at every default view.
+  assert.equal(m.lodLevel(213), 1);
+  assert.equal(m.lodLevel(259), 1);
+  assert.equal(m.lodLevel(260), 2);
+  assert.equal(m.lodLevel(390), 2); // portrait default + wheel max
+  assert.ok(m.lodLevel(213) < 3 && m.lodLevel(390) < 3);
+  assert.equal(m.lodLevel(400), 3);
 });
 
 test("minify strips comments, keeps Arabic strings and templates intact", () => {

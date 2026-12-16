@@ -111,19 +111,25 @@ S.add(sun);
 // Visual inspiration: Elias's Ashurbanipal-city reference image (Nineveh,
 // not Assur — its scale is not evidence here). Lighting is presentation,
 // never data: both presets stay selectable, certainty colours untouched.
-// The shorter midday shadows keep paths and footprints legible on entry.
+// Golden hour is the default; the existing shadow map gives the long
+// shadows, so no new shadow cost is added.
 const SUN_PRESETS = {
+  // 1.27.1 rebalance: golden fill/exposure raised so the shadow side stays
+  // readable (was near-silhouette, palette collapsed monochrome); midday
+  // made genuinely brighter and neutral — before, its sun (1.15) was weaker
+  // than golden (1.38) with near-identical horizon, so toggling changed the
+  // button but not the scene.
   golden: {
     tag: "licence", label_ar: "الإضاءة: الساعة الذهبية",
     sunPos: [-125, 42, 75], sunColor: 0xffb86b, sunIntensity: 1.38,
-    hemiSky: 0xffd7a8, hemiGround: 0x523c24, hemiIntensity: 0.68,
-    horizon: 0xd9a86c, zenith: 0x8fb4c9, exposure: 1.1,
+    hemiSky: 0xffe3bc, hemiGround: 0x6b4e30, hemiIntensity: 0.95,
+    horizon: 0xe0b47e, zenith: 0x8fb4c9, exposure: 1.18,
   },
   midday: {
     tag: "licence", label_ar: "الإضاءة: شمس الظهيرة",
-    sunPos: [-78, 112, 52], sunColor: 0xffefc8, sunIntensity: 1.15,
-    hemiSky: 0xfff5e0, hemiGround: 0x6f5a3a, hemiIntensity: 0.78,
-    horizon: 0xcab68f, zenith: 0xa8c4d4, exposure: 1.06,
+    sunPos: [-60, 150, 40], sunColor: 0xfff3e0, sunIntensity: 1.7,
+    hemiSky: 0xeaf2f8, hemiGround: 0x8a7350, hemiIntensity: 1.05,
+    horizon: 0xcfd8d2, zenith: 0x87b5d6, exposure: 1.15,
   },
 };
 // Warm horizon gradient dome [licence]: one draw call, no fog, no depth.

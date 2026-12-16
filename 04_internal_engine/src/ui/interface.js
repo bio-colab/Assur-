@@ -102,7 +102,6 @@ const hudMode = document.getElementById("hud-mode");
 function updateModeLabel() {
   hudMode.textContent = UI.isWalkMode
     ? "جولة راجلة (شخص أول)"
-    : flightOn ? "استطلاع بالدرون"
     : UI.historic
       ? "آشور المتأخرة"
       : UI.renderMode === "ruins"
@@ -110,7 +109,6 @@ function updateModeLabel() {
         : "إعادة التشكيل (أندريه)";
 }
 function showGeneral(mode) {
-  stopFlight();
   releaseView();
   UI.historic = false;
   UI.renderMode = mode;
@@ -129,7 +127,6 @@ function showGeneral(mode) {
   if (typeof syncFabric === "function") syncFabric();
   if (typeof syncCity === "function") syncCity();
   if (typeof syncSmoke === "function") syncSmoke();
-  if (UI.isWalkMode) resettleWalker();
   updateModeLabel();
 }
 btnMode.addEventListener("click", () =>
@@ -140,7 +137,6 @@ const btnSun = document.getElementById("btn-sun");
 function syncSunButton() {
   btnSun.textContent = SUN_PRESETS[UI.sunPreset].label_ar;
   btnSun.classList.toggle("on", UI.sunPreset === "golden");
-  btnSun.setAttribute("aria-pressed", String(UI.sunPreset === "golden"));
 }
 btnSun.addEventListener("click", () => {
   UI.sunPreset = UI.sunPreset === "golden" ? "midday" : "golden";
@@ -152,33 +148,14 @@ syncSunButton();
 // ===== Directory UI & Filtering =====
 const dirEl = document.getElementById("dir");
 const dirList = document.getElementById("dir-list");
-const dirSearch = document.getElementById("dir-search");
-const dirEmpty = document.getElementById("dir-empty");
-
-function normaliseDirectoryText(value) {
-  return value.normalize("NFKD").replace(/[\p{M}ـ]/gu, "").toLocaleLowerCase("ar").trim();
-}
-
-function matchesDirectory(record, terms) {
-  const text = normaliseDirectoryText([record.n, record.code, record.id, record.grid, record.k].join(" "));
-  return terms.every((term) => text.includes(term));
-}
-
-function openDirectoryRecord(select, id) {
-  select(id);
-  if (matchMedia("(max-width: 800px)").matches) setDirectoryOpen(false);
-  pnEl.focus({ preventScroll: true });
-}
 
 function renderDir() {
   syncHistory();
-  const top = dirList.scrollTop;
-  const terms = normaliseDirectoryText(dirSearch.value).split(/\s+/).filter(Boolean);
-  dirList.replaceChildren();
+  dirList.innerHTML = "";
   B.forEach((o) => {
     const visible = UI.activeCat === "all" || UI.activeCat === "تضاريس" || o.cat === UI.activeCat;
 
-    if (UI.activeCat === "تضاريس" || !visible || !matchesDirectory(o, terms)) return;
+    if (UI.activeCat === "تضاريس" || !visible) return;
     const btn = document.createElement("button");
     if (UI.historic && omitted.has(o.id)) btn.title = "خارج العرض التاريخي · يفتح إعادة التشكيل العام";
     btn.className = "dir-item" + (UI.selectedId === o.id ? " active" : "");
@@ -208,12 +185,11 @@ function renderDir() {
       " · " +
       tag +
       "</div>";
-    btn.addEventListener("click", () => openDirectoryRecord(selectMonument, o.id));
+    btn.addEventListener("click", () => selectMonument(o.id));
     dirList.appendChild(btn);
   });
   if (UI.activeCat === "all" || UI.activeCat === "تضاريس") {
     G.forEach((g) => {
-      if (!matchesDirectory(g, terms)) return;
       const btn = document.createElement("button");
       btn.className = "dir-item" + (UI.selectedId === g.id ? " active" : "");
       btn.innerHTML =
@@ -225,18 +201,17 @@ function renderDir() {
         '<div class="d-meta">' +
         esc(g.k) +
         ' · <span style="color:#89c6dc">معلم جغرافي ثابت</span></div>';
-      btn.addEventListener("click", () => openDirectoryRecord(selectGeo, g.id));
+      btn.addEventListener("click", () => selectGeo(g.id));
       dirList.appendChild(btn);
     });
   }
-  dirList.scrollTop = top;
-  dirEmpty.hidden = dirList.childElementCount !== 0;
 }
 
-dirSearch.addEventListener("input", () => {
-  dirList.scrollTop = 0;
-  renderDir();
-});
+// Default opening mode: reconstruction (this project's subject), with
+// ruins one click away on the clearly labelled mode button. Applied
+// explicitly at startup so labels, directory and layer visibility all
+// agree with UI.renderMode from the first frame.
+showGeneral("reconstruct");
 
 document.getElementById("filters").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-cat]");
@@ -257,12 +232,18 @@ function selectMonument(id) {
   const o = entry.o;
   if (UI.historic && omitted.has(id)) showGeneral("reconstruct");
   UI.selectedId = id;
-  stopFlight();
+  auto = false;
+  document.getElementById("dr").classList.remove("on");
 
   targetGoal.set(o.x, 0, o.z);
   rdGoal = Math.min(rd, 90);
 
-  if (UI.isWalkMode) placeWalker(o);
+  if (UI.isWalkMode) {
+    walkPos.set(o.x - 2, 0, o.z + Math.max(3, o.d * 0.6));
+    walkPos.y = getSurfaceElevation(walkPos.x, walkPos.z) + 0.17;
+    walkYaw = Math.atan2(o.x - walkPos.x, o.z - walkPos.z);
+    walkPitch = 0.08;
+  }
 
   labels.forEach((l) => l.div.classList.toggle("active", l.o && l.o.id === id));
   renderDir();
@@ -370,7 +351,6 @@ function selectMonument(id) {
 
   const statusText = o.status === "fixed" ? "سجل عُدّل أثناء المراجعة" : "سجل أُضيف أثناء المراجعة";
   pnEl.style.display = "block";
-  pnEl.scrollTop = 0;
   pnEl.innerHTML =
     '<div class="pn-hd"><h3>' +
     esc(o.n) +
@@ -453,9 +433,11 @@ function selectMonument(id) {
     renderImgs();
   });
   document.getElementById("pn-zoom").addEventListener("click", () => {
-    if (UI.isWalkMode) placeWalker(o);
-    else {
-      stopFlight();
+    if (UI.isWalkMode) {
+      walkPos.set(o.x - 1, 0, o.z + Math.max(2, o.d * 0.4));
+      walkPos.y = getSurfaceElevation(walkPos.x, walkPos.z) + 0.17;
+      walkYaw = Math.atan2(o.x - walkPos.x, o.z - walkPos.z);
+    } else {
       targetGoal.set(o.x, 0, o.z);
       rdGoal = 42;
     }
@@ -494,23 +476,13 @@ function selectMonument(id) {
 
 // ===== Controls & Modals =====
 const btnDir = document.getElementById("btn-dir");
-function setDirectoryOpen(open) {
-  dirEl.classList.toggle("closed", !open);
-  dirEl.inert = !open;
-  btnDir.classList.toggle("on", open);
-  btnDir.setAttribute("aria-expanded", String(open));
-}
 btnDir.addEventListener("click", () => {
-  const open = dirEl.classList.contains("closed");
-  setDirectoryOpen(open);
-  if (open) {
-    if (matchMedia("(pointer: coarse)").matches) document.getElementById("dir-close").focus();
-    else dirSearch.focus();
-  }
+  const closed = dirEl.classList.toggle("closed");
+  btnDir.classList.toggle("on", !closed);
 });
 document.getElementById("dir-close").addEventListener("click", () => {
-  if (dirEl.contains(document.activeElement)) btnDir.focus();
-  setDirectoryOpen(false);
+  dirEl.classList.add("closed");
+  btnDir.classList.remove("on");
 });
 
 const btnGrid = document.getElementById("btn-grid");
@@ -551,13 +523,13 @@ if (compassBox) {
     if (UI.isWalkMode) {
       walkYaw = Math.PI; // Face True North
       walkPitch = 0.04;
-    } else if (flightOn) {
-      flightYaw = Math.PI;
     } else {
       th = 0; // Face True North
       ph = 0.88;
       targetGoal.set(2, 0, -10);
       rdGoal = Math.min(rd, 140);
+      auto = false;
+      document.getElementById("dr").classList.remove("on");
     }
   });
 }

@@ -43,14 +43,14 @@ const smokeReducedMotion =
       map: tex,
       color: VISUAL_PALETTE.smokeGrey.hex,
       transparent: true,
-      opacity: src.kind === "workshop" ? 0.85 : 0.62,
+      opacity: src.kind === "workshop" ? 0.9 : 0.78,
       depthWrite: false,
     });
     const spr = new THREE.Sprite(mat);
     const baseY = getSurfaceElevation(src.x, src.z) + src.h;
-    const height = src.kind === "workshop" ? 3.4 : 2.6;
+    const height = src.kind === "workshop" ? 3.8 : 3.0; // 1.29: taller/softer so columns read at full-city view, still thin
     spr.position.set(src.x, baseY + height / 2, src.z);
-    spr.scale.set(0.85, height, 1);
+    spr.scale.set(1.3, height, 1);
     spr.userData.smoke = src;
     spr.userData.baseY = baseY;
     spr.userData.height = height;
@@ -82,7 +82,7 @@ function updateSmoke(t) {
       spr.userData.baseY + spr.userData.height / 2 + cycle * 0.35;
     spr.position.x = src.x + Math.sin(t * 0.25 + src.phase * 6.28) * 0.08 + cycle * 0.22;
     const grow = 0.9 + cycle * 0.35;
-    spr.scale.set(0.85 * grow, spr.userData.height * (0.94 + cycle * 0.12), 1);
+    spr.scale.set(1.3 * grow, spr.userData.height * (0.94 + cycle * 0.12), 1);
     spr.material.opacity =
       spr.userData.baseOpacity * (1 - cycle * 0.45);
     spr.material.rotation = Math.sin(t * 0.12 + src.phase * 6.28) * 0.05;

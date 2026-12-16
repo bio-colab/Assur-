@@ -83,3 +83,22 @@ test("no block inside any monument footprint plus 8 m margin", () => {
     }
   }
 });
+
+test("inner-city zones stay inside the inner wall; south is inhabited (1.29)", () => {
+  const f = kb.fortifications_and_infrastructure;
+  const enclosure = [
+    ...f.inner_wall_duru_rabiu.vertices_engine_1u_10m,
+    [56, 0], [45, -20],
+    ...[...f.northern_cliff_wall.vertices_engine_1u_10m].reverse(),
+  ];
+  const zones = new Map(fabric.zones.map((z) => [z.id, z]));
+  for (const b of fabric.blocks) {
+    if (zones.get(b.zone).inside_inner_wall)
+      assert.ok(inPoly(b.x, b.z, enclosure), `${b.zone} block outside inner wall at ${b.x},${b.z}`);
+  }
+  // Southern inner city (z>30, not New Town) populated, was near-empty.
+  const south = fabric.blocks.filter((b) => b.z > 30 && b.zone !== "new_town");
+  assert.ok(south.length >= 20, "south inner blocks " + south.length);
+  // New Town legitimately outside inner wall, anchored to its records.
+  assert.ok(!zones.get("new_town").inside_inner_wall);
+});

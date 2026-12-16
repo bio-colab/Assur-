@@ -371,7 +371,7 @@ const glazeTex = makeCanvasTex(
       ctx.fillStyle = css(P.glazeBlack);
       ctx.fillRect(0, y === 0 ? 14 : y, w, 2);
       ctx.fillStyle = css(P.glazeYellowOrange);
-      ctx.fillRect(0, y === 0 ? 16 : y - 4, w, 4);
+      ctx.fillRect(0, y === 0 ? 16 : y - 9, w, 9); // 1.29 thicker rule: yellow read as absent
     }
     // Rosettes: documented motif, licence arrangement.
     for (let x = 64; x < w; x += 128) {
@@ -383,7 +383,7 @@ const glazeTex = makeCanvasTex(
         ctx.strokeStyle = css(P.glazeBlack);
         ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.ellipse(0, -24, 6, 15, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, -25, 7.5, 17, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       }

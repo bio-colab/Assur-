@@ -126,9 +126,11 @@ const SUN_PRESETS = {
   },
   midday: {
     tag: "licence", label_ar: "الإضاءة: شمس الظهيرة",
-    sunPos: [-60, 150, 40], sunColor: 0xfff3e0, sunIntensity: 1.7,
-    hemiSky: 0xeaf2f8, hemiGround: 0x8a7350, hemiIntensity: 1.05,
-    horizon: 0xcfd8d2, zenith: 0x87b5d6, exposure: 1.15,
+    // 1.29 rebalance: near-white sun, neutral blue-grey sky/fill — the
+    // 1.27.1 midday still read warm-brown against the earthen palette.
+    sunPos: [-60, 150, 40], sunColor: 0xffffff, sunIntensity: 1.85,
+    hemiSky: 0xdcecf5, hemiGround: 0x9a8f7a, hemiIntensity: 1.1,
+    horizon: 0xc3d3dc, zenith: 0x6fa8cf, exposure: 1.12,
   },
 };
 // Warm horizon gradient dome [licence]: one draw call, no fog, no depth.

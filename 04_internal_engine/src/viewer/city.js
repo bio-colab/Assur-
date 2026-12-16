@@ -57,20 +57,22 @@ const CITY_DETAIL_KINDS = new Set(["ships", "vegetation", "market", "workshops",
     // flattened cones on yaw pivots, two palette greens alternating —
     // reads as a palm, not a mushroom. Deterministic per-tree tint.
     const tintF = 0.85 + 0.3 * Math.abs(Math.sin(x * 7.13 + z * 3.71));
-    const greens = [0x4d7c3a, 0x5d8a42].map((hex) =>
+    const greens = [0x55703f, 0x617a45].map((hex) => // 1.29 desaturated
       stdMat({
         color: new THREE.Color(hex).multiplyScalar(tintF),
         roughness: 1,
         side: THREE.DoubleSide,
       }));
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 11; i++) {
       const pivot = new THREE.Group();
       pivot.position.set(x + 0.08 * s, y + 1.2 * s, z);
-      pivot.rotation.y = -(i / 9) * Math.PI * 2 + (x * 0.37) % 1;
-      const frond = new THREE.Mesh(new THREE.ConeGeometry(0.17, 1.0, 4), greens[i % 2]);
-      frond.scale.set(s, s, 0.32 * s);
-      frond.position.set(0.44 * s, 0.06 * s, 0);
-      frond.rotation.z = -Math.PI / 2.3;
+      pivot.rotation.y = -(i / 11) * Math.PI * 2 + (x * 0.37) % 1 + (i % 3) * 0.09;
+      // 1.29: narrower, longer, more droop, varied — soft crown, not a star.
+      const frond = new THREE.Mesh(new THREE.ConeGeometry(0.11, 1.15, 4), greens[i % 2]);
+      const fs = s * (0.88 + 0.07 * ((i * 5) % 4));
+      frond.scale.set(fs, fs, 0.22 * fs);
+      frond.position.set(0.46 * fs, 0.02 * fs, 0);
+      frond.rotation.z = -Math.PI / (1.85 + 0.09 * (i % 3));
       frond.castShadow = true;
       pivot.add(frond);
       grp.add(pivot);
@@ -225,33 +227,74 @@ const CITY_DETAIL_KINDS = new Set(["ships", "vegetation", "market", "workshops",
   for (const el of CITY.elements) {
     const grp = new THREE.Group();
     grp.name = "city-" + el.id;
-    if (el.kind === "street")
-      grp.add(ribbon(el.path, el.width, stdMat({ color: 0xa8895c, roughness: 1 }), 0.07));
+    if (el.kind === "street") {
+      // Documented width stays el.width (4.5 m Tabira passage); darker
+      // packed surface + pale edge stones are declared visual emphasis
+      // [licence] so the route reads at full-city view.
+      grp.add(ribbon(el.path, el.width, stdMat({ color: 0x8a6c42, roughness: 1 }), 0.07));
+      const edgeStone = stdMat({ color: 0xd8c9a4, roughness: 0.95 });
+      for (let i = 0; i < el.path.length - 1; i++) {
+        const [x1, z1] = el.path[i], [x2, z2] = el.path[i + 1];
+        const len = Math.hypot(x2 - x1, z2 - z1);
+        const nx = -(z2 - z1) / len, nz = (x2 - x1) / len;
+        const n = Math.max(2, Math.floor(len / 1.1));
+        for (let k = 0; k <= n; k++) {
+          const t = k / n, x = x1 + (x2 - x1) * t, z = z1 + (z2 - z1) * t;
+          for (const side of [-1, 1]) {
+            const ex = x + nx * side * (el.width / 2 + 0.05);
+            const ez = z + nz * side * (el.width / 2 + 0.05);
+            grp.add(box(0.16, 0.12, 0.16, edgeStone, ex,
+              getSurfaceElevation(ex, ez) + 0.1, ez, t * 3 + side));
+          }
+        }
+      }
+    }
     else if (el.kind === "canal")
       grp.add(ribbon(el.path, el.width,
-        stdMat({ color: 0x3a7ca3, roughness: 0.35, transparent: true, opacity: 0.85 }), 0.03));
+        stdMat({ color: 0x4a7d8c, roughness: 0.4, transparent: true, opacity: 0.62 }), 0.03)); // 1.29 muted canal
     else if (el.kind === "quay") {
-      // Stone quay blocks along the bank, just above water level.
+      // Stone quay along the bank: stepped edge down to the water,
+      // pale coping, mooring posts and cargo [licence dressing at the
+      // documented quay] so it reads as a quay, not a block.
       const stone = stdMat({ color: 0x9a8d76, roughness: 0.95 });
+      const coping = stdMat({ color: 0xd8c9a4, roughness: 0.9 });
+      const postMat = stdMat({ color: VISUAL_PALETTE.cedarWood.hex, roughness: 0.95 });
       for (let i = 0; i < el.path.length - 1; i++) {
         const [x1, z1] = el.path[i], [x2, z2] = el.path[i + 1];
         const n = Math.ceil(Math.hypot(x2 - x1, z2 - z1) / 0.85);
         for (let k = 0; k < n; k++) {
           const x = x1 + ((x2 - x1) * (k + 0.5)) / n;
           const z = z1 + ((z2 - z1) * (k + 0.5)) / n;
-          grp.add(box(0.9, 0.34, el.width, stone, x,
-            Math.max(getSurfaceElevation(x, z), 0.3) + 0.1, z,
-            -Math.atan2(z2 - z1, x2 - x1)));
+          const rotY = -Math.atan2(z2 - z1, x2 - x1);
+          const topY = Math.max(getSurfaceElevation(x, z), 0.3) + 0.1;
+          grp.add(box(0.9, 0.34, el.width, stone, x, topY, z, rotY));
+          // Lower step toward the water (east side) + pale coping strip.
+          const nx = -(z2 - z1) / Math.hypot(x2 - x1, z2 - z1);
+          const nz = (x2 - x1) / Math.hypot(x2 - x1, z2 - z1);
+          const east = nx > 0 ? 1 : -1;
+          grp.add(box(0.9, 0.18, el.width * 0.55, stone,
+            x + nx * east * el.width * 0.62, topY - 0.16, z + nz * east * el.width * 0.62, rotY));
+          grp.add(box(0.92, 0.07, 0.14, coping,
+            x + nx * east * el.width * 0.44, topY + 0.2, z + nz * east * el.width * 0.44, rotY));
+          if (k % 3 === 0) { // mooring post at the water edge
+            const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.55, 6), postMat);
+            post.position.set(x + nx * east * el.width * 0.5, topY + 0.3, z + nz * east * el.width * 0.5);
+            post.castShadow = true;
+            grp.add(post);
+          }
+          if (k % 4 === 1) // crates/jars waiting on the quay
+            grp.add(box(0.34, 0.34, 0.34, matBaked(0xa86a48),
+              x - nx * east * el.width * 0.22, topY + 0.34, z - nz * east * el.width * 0.22, rotY + 0.4));
         }
       }
     } else if (el.kind === "fields") {
       el.items.forEach((f, i) => {
         // 1.27.1: desaturated olive field tones toward the palette (bright
         // green rectangles read as confetti), deterministic per-patch tint.
-        const fc = new THREE.Color([0x77804f, 0x828a58, 0x6b7a4a][i % 3]);
+        const fc = new THREE.Color([0x6e7350, 0x77754f, 0x656e48][i % 3]); // 1.29 further muted
         fc.offsetHSL(0, 0, ((i * 37) % 7 - 3) * 0.012);
         const patch = box(f.w, 0.04, f.d,
-          stdMat({ color: fc, roughness: 1, transparent: true, opacity: 0.75 }),
+          stdMat({ color: fc, roughness: 1, transparent: true, opacity: 0.52 }),
           f.x, getSurfaceElevation(f.x, f.z) + 0.05, f.z, f.rot);
         patch.castShadow = false;
         grp.add(patch);

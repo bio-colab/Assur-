@@ -84,6 +84,11 @@ test("sun presets genuinely differ: midday brighter/higher, golden fill readable
   assert.ok(m.y > g.y * 2, "midday sun much higher");
   assert.ok(g.hemi >= 0.9 && g.exposure >= 1.15, "golden shadow side readable");
   assert.ok(m.hemi >= 1.0, "midday bright neutral fill");
+  // 1.29: midday sun near-white, sky neutral blue-grey (was warm-brown).
+  const hex = (name, k) => scene.match(new RegExp(name + ": \\{[\\s\\S]*?" + k + ": 0x([0-9a-f]{6})"))[1];
+  assert.equal(hex("midday", "sunColor"), "ffffff");
+  const horizon = parseInt(hex("midday", "horizon"), 16);
+  assert.ok((horizon & 0xff) >= ((horizon >> 16) & 0xff), "midday horizon blue >= red (neutral)");
 });
 
 test("bank greenery and shore boats are anchored, era 4, east stays fields", () => {
@@ -109,7 +114,7 @@ test("bank greenery and shore boats are anchored, era 4, east stays fields", () 
   assert.ok(veg >= 40, "vegetation " + veg);
   assert.equal(ships, 7);
   // Fabric density claim unchanged.
-  assert.equal(kbJson("fabric.json").blocks.length, 332);
+  assert.equal(kbJson("fabric.json").blocks.length, 331); // 1.29 southern extension, net count
 });
 
 test("DATA.md declares atmosphere licence and the Nineveh warning", () => {

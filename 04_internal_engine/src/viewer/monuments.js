@@ -64,20 +64,22 @@ function createProudArchMesh(span, springH, archThick, depth, wingW, wingH, mate
 
 function addPalmTree(parent, x, y, z) {
   const trunkMat = stdMat({ color: 0x6e4e32, roughness: 0.95 });
-  const leafMat = stdMat({ color: 0x4b7438, roughness: 0.85, side: THREE.DoubleSide });
+  const leafMat = stdMat({ color: 0x55703f, roughness: 0.85, side: THREE.DoubleSide });
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.13, 1.35, 6), trunkMat);
   trunk.position.set(x, y + 0.67, z);
   trunk.castShadow = true;
   parent.add(trunk);
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * Math.PI * 2 + (i % 3) * 0.09;
     const pivot = new THREE.Group();
     pivot.position.set(x, y + 1.36, z);
     pivot.rotation.y = -a;
-    const frond = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.95, 4), leafMat);
-    frond.scale.z = 0.35; // flattened frond blade
-    frond.position.set(0.42, 0.05, 0);
-    frond.rotation.z = -Math.PI / 2.35; // arc outward and droop
+    // 1.29: narrower, longer, more droop — soft crown, not a star.
+    const frond = new THREE.Mesh(new THREE.ConeGeometry(0.11, 1.12, 4), leafMat);
+    const fs = 0.88 + 0.07 * ((i * 5) % 4);
+    frond.scale.set(fs, fs, 0.22 * fs);
+    frond.position.set(0.46 * fs, 0.02, 0);
+    frond.rotation.z = -Math.PI / (1.85 + 0.09 * (i % 3));
     frond.castShadow = true;
     pivot.add(frond);
     parent.add(pivot);
@@ -335,7 +337,7 @@ function buildMonument(o) {
     // band meshes proud of the wall face, UV-tiled so rosettes stay in
     // scale along the full 110 m length — not a detached portal slab.
     const glazeBand = (len, x, y, z, rotY) => {
-      const band = new THREE.Mesh(new THREE.BoxGeometry(len, 0.3, 0.07), matGlaze);
+      const band = new THREE.Mesh(new THREE.BoxGeometry(len, 0.38, 0.12), matGlaze); // 1.29 prouder/taller: opposite wall read as missing
       const uv = band.geometry.attributes.uv;
       for (let i = 0; i < uv.count; i++)
         uv.setX(i, uv.getX(i) * Math.max(1, Math.round(len / 0.6)));
@@ -348,9 +350,9 @@ function buildMonument(o) {
     };
     for (const side of [-1, 1])
       for (const fy of [0.8, 0.54])
-        glazeBand(o.w - 0.4, 0, baseY + o.h * fy, side * (o.d / 2 + 0.035), 0);
+        glazeBand(o.w - 0.4, 0, baseY + o.h * fy, side * (o.d / 2 + 0.06), 0); // both long walls
     for (const fy of [0.8, 0.54]) // west front + Ostanbau east face
-      glazeBand(o.d - 0.4, -o.w / 2 - 0.035, baseY + o.h * fy, 0, Math.PI / 2);
+      glazeBand(o.d - 0.4, -o.w / 2 - 0.06, baseY + o.h * fy, 0, Math.PI / 2);
     glazeBand(o.d * 0.72, o.w / 2 + 1.15 + 1.24, baseY + o.h * 0.66, 0, Math.PI / 2);
     // Stepped battlements (Andrae 1938), centred on the 1.3-unit walls
     addCrenellations(recGrp, o.w, o.d, baseY + o.h, mTemp, o.id, wt / 2);
@@ -848,6 +850,9 @@ const riverPalmCoords = [
   [98.0, 45],
   [102.0, 68],
 ];
+const riverVegetationGroup = new THREE.Group();
+riverVegetationGroup.name = "river-vegetation-model";
+generatedWorld.add(riverVegetationGroup);
 riverPalmCoords.forEach(([px0, pz]) => {
   const tcX = tigrisCenterX(pz);
   const tHW = tigrisHalfW(pz);
@@ -862,6 +867,6 @@ riverPalmCoords.forEach(([px0, pz]) => {
   if (px < tcX && Math.abs(pz - northBranchZ(px)) < 6.5) return;
   const py = getTerrainY(px, pz);
   if (py >= 0.28) {
-    addPalmTree(generatedWorld, px, py, pz);
+    addPalmTree(riverVegetationGroup, px, py, pz);
   }
 });

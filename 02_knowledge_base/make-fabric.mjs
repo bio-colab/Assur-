@@ -78,6 +78,17 @@ const wallLines = [
 ];
 const northTerrace = f.northern_terrace_polygon_meters.map((p) => [p.x_m / 10, p.z_m / 10]);
 const promontory = f.promontory_polygon_meters.map((p) => [p.x_m / 10, p.z_m / 10]);
+// Inner-city enclosure for fabric containment: inner wall (west→south→
+// east) closed along the river bluff to the northern cliff wall. The
+// eastern closure is an approximation of the bluff edge, declared here;
+// it only bounds the density model, it is not a surveyed wall line.
+// The New Town zone is exempt: it legitimately sits south of the inner
+// wall inside the outer enclosure (its own records anchor it there).
+const innerEnclosure = [
+  ...f.inner_wall_duru_rabiu.vertices_engine_1u_10m,
+  [56, 0], [45, -20],
+  ...[...f.northern_cliff_wall.vertices_engine_1u_10m].reverse(),
+];
 
 function clearOfExclusions(x, z, r) {
   if (hitsMonument(x, z, r)) return false;
@@ -99,14 +110,16 @@ const zones = [
     id: "inner_southwest",
     name_ar: "جنوب غرب المدينة الداخلية حول الشوارع الموثقة",
     basis: ["west_residential_terrace"],
-    basis_ar: "كثافة تتدرج مع البعد عن محاور الشوارع المرسومة في المخطط التاريخي المسجل جغرافياً (تصوّر آشوري متأخر)، والسكن في هذا القطاع موثق بسجل المصطبة السكنية الغربية",
+    basis_ar: "كثافة تتدرج مع البعد عن محاور الشوارع المرسومة في المخطط التاريخي المسجل جغرافياً (تصوّر آشوري متأخر)، والسكن في هذا القطاع موثق بسجل المصطبة السكنية الغربية؛ يمتد النطاق جنوباً حتى السور الداخلي بكثافة أخف معلنة لأن القطاع داخل السور ولا دليل على فراغه",
     era_from: span("west_residential_terrace").from,
     era_to: 4, // street plan is late-Assyrian; do not extend into Parthian
-    poly: [[-30, 5], [4, 5], [6, 20], [2, 34], [-16, 34], [-29, 24]],
+    inside_inner_wall: true,
+    poly: [[-30, 5], [4, 5], [6, 20], [4, 36], [0, 38.5], [-14, 34], [-20, 30], [-27, 25], [-29, 24]],
     orient_deg: -30,
     density: (x, z) => {
       const d = Math.min(...streets.map((s) => distPolyline(x, z, s)));
-      return Math.max(0.15, 0.97 - d * 0.09);
+      const southFade = z > 30 ? 0.8 : 1; // declared lighter southern density
+      return Math.max(z > 22 ? 0.3 : 0.1, (0.97 - d * 0.09) * southFade); // southern floor: inside-wall sector, declared lighter but inhabited
     },
   },
   {
@@ -116,6 +129,7 @@ const zones = [
     basis_ar: "نطاق المسح المغناطيسي والتنقيب السكني الموثق في سجل الحي (هكتاران)، كثافة تتناقص من مركز السجل",
     era_from: span("west_residential_terrace").from,
     era_to: span("west_residential_terrace").to,
+    inside_inner_wall: true,
     poly: null, centre: [-21, -4.08], radius: 10.5,
     orient_deg: -18, // record azimuth
     density: (x, z) => Math.max(0.15, 0.95 - Math.hypot(x + 21, z + 4.08) * 0.07),
@@ -127,7 +141,8 @@ const zones = [
     basis_ar: "بيت فناء آشوري حديث موثق بالتنقيب (N4) يرسّخ حياً سكنياً شرقياً؛ الكثافة تتناقص من موضعه ولا تتجاوز عصره",
     era_from: span("n4").from,
     era_to: span("n4").to,
-    poly: [[13, -1], [43, -1], [44, 18], [40, 33], [20, 33], [13, 20]],
+    inside_inner_wall: true,
+    poly: [[13, -1], [43, -1], [44, 18], [42, 34], [30, 37], [20, 36], [13, 20]],
     orient_deg: 8, // N4 azimuth
     density: (x, z) => Math.max(0.15, 0.95 - Math.hypot(x - 26, z - 8) * 0.035),
   },
@@ -135,12 +150,13 @@ const zones = [
     id: "south_inner",
     name_ar: "جنوب المدينة الداخلية حول البيت الخاص في المخطط",
     basis: ["n4"],
-    basis_ar: "بيت خاص مرسوم في المخطط التاريخي المسجل جغرافياً جنوب المدينة الداخلية، وسكن العصر نفسه مرسّخ بسجل N4",
+    basis_ar: "بيت خاص مرسوم في المخطط التاريخي المسجل جغرافياً جنوب المدينة الداخلية، وسكن العصر نفسه مرسّخ بسجل N4؛ يمتد النطاق حتى السور الداخلي جنوباً بكثافة أخف معلنة",
     era_from: span("n4").from,
     era_to: span("n4").to,
-    poly: [[2, 23], [20, 23], [20, 38], [4, 38]],
+    inside_inner_wall: true,
+    poly: [[2, 23], [24, 23], [26, 38], [18, 40], [4, 39]],
     orient_deg: 8,
-    density: (x, z) => Math.max(0.12, 0.85 - Math.hypot(x - 10.5, z - 30.5) * 0.07),
+    density: (x, z) => Math.max(0.1, (0.85 - Math.hypot(x - 10.5, z - 30.5) * 0.07) * (z > 34 ? 0.85 : 1)),
   },
   {
     id: "new_town",
@@ -183,6 +199,7 @@ for (const zone of zones) {
       if (rnd() > zone.density(x, z)) continue;
       const w = between(0.9, 1.8), d = between(0.8, 1.5);
       const r = Math.max(w, d) / 2;
+      if (zone.inside_inner_wall && !inPoly(x, z, innerEnclosure)) continue;
       if (!clearOfExclusions(x, z, r * 0.7)) continue;
       if (placed.some(([px, pz, pr]) => Math.hypot(x - px, z - pz) < pr + r + 0.1)) continue;
       const storeys = rnd() < 0.45 ? 2 : 1;

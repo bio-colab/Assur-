@@ -85,6 +85,7 @@ function setCertainty(on) {
   if (typeof syncFabric === "function") syncFabric(); // probability leaves certainty view
   if (typeof syncCity === "function") syncCity();
   if (typeof syncSmoke === "function") syncSmoke(); // declared model leaves certainty view
+  if (typeof riverVegetationGroup !== "undefined") riverVegetationGroup.visible = !on; // no palm marks in certainty
   certaintyButton.classList.toggle("on", on);
   certaintyButton.setAttribute("aria-pressed", String(on));
   certaintyLegend.hidden = !on;

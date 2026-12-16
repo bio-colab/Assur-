@@ -91,3 +91,18 @@ test("visual polish 1.27: continuous glaze, craft in water, lime ~1/8", () => {
   assert.match(state, /renderMode: "reconstruct"/);
   assert.match(iface, /showGeneral\("reconstruct"\);/);
 });
+
+test("visual residuals 1.29: bands both walls, certainty hides palms, quay/street dressing", () => {
+  const monuments = read("04_internal_engine/src/viewer/monuments.js");
+  assert.match(monuments, /for \(const side of \[-1, 1\]\)[\s\S]*?glazeBand\(o\.w - 0\.4/);
+  assert.match(monuments, /BoxGeometry\(len, 0\.38, 0\.12\)/);
+  assert.match(monuments, /riverVegetationGroup/);
+  const time = read("04_internal_engine/src/ui/time.js");
+  assert.match(time, /riverVegetationGroup\.visible = !on/);
+  const city = read("04_internal_engine/src/viewer/city.js");
+  assert.match(city, /edgeStone/); // processional street emphasis, width unchanged in data
+  assert.match(city, /mooring post/);
+  assert.match(city, /opacity: 0\.52/); // muted fields
+  const materials = read("04_internal_engine/src/viewer/materials.js");
+  assert.match(materials, /y - 9, w, 9/); // thicker yellow-orange rule
+});

@@ -86,6 +86,29 @@ const fabric = JSON.parse(read("../02_knowledge_base/fabric.json"));
     }
   }
 }
+const finds = JSON.parse(read("../02_knowledge_base/finds.json"));
+{
+  // Finds/texts linked to place: entries exist only where a monument
+  // record documents them; links only to verified external hosts.
+  const recordIds = new Set(kb.monuments.map((m) => m.id));
+  const recordHosts = new Set();
+  for (const m of kb.monuments)
+    for (const u of m.source_urls || []) {
+      try { recordHosts.add(new URL(u).hostname); } catch { /* schema guards */ }
+    }
+  const allowHosts = new Set(["cdli.earth", "oracc.ub.uni-muenchen.de", "oracc.museum.upenn.edu", ...recordHosts]);
+  for (const e of finds.entries) {
+    if (!recordIds.has(e.monument_id)) throw new Error("finds unknown monument " + e.monument_id);
+    for (const id of e.source_ids)
+      if (!registryIds.has(id)) throw new Error("finds unknown source " + id);
+    for (const link of e.links || []) {
+      const url = new URL(link.url);
+      if (url.protocol !== "https:" && url.protocol !== "http:")
+        throw new Error("finds link not http(s): " + link.url);
+      if (!allowHosts.has(url.hostname)) throw new Error("finds link host not allowlisted: " + url.hostname);
+    }
+  }
+}
 const reg = JSON.parse(read("../02_knowledge_base/registration.json"));
 const plan = JSON.parse(read("../02_knowledge_base/historical-plan.json"));
 const rasters = ["ashur-map@2x.jpg", "abb-10_big.png", "assur-nord.png"].map((name, i) => {
@@ -102,7 +125,7 @@ const rasters = ["ashur-map@2x.jpg", "abb-10_big.png", "assur-nord.png"].map((na
   }
   return "data:image/" + ["jpeg", "png", "webp"][i] + ";base64," + b64;
 });
-const atlas = JSON.stringify({ REG: reg, PLAN: plan, RASTERS: rasters, CHRONO: chrono, GEOREF: georef, DEM: dem, CLAIMS: claims, PHASES: phases, FABRIC: fabric }).replaceAll("<", "\\u003c");
+const atlas = JSON.stringify({ REG: reg, PLAN: plan, RASTERS: rasters, CHRONO: chrono, GEOREF: georef, DEM: dem, CLAIMS: claims, PHASES: phases, FABRIC: fabric, FINDS: finds }).replaceAll("<", "\\u003c");
 const three = bundleThree(
   read("vendor/three.core.min.js"),
   read("vendor/three.module.min.js"),
@@ -112,7 +135,7 @@ const script =
   "\nconst DATA = " +
   JSON.stringify(data).replaceAll("<", "\\u003c") +
   ";\n" +
-  "const {REG,PLAN,RASTERS,CHRONO,GEOREF,DEM,CLAIMS,PHASES,FABRIC}=" +
+  "const {REG,PLAN,RASTERS,CHRONO,GEOREF,DEM,CLAIMS,PHASES,FABRIC,FINDS}=" +
   atlas +
   ";\n" +
   js;

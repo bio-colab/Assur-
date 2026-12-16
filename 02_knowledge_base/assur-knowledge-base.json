@@ -1,5 +1,5 @@
 {
-  "$schema_version": "1.10.0",
+  "$schema_version": "1.11.0",
   "knowledge_base_id": "assur-qalat-sherqat-kb",
   "title_ar": "قاعدة المعرفة الأثرية والجغرافية الموحّدة لمدينة آشور (قلعة الشرقاط)",
   "title_en": "Assur (Qal'at Sherqat) Unified Archaeological & Geographical Knowledge Base",
@@ -3139,6 +3139,26 @@
       "id": "SRC-43",
       "title": "Encyclopaedia Iranica – Stucco decoration in Iranian architecture",
       "url": "https://www.iranicaonline.org/articles/stucco-decoration-in-iranian-architecture/"
+    },
+    {
+      "id": "SRC-44",
+      "title": "CDLI – Assur N4 archive search (archive records, not the full 1,242 tablets)",
+      "url": "https://cdli.earth/search?archive=%2FAssur+N4%2F"
+    },
+    {
+      "id": "SRC-45",
+      "title": "CDLI – Archives index",
+      "url": "https://cdli.earth/archives?sort=archive&direction=asc"
+    },
+    {
+      "id": "SRC-46",
+      "title": "RIAo – Royal Inscriptions of Assyria online (Oracc, Munich), rulers to 612 BC",
+      "url": "http://oracc.ub.uni-muenchen.de/riao/abouttheproject/index.html"
+    },
+    {
+      "id": "SRC-47",
+      "title": "RINAP – Royal Inscriptions of the Neo-Assyrian Period 744-609 BC (Oracc)",
+      "url": "http://oracc.museum.upenn.edu/rinap/"
     }
   ],
   "changelog": [
@@ -3716,6 +3736,15 @@
       "date": "2026-12-16",
       "summary_ar": "تسجيل ثلاثة مصادر كانت مستعملة في سجلات المعالم دون رقم في السجل (SRC-41 إلى SRC-43)، تمهيداً لربط كل ادعاء بمصدره في claims.json.",
       "source": "مراجعة تغطية المصادر 2026-12-16",
+      "fields_affected": [
+        "sources_registry"
+      ]
+    },
+    {
+      "version": "1.11.0",
+      "date": "2026-12-16",
+      "summary_ar": "تسجيل أربعة مصادر خارجية للنصوص واللقى (SRC-44 إلى SRC-47: أرشيف CDLI للبيت N4 وفهرس أرشيفاته، ونقوش RIAo وRINAP الملكية) تمهيداً لربط النصوص واللقى بالمكان في finds.json.",
+      "source": "تحقق روابط 2026-12-16",
       "fields_affected": [
         "sources_registry"
       ]

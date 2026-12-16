@@ -35,6 +35,36 @@ function claimsHtml(id) {
     "</div>"
   );
 }
+// Texts and finds linked to place (02_knowledge_base/finds.json): only
+// where the monument's own record documents them; absent otherwise.
+function findsHtml(id) {
+  const list = FINDS.entries.filter((e) => e.monument_id === id);
+  if (!list.length) return "";
+  return (
+    '<div class="tex-box"><strong>النصوص واللقى:</strong>' +
+    list
+      .map((e) => {
+        const links = (e.links || [])
+          .map((l) => {
+            const href = safeUrl(l.url);
+            return href
+              ? ' <a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label_ar) + "</a>"
+              : "";
+          })
+          .join("");
+        return (
+          '<div class="claim"><span class="badge">' + esc(e.kind_ar) + "</span> " +
+          esc(e.summary_ar) +
+          (e.count ? ' <span class="claim-src">العدد في السجل: ' + esc(String(e.count)) + "</span>" : "") +
+          ' <span class="claim-src">[' + e.source_ids.map(esc).join("، ") + "]</span>" +
+          links +
+          "</div>"
+        );
+      })
+      .join("") +
+    "</div>"
+  );
+}
 // ===== Mode & Lighting Switchers =====
 const btnMode = document.getElementById("btn-mode");
 const hudMode = document.getElementById("hud-mode");
@@ -346,6 +376,7 @@ function selectMonument(id) {
     esc(o.corr) +
     "</div>" +
     phasesHtml(o.id) +
+    findsHtml(o.id) +
     claimsHtml(o.id) +
     '<p class="nt">المصادر المعتمدة: ' +
     esc(o.s) +

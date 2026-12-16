@@ -251,6 +251,16 @@ async function smoke() {
       eraRange.dispatchEvent(new Event("input"));
       checks.push(phaseRings.get("aki").visible && !phaseRings.get("zig").visible);
       checks.push(phasesHtml("tab").includes("تجديد"));
+      // Finds/texts linked to place: N4 card shows library + CDLI link;
+      // a monument with no documented finds shows no finds section.
+      selectMonument("n4");
+      const pn = document.querySelector("#pn");
+      checks.push(pn.textContent.includes("النصوص واللقى") && pn.textContent.includes("1,242"));
+      checks.push(
+        [...pn.querySelectorAll("a")].some((a) => a.href.startsWith("https://cdli.earth/search")),
+      );
+      click("#pn-cl");
+      checks.push(findsHtml("sin") === "");
       eraRange.value = "0";
       eraRange.dispatchEvent(new Event("input"));
       click("#btn-audit");

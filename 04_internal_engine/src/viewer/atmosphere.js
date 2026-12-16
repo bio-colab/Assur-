@@ -75,25 +75,19 @@ function syncSmoke() {
 // No allocation: mutates sprite position/scale/opacity in place.
 function updateSmoke(t) {
   if (!smokeGroup.visible) return;
-  // Distance compensation [licence]: a 3-unit column is ~7px tall at
-  // the portrait default (rd 390) and vanished against bright sand.
-  // Scale grows sub-linearly with orbit distance so smoke reads at
-  // full-city view in both orientations, thin at close-up.
-  const dist = Math.min(2.8, Math.max(1, (typeof rd === "number" ? rd : 213) / 150));
-  const wScale = Math.pow(dist, 0.75), hScale = Math.pow(dist, 0.55);
+  // Distance compensation lives in DATA_MODEL.smokeScale (pure,
+  // Node-tested); this loop only applies it.
   for (const spr of smokeSprites) {
     if (!spr.visible) continue;
     const src = spr.userData.smoke;
     const cycle = smokeReducedMotion ? 0.35 : (t * 0.07 + src.phase) % 1;
-    spr.position.y =
-      spr.userData.baseY + (spr.userData.height * hScale) / 2 + cycle * 0.35;
+    const sc = DATA_MODEL.smokeScale(rd, spr.userData.height, cycle,
+      spr.userData.baseOpacity);
+    spr.position.y = spr.userData.baseY + sc.h / 2 + cycle * 0.35;
     spr.position.x = src.x + (smokeReducedMotion ? 0 :
       Math.sin(t * 0.25 + src.phase * 6.28) * 0.08 + cycle * 0.22);
-    const grow = 0.9 + cycle * 0.35;
-    spr.scale.set(1.5 * grow * wScale,
-      spr.userData.height * hScale * (0.94 + cycle * 0.12), 1);
-    spr.material.opacity =
-      spr.userData.baseOpacity * (1 - cycle * 0.35);
+    spr.scale.set(sc.w, sc.h, 1);
+    spr.material.opacity = sc.opacity;
     spr.material.rotation = smokeReducedMotion ? 0 :
       Math.sin(t * 0.12 + src.phase * 6.28) * 0.05;
   }

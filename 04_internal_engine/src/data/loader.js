@@ -87,6 +87,19 @@ function buildModel(atlas) {
     // Atmosphere (smoke) visibility [licence layer]: like fabric/city it
     // leaves the certainty view, ruins and historical-plan modes, and
     // far LOD. Pure: state is a plain object, lod from lodLevel().
+    // Smoke distance compensation [licence], pure so Node tests own
+    // the arithmetic and the browser test only checks visibility:
+    // a 3-unit column is ~7px at portrait rd 390 and vanished against
+    // bright sand, so scale grows sub-linearly with orbit distance.
+    smokeScale(rd, height, cycle, baseOpacity) {
+      const dist = Math.min(2.8, Math.max(1, (typeof rd === "number" ? rd : 213) / 150));
+      const grow = 0.9 + cycle * 0.35;
+      return {
+        w: 1.5 * grow * Math.pow(dist, 0.75),
+        h: height * Math.pow(dist, 0.55) * (0.94 + cycle * 0.12),
+        opacity: baseOpacity * (1 - cycle * 0.35),
+      };
+    },
     atmosphereVisible(state, lod) {
       return !!state && !state.certaintyOn && !state.historic &&
         state.renderMode !== "ruins" && lod < 3;

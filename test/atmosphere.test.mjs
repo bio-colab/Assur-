@@ -128,6 +128,22 @@ test("DATA.md declares atmosphere licence and the Nineveh warning", () => {
 test("smoke is distance-compensated and dense enough to read (1.29.1)", () => {
   const atmo = readFileSync(new URL("../04_internal_engine/src/viewer/atmosphere.js", import.meta.url), "utf8");
   assert.match(atmo, /0\.34 \* \(1 - t/, "puff alpha raised from 0.16");
-  assert.match(atmo, /Math\.pow\(dist, 0\.75\)/, "width grows with orbit distance");
+  assert.match(atmo, /DATA_MODEL\.smokeScale/, "viewer applies the pure scale");
   assert.match(atmo, /smokeReducedMotion \? 0\.35/, "reduced motion still gets scaled static smoke");
+});
+
+test("smokeScale arithmetic: portrait rd 390 reads, close-up stays thin", () => {
+  const m = loadModel();
+  // Worst case over the animation cycle for a house column (h 3.0,
+  // base opacity 0.88) at the portrait default distance.
+  for (let cycle = 0; cycle < 1; cycle += 0.05) {
+    const sc = m.smokeScale(390, 3.0, cycle, 0.88);
+    assert.ok(sc.h >= 4, "height " + sc.h + " cycle " + cycle);
+    assert.ok(sc.w >= 2, "width " + sc.w + " cycle " + cycle);
+    assert.ok(sc.opacity >= 0.5, "opacity " + sc.opacity);
+  }
+  const near = m.smokeScale(60, 3.0, 0.35, 0.88);
+  assert.ok(near.h < 3.2 && near.w < 1.9, "thin at close-up " + JSON.stringify(near));
+  const far = m.smokeScale(10000, 3.8, 0.35, 0.95);
+  assert.ok(far.h < 8, "compensation capped " + far.h);
 });

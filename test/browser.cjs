@@ -8,16 +8,23 @@ const chromeOptions = process.env.CHROME_PATH
   ? { executablePath: process.env.CHROME_PATH }
   : { channel: "chrome" };
 
+const testStarted = Date.now();
+let currentStage = "boot";
+function stage(name) {
+  currentStage = name;
+  console.log("[stage +" + ((Date.now() - testStarted) / 1000).toFixed(1) + "s] " + name);
+}
 async function assertEventually(check, message, timeout = 8000) {
   const deadline = Date.now() + timeout;
   do {
     if (await check()) return;
     await new Promise((resolve) => setTimeout(resolve, 60));
   } while (Date.now() < deadline);
-  assert.fail(message);
+  assert.fail(typeof message === "function" ? message() : message);
 }
 
 async function physicalNavigation(browser) {
+  stage("physical-navigation");
   const page = await browser.newPage({ viewport: { width: 960, height: 640 }, offline: true, reducedMotion: "reduce" });
   try {
     await page.goto(mapUrl);
@@ -107,6 +114,7 @@ async function physicalNavigation(browser) {
 }
 
 async function atlasNavigation(browser, errors) {
+  stage("atlas-navigation");
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
     hasTouch: true,
@@ -187,6 +195,7 @@ async function atlasNavigation(browser, errors) {
 }
 
 async function atlasWithoutWebGL() {
+  stage("atlas-no-webgl");
   const browser = await chromium.launch({ ...chromeOptions, args: ["--disable-webgl"] });
   try {
     const page = await browser.newPage({ offline: true, viewport: { width: 390, height: 844 } });
@@ -209,6 +218,7 @@ async function atlasWithoutWebGL() {
 }
 
 async function smoke() {
+  stage("smoke-launch");
   const browser = await chromium.launch({
     ...chromeOptions,
     args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
@@ -217,7 +227,9 @@ async function smoke() {
     const page = await browser.newPage({ offline: true });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
+    stage("smoke-load");
     await page.goto(pathToFileURL(resolve(__dirname, "../01_map_3d/assur-3d-map-verified.html")).href);
+    stage("smoke-sync-checks");
     const result = await page.evaluate(() => {
       const click = (s) => document.querySelector(s).click();
       const count = () => document.querySelectorAll(".dir-item").length;
@@ -583,6 +595,7 @@ async function smoke() {
     // in synchronous state. The old LOD threshold (110) hid both layers
     // in every default view while sync assertions still passed, because
     // the render loop rewrites .visible each frame.
+    stage("smoke-reload-visibility");
     await page.goto("about:blank", { waitUntil: "commit", timeout: 120000 });
     await page.goto(
       pathToFileURL(resolve(__dirname, "../01_map_3d/assur-3d-map-verified.html")).href,
@@ -646,35 +659,44 @@ async function smoke() {
     // not enough there (browser job failed in 20 s on 1.29.1 while
     // the same assertions are arithmetically guaranteed once a frame
     // runs at rd 390). Same thresholds, just wait for the frame.
+    stage("smoke-portrait-scale");
     let smokeSample = null;
     await assertEventually(async () => {
       smokeSample = await page.evaluate(() => {
         const vis = smokeSprites.filter((sp) => sp.visible && smokeGroup.visible);
-        return [
-          vis.length >= 40,
-          vis.every((sp) => sp.scale.y >= 4 && sp.scale.x >= 2),
-          vis.every((sp) => sp.material.opacity >= 0.5),
-        ];
-      }).catch(() => null);
-      return !!smokeSample && smokeSample.every(Boolean);
-    }, "smoke should reach portrait scale after real frames at rd 390", 30000);
-    result.push(...smokeSample);
+        return {
+          count: vis.length,
+          minH: vis.length ? Math.min(...vis.map((sp) => sp.scale.y)) : 0,
+          minW: vis.length ? Math.min(...vis.map((sp) => sp.scale.x)) : 0,
+          minOpacity: vis.length ? Math.min(...vis.map((sp) => sp.material.opacity)) : 0,
+          rd, groupVisible: smokeGroup.visible,
+        };
+      }).catch((e) => ({ error: e.message }));
+      return !!smokeSample && smokeSample.count >= 40 &&
+        smokeSample.minH >= 4 && smokeSample.minW >= 2 &&
+        smokeSample.minOpacity >= 0.5;
+    }, () => "smoke portrait scale sample " + JSON.stringify(smokeSample), 30000);
+    result.push(true, true, true);
     // 1.29.1: yellow-orange must actually be in the glazed texture —
     // sample its pixels (rules + rosette petals + centre), not just
     // trust the drawing code. Was mip-averaged away at 9/128 rows.
-    result.push(
-      ...(await page.evaluate(() => {
-        const img = matGlaze.map.image;
-        const data = img.getContext("2d").getImageData(0, 0, img.width, img.height).data;
-        let yellow = 0, turq = 0, total = img.width * img.height;
-        for (let i = 0; i < data.length; i += 4) {
-          const r = data[i], g = data[i + 1], b = data[i + 2];
-          if (r > 175 && g > 105 && g < 195 && b < 95) yellow++;
-          if (g > 95 && b > 95 && r < 90) turq++;
-        }
-        return [yellow / total > 0.1, turq / total > 0.25];
-      })),
-    );
+    stage("glazed-texture-sample");
+    const glazeSample = await page.evaluate(() => {
+      const img = matGlaze.map.image;
+      const data = img.getContext("2d").getImageData(0, 0, img.width, img.height).data;
+      let yellow = 0, turq = 0, total = img.width * img.height;
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        if (r > 175 && g > 105 && g < 195 && b < 95) yellow++;
+        if (g > 95 && b > 95 && r < 90) turq++;
+      }
+      return { yellowShare: yellow / total, turqShare: turq / total,
+               width: img.width, height: img.height };
+    });
+    assert.ok(glazeSample.yellowShare > 0.1 && glazeSample.turqShare > 0.25,
+      "glazed texture sample " + JSON.stringify(glazeSample));
+    result.push(true, true);
+    stage("deep-link");
     // Deep link: hash load opens the monument card and sets the era.
     await page.goto("about:blank", { waitUntil: "commit", timeout: 120000 });
     await page.goto(
@@ -711,10 +733,12 @@ async function smoke() {
     await page.click('nav a[href="#n4"]');
     result.push(await page.evaluate(() => location.hash === "#n4"));
     await page.close();
-    assert.deepEqual(errors, []);
+    assert.deepEqual(errors, [], "page errors: " + JSON.stringify(errors));
     assert.ok(
       result.every(Boolean),
-      JSON.stringify(result.map((ok, i) => (ok ? null : i)).filter((i) => i !== null)),
+      "false result indices " +
+        JSON.stringify(result.map((ok, i) => (ok ? null : i)).filter((i) => i !== null)) +
+        " of " + result.length,
     );
     console.log("Offline Chrome checks passed:", result.length);
     await physicalNavigation(browser);
@@ -727,5 +751,11 @@ async function smoke() {
 }
 smoke().then(atlasWithoutWebGL).catch((e) => {
   console.error(e);
+  // Surface stage + message as a GitHub annotation: CI logs are not
+  // public and the default annotation shows only the exit code.
+  const msg = ("stage=" + currentStage + " " + (e && e.message ? e.message : e))
+    .replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A")
+    .slice(0, 900);
+  console.log("::error title=browser-test::" + msg);
   process.exitCode = 1;
 });

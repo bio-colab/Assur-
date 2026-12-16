@@ -4,27 +4,89 @@ on:
     branches: [main]
 permissions:
   contents: read
-  pages: write
-  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
 jobs:
-  deploy:
+  package:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      index_sha: ${{ steps.checksums.outputs.index_sha }}
+      report_sha: ${{ steps.checksums.outputs.report_sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: npm run verify
+      - uses: browser-actions/setup-chrome@v2
+        id: chrome
+      - run: npm install --no-save --package-lock=false playwright-core@1.51.1
+      - run: npm run test:browser
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
       - run: npm run build
-      - run: |
-          mkdir -p _site
-          cp 01_map_3d/assur-3d-map-verified.html _site/index.html
-          cp 03_research_report/assur-german-excavations-1903-1914.html _site/report.html
-      - uses: actions/configure-pages@v5
+      - name: Package the verified pages
+        id: checksums
+        run: |
+          map=01_map_3d/assur-3d-map-verified.html
+          report=03_research_report/assur-german-excavations-1903-1914.html
+          git diff --exit-code -- "$map" "$report"
+          install -D "$map" _site/index.html
+          install -D "$report" _site/report.html
+          echo "index_sha=$(sha256sum _site/index.html | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+          echo "report_sha=$(sha256sum _site/report.html | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+          node -e 'console.log(JSON.stringify({version: require("./package.json").version, commit: process.env.GITHUB_SHA}))' > _site/release.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Wait for the Pages artifact to become visible
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..12}; do
+            if count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" --jq '[.artifacts[] | select(.name == "github-pages" and .expired == false)] | length'); then
+              if [ "$count" = 1 ]; then exit 0; fi
+              if [ "$count" -gt 1 ]; then
+                echo "More than one Pages artifact exists for this run" >&2
+                exit 1
+              fi
+            fi
+            if [ "$attempt" -lt 12 ]; then sleep 5; fi
+          done
+          echo "No Pages artifact became visible for this run" >&2
+          exit 1
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Check the public release
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          INDEX_SHA: ${{ needs.package.outputs.index_sha }}
+          REPORT_SHA: ${{ needs.package.outputs.report_sha }}
+        run: |
+          base="${PAGE_URL%/}"
+          for attempt in {1..12}; do
+            query="?release=$GITHUB_SHA&check=$GITHUB_RUN_ATTEMPT-$attempt"
+            if curl -fsSL --max-time 15 -o release.json "$base/release.json$query" &&
+               jq -e --arg sha "$GITHUB_SHA" '.commit == $sha' release.json >/dev/null &&
+               curl -fsSL --max-time 30 -o index.html "$base/$query" &&
+               curl -fsSL --max-time 30 -o report.html "$base/report.html$query" &&
+               printf '%s  index.html\n%s  report.html\n' "$INDEX_SHA" "$REPORT_SHA" | sha256sum --check; then
+              cat release.json
+              exit 0
+            fi
+            if [ "$attempt" -lt 12 ]; then sleep 10; fi
+          done
+          echo "Published files could not be matched to the verified build" >&2
+          exit 1

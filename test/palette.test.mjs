@@ -104,40 +104,50 @@ test("visual residuals 1.29: bands both walls, certainty hides palms, quay/stree
   assert.match(city, /mooring post/);
   assert.match(city, /opacity: 0\.52/); // muted fields
   const materials = read("04_internal_engine/src/viewer/materials.js");
-  assert.match(materials, /y - 16, w, 16/); // thicker yellow-orange rule
+  assert.match(materials, /y - 14, w, 12/); // yellow-orange rule framing turquoise field
 });
 
 test("glazed yellow rules are wide enough to survive mipmapping (1.29.1)", () => {
-  const m = materials.match(/glazeYellowOrange\);\s*ctx\.fillRect\(0, y === 0 \? 16 : y - (\d+), w, (\d+)\)/);
+  const m = materials.match(/glazeYellowOrange\);\s*ctx\.fillRect\(0, y === 0 \? 14 : y - (\d+), w, (\d+)\)/);
   assert.ok(m, "yellow rule drawing found");
-  assert.ok(Number(m[2]) >= 14, "yellow rule >=14 of 128 texture rows");
+  assert.ok(Number(m[2]) >= 12, "yellow rule >=12 of 128 texture rows");
   const monuments = read("04_internal_engine/src/viewer/monuments.js");
   assert.match(monuments, /len \/ 1\.1/, "band UV repeats reduced so rosettes keep scale");
 });
 
-test("glazed yellow share analytically clears the browser threshold", () => {
-  // Rasterise the layout geometry in Node (rules + rosette ellipses,
+test("glazed colour shares analytically clear the browser thresholds (1.29.5)", () => {
+  // Rasterise the layout geometry in Node (bands + rosette ellipses,
   // same numbers as materials.js) so the share arithmetic is owned
   // here; the browser sample then only proves the canvas drew.
+  // CI annotation on 1.29.4: yellow 0.321, turquoise 0.208 — the
+  // 16+16 white/yellow framing starved the turquoise ground.
+  // 1.29.5: 12-row white, 2-row black, 12-row yellow framing a
+  // 76-row turquoise field, smaller rosettes (centre 20, radii
+  // 8x15, hub 9). Simulated shares must land turquoise 0.35-0.45,
+  // yellow >0.15, white and black both present.
   const W = 512, H = 128;
-  let yellow = 0;
+  const counts = { yellow: 0, turq: 0, white: 0, black: 0 };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    let isYellow = (y >= 16 && y < 32) || (y >= H - 32 && y < H - 16);
+    let c = y < 12 || y >= H - 12 ? "white"
+      : y < 14 || y >= H - 14 ? "black"
+      : y < 26 || y >= H - 26 ? "yellow" : "turq";
     for (let cx = 64; cx < W; cx += 128) {
       const dx = x - cx, dy = y - 64;
-      if (dx * dx + dy * dy <= 11 * 11) { isYellow = true; continue; }
+      if (dx * dx + dy * dy <= 9 * 9) { c = "yellow"; continue; }
       for (let i = 0; i < 12; i++) {
         const a = (i * Math.PI) / 6;
-        // Petal ellipse centre at distance 25 along its axis, radii
-        // 9.5 (across) x 19 (along), as drawn.
         const along = dx * Math.sin(a) - dy * Math.cos(a);
         const across = dx * Math.cos(a) + dy * Math.sin(a);
-        if (((along - 25) / 19) ** 2 + (across / 9.5) ** 2 <= 1)
-          isYellow = i % 2 === 1;
+        if (((along - 20) / 15) ** 2 + (across / 8) ** 2 <= 1)
+          c = i % 2 === 1 ? "yellow" : "white";
       }
     }
-    if (isYellow) yellow++;
+    counts[c]++;
   }
-  const share = yellow / (W * H);
-  assert.ok(share > 0.15, "yellow share " + share.toFixed(3));
+  const share = (k) => counts[k] / (W * H);
+  assert.ok(share("turq") > 0.35 && share("turq") < 0.45,
+    "turquoise share " + share("turq").toFixed(3));
+  assert.ok(share("yellow") > 0.15, "yellow share " + share("yellow").toFixed(3));
+  assert.ok(share("white") > 0.1, "white share " + share("white").toFixed(3));
+  assert.ok(share("black") > 0.01, "black share " + share("black").toFixed(3));
 });

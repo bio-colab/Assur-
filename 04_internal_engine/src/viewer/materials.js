@@ -357,21 +357,25 @@ const glazeTex = makeCanvasTex(
     const P = VISUAL_PALETTE;
     const css = (c) => "#" + c.hex.toString(16).padStart(6, "0");
     // Turquoise field of individual glazed bricks with black joints.
+    // 1.29.5 balance: the field is the ground colour of the band, so
+    // it owns the middle 80 of 128 rows; white/yellow rules frame it
+    // at 12 rows each. The previous 16+16 framing left turquoise at
+    // 20.8% of sampled pixels (CI annotation), below its own ground.
     ctx.fillStyle = css(P.glazeTurquoise);
     ctx.fillRect(0, 0, w, h);
     for (let row = 0; row < 4; row++)
       for (let i = 0; i < 16; i++) {
         ctx.fillStyle = (i + row) % 3 ? "#357f83" : "#2a757e";
-        ctx.fillRect(i * 32 + 1 + (row % 2) * 16 - 16, 18 + row * 23, 30, 21);
+        ctx.fillRect(i * 32 + 1 + (row % 2) * 16 - 16, 25 + row * 20, 30, 18);
       }
     // White bands with black outline, yellow-orange rules (documented set).
-    for (const y of [0, h - 16]) {
+    for (const y of [0, h - 12]) {
       ctx.fillStyle = css(P.glazeWhite);
-      ctx.fillRect(0, y, w, 16);
+      ctx.fillRect(0, y, w, 12);
       ctx.fillStyle = css(P.glazeBlack);
-      ctx.fillRect(0, y === 0 ? 14 : y, w, 2);
+      ctx.fillRect(0, y === 0 ? 12 : y - 2, w, 2);
       ctx.fillStyle = css(P.glazeYellowOrange);
-      ctx.fillRect(0, y === 0 ? 16 : y - 16, w, 16); // 1.29.1: 16/128 rows yellow, was 9 and mip-averaged away
+      ctx.fillRect(0, y === 0 ? 14 : y - 14, w, 12);
     }
     // Rosettes: documented motif, licence arrangement.
     for (let x = 64; x < w; x += 128) {
@@ -383,13 +387,13 @@ const glazeTex = makeCanvasTex(
         ctx.strokeStyle = css(P.glazeBlack);
         ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.ellipse(0, -25, 9.5, 19, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, -20, 8, 15, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       }
       ctx.fillStyle = css(P.glazeYellowOrange);
       ctx.beginPath();
-      ctx.arc(0, 0, 11, 0, Math.PI * 2);
+      ctx.arc(0, 0, 9, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.restore();

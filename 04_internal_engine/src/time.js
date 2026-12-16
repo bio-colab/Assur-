@@ -7,12 +7,12 @@ const eraLabel = document.getElementById("era-label");
 const epochEl = document.getElementById("epoch");
 function applyEra() {
   const value = Number(eraRange.value);
-  eraIndex = value === 0 ? null : value - 1;
-  if (eraIndex === null) {
+  UI.eraIndex = value === 0 ? null : value - 1;
+  if (UI.eraIndex === null) {
     eraLabel.textContent = "كل العصور";
     epochEl.textContent = "آشور المتأخرة · تصوّر تفسيري قبل 614 ق.م";
   } else {
-    const era = CHRONO.eras[eraIndex];
+    const era = CHRONO.eras[UI.eraIndex];
     const shown = B.filter((o) => eraMatch(o.id)).length;
     eraLabel.textContent = era.name_ar;
     epochEl.textContent =
@@ -43,9 +43,9 @@ for (const o of B) {
 function syncPhaseRings() {
   for (const o of B) {
     const active =
-      eraIndex !== null &&
+      UI.eraIndex !== null &&
       (PHASES.monuments[o.id] || []).some(
-        (ph) => ph.era === eraIndex && /تأسيس|تجديد|بناء|توسعة|حفر/.test(ph.event_ar),
+        (ph) => ph.era === UI.eraIndex && /تأسيس|تجديد|بناء|توسعة|حفر/.test(ph.event_ar),
       );
     phaseRings.get(o.id).visible = active && eraMatch(o.id);
   }
@@ -57,7 +57,6 @@ function syncPhaseRings() {
 // exactly when the mode is switched off.
 const certaintyButton = document.getElementById("btn-certainty");
 const certaintyLegend = document.getElementById("certainty-legend");
-let certaintyOn = false;
 const certaintyMats = {
   verified_satellite_and_field: new THREE.MeshStandardMaterial({
     color: 0x4d8ca3, transparent: true, opacity: 0.62, roughness: 0.9,
@@ -76,7 +75,7 @@ const certaintyMats = {
   }),
 };
 function setCertainty(on) {
-  certaintyOn = on;
+  UI.certaintyOn = on;
   certaintyButton.classList.toggle("on", on);
   certaintyButton.setAttribute("aria-pressed", String(on));
   certaintyLegend.hidden = !on;
@@ -121,4 +120,4 @@ function setCertainty(on) {
     });
   }
 }
-certaintyButton.addEventListener("click", () => setCertainty(!certaintyOn));
+certaintyButton.addEventListener("click", () => setCertainty(!UI.certaintyOn));

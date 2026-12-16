@@ -32,7 +32,7 @@ function selectGeo(id) {
   const entry = geoMap[id];
   if (!entry) return;
   const g = entry.o;
-  selectedId = id;
+  UI.selectedId = id;
   auto = false;
   document.getElementById("dr").classList.remove("on");
 
@@ -114,7 +114,7 @@ function selectGeo(id) {
   });
   document.getElementById("pn-cl").addEventListener("click", () => {
     pnEl.style.display = "none";
-    selectedId = null;
+    UI.selectedId = null;
     labels.forEach((l) => l.div.classList.remove("active"));
     renderDir();
   });

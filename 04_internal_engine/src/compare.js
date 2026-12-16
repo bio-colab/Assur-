@@ -5,8 +5,7 @@ const byID = (id) => document.getElementById(id);
 const comparison = byID("compare"),
   sheet = byID("sheet"),
   reference = byID("reference");
-let comparing = false,
-  zoom = 1,
+let zoom = 1,
   centre = [0, 0],
   drag = null;
 const projection = () => [REG.color, REG.abb, REG.nord][+reference.value];
@@ -64,15 +63,15 @@ function zoomAt(f, x = innerWidth / 2, y = innerHeight / 2) {
   redrawSheet();
 }
 byID("btn-compare").onclick = () => {
-  if (isWalkMode) toggleWalkMode(false);
+  if (UI.isWalkMode) toggleWalkMode(false);
   releaseView();
-  comparing = true;
+  UI.comparing = true;
   comparison.hidden = false;
   document.body.classList.add("comparing");
   fitSheet();
 };
 byID("end-comparison").onclick = () => {
-  comparing = false;
+  UI.comparing = false;
   drag = null;
   comparison.hidden = true;
   document.body.classList.remove("comparing");
@@ -106,10 +105,10 @@ comparison.onpointermove = (e) => {
 };
 comparison.onpointerup = comparison.onpointercancel = () => (drag = null);
 window.addEventListener("resize", () => {
-  if (comparing) redrawSheet();
+  if (UI.comparing) redrawSheet();
 });
 window.addEventListener("keydown", (e) => {
-  if (comparing && e.key === "Escape") byID("end-comparison").click();
+  if (UI.comparing && e.key === "Escape") byID("end-comparison").click();
 });
 
 function compareBuilding(id) {

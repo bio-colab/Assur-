@@ -12,7 +12,6 @@ let auto = false,
   ly = 0;
 
 // Walk Mode Variables (First-Person Exploration)
-let isWalkMode = false;
 const walkPos = new THREE.Vector3(-42.86, 1.82, -2.01); // On the Tabira approach
 let walkYaw = 1.1;
 let walkPitch = 0.04;
@@ -30,15 +29,15 @@ const walkHud = document.getElementById("walk-hud");
 
 function toggleWalkMode(enable) {
   releaseView();
-  isWalkMode = typeof enable === "boolean" ? enable : !isWalkMode;
+  UI.isWalkMode = typeof enable === "boolean" ? enable : !UI.isWalkMode;
   updateModeLabel();
-  btnWalk.classList.toggle("on", isWalkMode);
-  walkHud.style.display = isWalkMode ? "flex" : "none";
-  if (isWalkMode) {
+  btnWalk.classList.toggle("on", UI.isWalkMode);
+  walkHud.style.display = UI.isWalkMode ? "flex" : "none";
+  if (UI.isWalkMode) {
     auto = false;
     document.getElementById("dr").classList.remove("on");
-    if (selectedId && objMap[selectedId]) {
-      const mo = objMap[selectedId].o;
+    if (UI.selectedId && objMap[UI.selectedId]) {
+      const mo = objMap[UI.selectedId].o;
       walkPos.set(mo.x - 2, 0, mo.z + Math.max(3, mo.d * 0.6));
     }
     walkPos.y = walkElevation(walkPos.x, walkPos.z) + 0.17;
@@ -56,7 +55,7 @@ cv.addEventListener("pointerdown", (e) => {
   releaseView();
   dn = true;
   moved = false;
-  if (!isWalkMode) {
+  if (!UI.isWalkMode) {
     auto = false;
     document.getElementById("dr").classList.remove("on");
   }
@@ -64,7 +63,7 @@ cv.addEventListener("pointerdown", (e) => {
   ly = e.clientY;
 });
 window.addEventListener("pointerup", (e) => {
-  if (dn && !moved && !isWalkMode) {
+  if (dn && !moved && !UI.isWalkMode) {
     const rect = cv.getBoundingClientRect();
     pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -88,7 +87,7 @@ window.addEventListener("pointermove", (e) => {
   const dx = e.clientX - lx,
     dy = e.clientY - ly;
   if (Math.hypot(dx, dy) > 3) moved = true;
-  if (isWalkMode) {
+  if (UI.isWalkMode) {
     walkYaw -= dx * 0.005;
     walkPitch = Math.max(-1.15, Math.min(1.15, walkPitch - dy * 0.005));
   } else {
@@ -103,7 +102,7 @@ cv.addEventListener(
   (e) => {
     releaseView();
     e.preventDefault();
-    if (isWalkMode) {
+    if (UI.isWalkMode) {
       cam.fov = Math.max(30, Math.min(65, cam.fov + (e.deltaY > 0 ? 3 : -3)));
       cam.updateProjectionMatrix();
     } else {
@@ -115,13 +114,13 @@ cv.addEventListener(
 
 document.getElementById("dr").addEventListener("click", () => {
   releaseView();
-  if (isWalkMode) toggleWalkMode(false);
+  if (UI.isWalkMode) toggleWalkMode(false);
   auto = !auto;
   document.getElementById("dr").classList.toggle("on", auto);
 });
 document.getElementById("nt").addEventListener("click", () => {
   releaseView();
-  if (isWalkMode) toggleWalkMode(false);
+  if (UI.isWalkMode) toggleWalkMode(false);
   th = 0;
   ph = 0.88;
   auto = false;
@@ -152,7 +151,7 @@ function loop() {
   // Gentle Tigris river flow animation
   riverTex.offset.y -= 0.0007;
 
-  if (isWalkMode) {
+  if (UI.isWalkMode) {
     if (keys["ArrowLeft"]) walkYaw += 0.035;
     if (keys["ArrowRight"]) walkYaw -= 0.035;
     if (keys["ArrowUp"]) walkPitch = Math.min(1.15, walkPitch + 0.02);
@@ -206,7 +205,7 @@ function loop() {
 
   // Live Archaeological Compass HUD Update
   let currentHeadingDeg = 0;
-  if (isWalkMode) {
+  if (UI.isWalkMode) {
     const dirX = Math.sin(walkYaw);
     const dirZ = Math.cos(walkYaw);
     const ang = (Math.atan2(dirX, -dirZ) * 180) / Math.PI;
@@ -233,18 +232,18 @@ function loop() {
 
   // Update target needle relative orientation
   const targetNeedleEl = document.getElementById("compass-target-needle");
-  if (targetNeedleEl && selectedId && objMap[selectedId]) {
-    const o = objMap[selectedId].o;
+  if (targetNeedleEl && UI.selectedId && objMap[UI.selectedId]) {
+    const o = objMap[UI.selectedId].o;
     const targetAzimuth = (((o.rot || 0) % 360) + 360) % 360;
     const relAngle = targetAzimuth - currentHeadingDeg;
     targetNeedleEl.style.transform = "rotate(" + relAngle + "deg)";
   }
 
-  R.render(S, comparing ? planCam : cam);
+  R.render(S, UI.comparing ? planCam : cam);
 
   labels.forEach((l) => {
-    const catOk = l.isGeo || activeCat === "all" || l.o.cat === activeCat;
-    if (comparing || (historic && omitted.has(l.o?.id)) || !eraMatch(l.o?.id) || !showLabels || !catOk || isWalkMode) {
+    const catOk = l.isGeo || UI.activeCat === "all" || l.o.cat === UI.activeCat;
+    if (UI.comparing || (UI.historic && omitted.has(l.o?.id)) || !eraMatch(l.o?.id) || !UI.showLabels || !catOk || UI.isWalkMode) {
       l.div.style.display = "none";
       return;
     }

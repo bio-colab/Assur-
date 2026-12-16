@@ -25,13 +25,13 @@ function geoLatLon(x, z) {
     GEOREF.origin.lon + (x * 10) / GEOREF.meters_per_degree_lon,
   ];
 }
-// Selected era index into CHRONO.eras, or null for all eras (default,
-// preserving the general reconstruction view).
-let eraIndex = null;
+// UI.eraIndex: selected era index into CHRONO.eras, or null for all
+// eras (default, preserving the general reconstruction view). Defined
+// in state.js, which loads first, so eraMatch is safe during interface init.
 function eraMatch(id) {
-  if (eraIndex === null || !id) return true;
+  if (UI.eraIndex === null || !id) return true;
   const span = CHRONO.monuments[id];
-  return !!span && eraIndex >= span.from && eraIndex <= span.to;
+  return !!span && UI.eraIndex >= span.from && UI.eraIndex <= span.to;
 }
 
 /* ============================================================================

@@ -121,7 +121,7 @@ function approachElevation(x, z) {
       y = Math.max(y, high + (low - high) * Math.max(0, (t - edge) / (end - edge)));
   }
   for (const { o, start, run, count, rise, baseY } of buildingStairs) {
-    if (!objMap[o.id].grp.visible || renderMode === "ruins") continue;
+    if (!objMap[o.id].grp.visible || UI.renderMode === "ruins") continue;
     const a = (o.rot * Math.PI) / 180,
       x0 = x - o.x,
       z0 = z - o.z;

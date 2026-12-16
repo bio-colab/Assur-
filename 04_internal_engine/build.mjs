@@ -9,6 +9,7 @@ const kb = JSON.parse(read("../02_knowledge_base/assur-knowledge-base.json"));
 validateSchema(kb, JSON.parse(read("../02_knowledge_base/assur-knowledge-base.schema.json")));
 const data = project(kb);
 const order = [
+  "state", // UI state first: everything below may read UI.* at init
   "scene",
   "materials",
   "terrain",

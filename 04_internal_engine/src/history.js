@@ -4,7 +4,6 @@ generatedWorld.add(historicLayer);
 const planGroups = new Map();
 const historyButton = document.getElementById("btn-history");
 const omitted = new Set(PLAN.omit);
-let historic = false;
 const roadFinish = stdMat({ color: 0xdec08d, roughness: 1 });
 const abode = matMud(0xc99256);
 function traceStroke(parent, pts, width, height, material, id, floor) {
@@ -150,39 +149,38 @@ traceStroke(historicLayer, [jamb(0.56), hb], 0.15, 0.54, abode, null, 1.65);
 const enclosure = PLAN.enclosure.map((p) => mapPoint(p, REG.nord));
 traceStroke(planGroups.get("newp"), enclosure, 0.36, 0.84, abode, "newp", 1.65);
 const roofControl = document.getElementById("btn-roofs");
-let roofsOn = true;
 function syncRoofs() {
-  for (const roof of inferredRoofs) roof.visible = roofsOn;
-  roofControl.textContent = roofsOn ? "إخفاء الأسقف التقديرية" : "إظهار الأسقف التقديرية";
-  roofControl.setAttribute("aria-pressed", String(roofsOn));
+  for (const roof of inferredRoofs) roof.visible = UI.roofsOn;
+  roofControl.textContent = UI.roofsOn ? "إخفاء الأسقف التقديرية" : "إظهار الأسقف التقديرية";
+  roofControl.setAttribute("aria-pressed", String(UI.roofsOn));
 }
 roofControl.onclick = () => {
-  roofsOn = !roofsOn;
+  UI.roofsOn = !UI.roofsOn;
   syncRoofs();
 };
 syncRoofs();
 function syncHistory() {
-  roofControl.hidden = !historic;
-  for (const roof of inferredRoofs) roof.visible = !historic || roofsOn;
-  historicLayer.visible = historic;
-  historyButton.classList.toggle("on", historic);
-  historyButton.setAttribute("aria-pressed", String(historic));
+  roofControl.hidden = !UI.historic;
+  for (const roof of inferredRoofs) roof.visible = !UI.historic || UI.roofsOn;
+  historicLayer.visible = UI.historic;
+  historyButton.classList.toggle("on", UI.historic);
+  historyButton.setAttribute("aria-pressed", String(UI.historic));
   for (const o of B) {
-    const match = activeCat === "all" || activeCat === "تضاريس" || o.cat === activeCat;
+    const match = UI.activeCat === "all" || UI.activeCat === "تضاريس" || o.cat === UI.activeCat;
     const plan = planGroups.get(o.id);
     if (plan) plan.visible = match && eraMatch(o.id);
     objMap[o.id].grp.visible =
-      match && eraMatch(o.id) && !(historic && (plan || omitted.has(o.id)));
+      match && eraMatch(o.id) && !(UI.historic && (plan || omitted.has(o.id)));
   }
-  for (const mesh of historicalClosures) mesh.visible = historic;
-  document.getElementById("epoch").hidden = !historic && eraIndex === null;
+  for (const mesh of historicalClosures) mesh.visible = UI.historic;
+  document.getElementById("epoch").hidden = !UI.historic && UI.eraIndex === null;
 }
 function enterHistory() {
-  if (isWalkMode) toggleWalkMode(false);
+  if (UI.isWalkMode) toggleWalkMode(false);
   document.getElementById("pn-cl")?.click();
   document.querySelector('#filters [data-cat="all"]').click();
   releaseView();
-  renderMode = "reconstruct";
+  UI.renderMode = "reconstruct";
   for (const pair of modeSwitchers) {
     pair.reconstruct.visible = true;
     pair.ruins.visible = false;
@@ -191,17 +189,17 @@ function enterHistory() {
     wall.scale.y = 1;
     wall.position.y = 0;
   }
-  historic = true;
+  UI.historic = true;
   btnMode.classList.remove("ruins");
   btnMode.textContent = "عرض إعادة التشكيل العام";
   orientIndicatorGroup.visible = false;
   gateRouteWorldGroup.clear();
-  showingAllGateRoutes = false;
+  UI.showingAllGateRoutes = false;
   btnRoutes.classList.remove("on");
   syncHistory();
   updateModeLabel();
   renderDir();
 }
 historyButton.onclick = () => {
-  if (!historic) enterHistory();
+  if (!UI.historic) enterHistory();
 };

@@ -25,8 +25,8 @@ for (const [id, label] of viewpoints) views.add(new Option(label, id));
 views.onchange = () => {
   const id = views.value;
   if (!id) return;
-  if (isWalkMode) toggleWalkMode(false);
-  if (activeCat !== "all") document.querySelector('#filters [data-cat="all"]').click();
+  if (UI.isWalkMode) toggleWalkMode(false);
+  if (UI.activeCat !== "all") document.querySelector('#filters [data-cat="all"]').click();
   document.getElementById("pn-cl")?.click();
   auto = false;
   document.getElementById("dr").classList.remove("on");
@@ -38,7 +38,7 @@ views.onchange = () => {
     tg.set(2, 0, 33);
   } else {
     const entry = objMap[id],
-      group = historic && planGroups.has(id) ? planGroups.get(id) : entry.grp;
+      group = UI.historic && planGroups.has(id) ? planGroups.get(id) : entry.grp;
     group.updateWorldMatrix(true, true);
     const box = new THREE.Box3();
     group.traverseVisible((mesh) => {

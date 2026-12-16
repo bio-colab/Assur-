@@ -20,7 +20,7 @@ async function smoke() {
       const count = () => document.querySelectorAll(".dir-item").length;
       const checks = [R.info.render.calls > 0, count() === B.length + G.length];
       checks.push(
-        historic && generatedWorld.visible && !objMap.and.grp.visible && !objMap.par.grp.visible,
+        UI.historic && generatedWorld.visible && !objMap.and.grp.visible && !objMap.par.grp.visible,
       );
       S.updateMatrixWorld(true);
       checks.push(
@@ -61,7 +61,7 @@ async function smoke() {
         }
         selectMonument(id);
         click("#match-building");
-        checks.push(comparing && reference.value === "2" && zoom > 0 && centre.every(Number.isFinite));
+        checks.push(UI.comparing && reference.value === "2" && zoom > 0 && centre.every(Number.isFinite));
         click("#end-comparison");
         click("#pn-cl");
       }
@@ -83,7 +83,7 @@ async function smoke() {
           const angle = (p.rot * Math.PI) / 180;
           const direction = new THREE.Vector3(Math.sin(angle), 0, -Math.cos(angle));
           const y = p.wall === "north" ? 2.3 : 1.65;
-          const closed = historic && p.id === "tigris_gate";
+          const closed = UI.historic && p.id === "tigris_gate";
           for (const lateral of [
             0,
             p.span / 2 - 0.025,
@@ -97,7 +97,7 @@ async function smoke() {
             const hit = ray.intersectObjects(surfaces, false)[0];
             if (Boolean(hit) !== (closed || Math.abs(lateral) > p.span / 2))
               throw Error(
-                [p.id, p.wall, lateral, historic, hit?.object.parent.name, hit?.distance].join(" "),
+                [p.id, p.wall, lateral, UI.historic, hit?.object.parent.name, hit?.distance].join(" "),
               );
             checks.push(true);
           }
@@ -137,7 +137,7 @@ async function smoke() {
         }
       }
       click("#end-comparison");
-      checks.push(!comparing && comparison.hidden);
+      checks.push(!UI.comparing && comparison.hidden);
       for (const [filter, list] of [
         ["all", B],
         ["تضاريس", G],
@@ -166,7 +166,7 @@ async function smoke() {
         click(s);
         click(s);
       }
-      checks.push(!historic && generatedWorld.visible && !document.getElementById("btn-survey"));
+      checks.push(!UI.historic && generatedWorld.visible && !document.getElementById("btn-survey"));
       for (const mode of ["reconstruct", "ruins", "historic"]) {
         if (mode === "historic") click("#btn-history");
         else showGeneral(mode);
@@ -178,7 +178,7 @@ async function smoke() {
               tg.toArray().every(Number.isFinite) &&
               rd > 0 &&
               Number.isFinite(rd) &&
-              (mode === "historic" ? historic : !historic && renderMode === mode),
+              (mode === "historic" ? UI.historic : !UI.historic && UI.renderMode === mode),
           );
         }
       }
@@ -186,10 +186,10 @@ async function smoke() {
       for (let i = 0; i < 2; i++) {
         click("#btn-walk");
         click("#btn-mode");
-        checks.push(isWalkMode && hudMode.textContent.includes("راجلة"));
+        checks.push(UI.isWalkMode && hudMode.textContent.includes("راجلة"));
         click("#btn-walk");
         checks.push(
-          !isWalkMode && rdGoal === 120 && hudMode.textContent.includes(i === 0 ? "أطلال" : "التشكيل"),
+          !UI.isWalkMode && rdGoal === 120 && hudMode.textContent.includes(i === 0 ? "أطلال" : "التشكيل"),
         );
       }
       // Time slider: Early Dynastic shows only the two dated temples.
@@ -197,7 +197,7 @@ async function smoke() {
       eraRange.value = "1";
       eraRange.dispatchEvent(new Event("input"));
       checks.push(
-        eraIndex === 0 &&
+        UI.eraIndex === 0 &&
           objMap.ashur.grp.visible &&
           objMap.ish.grp.visible &&
           !objMap.nabu.grp.visible &&
@@ -206,27 +206,27 @@ async function smoke() {
       );
       eraRange.value = "0";
       eraRange.dispatchEvent(new Event("input"));
-      checks.push(eraIndex === null && objMap.nabu.grp.visible);
+      checks.push(UI.eraIndex === null && objMap.nabu.grp.visible);
       // Certainty: provisional turns translucent, verified keeps finish,
       // and switching off restores every original material.
       const provMesh = objMap.eastp.grp.children.find((m) => m.isMesh);
       const provOrig = provMesh.material;
       click("#btn-certainty");
       checks.push(
-        certaintyOn &&
+        UI.certaintyOn &&
           provMesh.material !== provOrig &&
           provMesh.material.transparent &&
           !document.getElementById("certainty-legend").hidden,
       );
       click("#btn-certainty");
-      checks.push(!certaintyOn && provMesh.material === provOrig);
+      checks.push(!UI.certaintyOn && provMesh.material === provOrig);
       // Real terrain: DEM mesh replaces procedural ground and restores.
       click("#btn-dem");
-      checks.push(demOn && demMesh && demMesh.visible && !ground.visible && !mound.visible);
+      checks.push(UI.demOn && demMesh && demMesh.visible && !ground.visible && !mound.visible);
       const [aLat, aLon] = geoLatLon(25.35, -27.8);
       checks.push(Math.abs(aLat - 35.456389) < 0.00005 && Math.abs(aLon - 43.259167) < 0.00005);
       click("#btn-dem");
-      checks.push(!demOn && ground.visible && mound.visible);
+      checks.push(!UI.demOn && ground.visible && mound.visible);
       checks.push(claimsHtml("ashur").includes("SRC-01") && claimsHtml("ashur").includes("استنتاجي"));
       eraRange.value = "5"; // empire era: Akitu founded under Sennacherib
       eraRange.dispatchEvent(new Event("input"));

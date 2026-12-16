@@ -4,7 +4,6 @@
 // the declared ±150 m uncertainty. Vertical scale matches the scene:
 // y = 0.25 + (elev - 140) / 30 (compressed, documented in georef).
 const demButton = document.getElementById("btn-dem");
-let demOn = false;
 let demMesh = null;
 function buildDemMesh() {
   const n = DEM.elevations_m.length; // 171
@@ -43,7 +42,7 @@ function buildDemMesh() {
   return mesh;
 }
 function setDem(on) {
-  demOn = on;
+  UI.demOn = on;
   if (on && !demMesh) demMesh = buildDemMesh();
   if (demMesh) demMesh.visible = on;
   // The procedural ground, mound slab, north terrace and contours are
@@ -62,4 +61,4 @@ function setDem(on) {
     applyEra();
   }
 }
-demButton.addEventListener("click", () => setDem(!demOn));
+demButton.addEventListener("click", () => setDem(!UI.demOn));

@@ -7,7 +7,7 @@ function phasesHtml(id) {
     list
       .map(
         (ph) =>
-          '<div class="claim' + (eraIndex === ph.era ? " phase-now" : "") + '">' +
+          '<div class="claim' + (UI.eraIndex === ph.era ? " phase-now" : "") + '">' +
           '<span class="badge">' + esc(CHRONO.eras[ph.era].name_ar) + "</span> " +
           "<strong>" + esc(ph.event_ar) + ":</strong> " + esc(ph.label_ar) + "</div>",
       )
@@ -36,23 +36,22 @@ function claimsHtml(id) {
   );
 }
 // ===== Mode & Lighting Switchers =====
-let renderMode = "reconstruct"; // 'reconstruct' | 'ruins'
 const btnMode = document.getElementById("btn-mode");
 const hudMode = document.getElementById("hud-mode");
 function updateModeLabel() {
-  hudMode.textContent = isWalkMode
+  hudMode.textContent = UI.isWalkMode
     ? "جولة راجلة (شخص أول)"
-    : historic
+    : UI.historic
       ? "آشور المتأخرة"
-      : renderMode === "ruins"
+      : UI.renderMode === "ruins"
         ? "أطلال تقريبية"
         : "إعادة التشكيل (أندريه)";
 }
 function showGeneral(mode) {
   releaseView();
-  historic = false;
-  renderMode = mode;
-  const isRuins = renderMode === "ruins";
+  UI.historic = false;
+  UI.renderMode = mode;
+  const isRuins = UI.renderMode === "ruins";
   modeSwitchers.forEach((m) => {
     m.reconstruct.visible = !isRuins;
     m.ruins.visible = isRuins;
@@ -67,14 +66,13 @@ function showGeneral(mode) {
   updateModeLabel();
 }
 btnMode.addEventListener("click", () =>
-  showGeneral(historic || renderMode === "ruins" ? "reconstruct" : "ruins"),
+  showGeneral(UI.historic || UI.renderMode === "ruins" ? "reconstruct" : "ruins"),
 );
 
-let sunPreset = "midday"; // 'midday' | 'golden'
 const btnSun = document.getElementById("btn-sun");
 btnSun.addEventListener("click", () => {
-  sunPreset = sunPreset === "midday" ? "golden" : "midday";
-  if (sunPreset === "golden") {
+  UI.sunPreset = UI.sunPreset === "midday" ? "golden" : "midday";
+  if (UI.sunPreset === "golden") {
     sun.position.set(-125, 42, 75);
     sun.color.setHex(0xffb86b);
     sun.intensity = 1.38;
@@ -102,20 +100,17 @@ btnSun.addEventListener("click", () => {
 // ===== Directory UI & Filtering =====
 const dirEl = document.getElementById("dir");
 const dirList = document.getElementById("dir-list");
-let activeCat = "all";
-let selectedId = null;
-let showLabels = false;
 
 function renderDir() {
   syncHistory();
   dirList.innerHTML = "";
   B.forEach((o) => {
-    const visible = activeCat === "all" || activeCat === "تضاريس" || o.cat === activeCat;
+    const visible = UI.activeCat === "all" || UI.activeCat === "تضاريس" || o.cat === UI.activeCat;
 
-    if (activeCat === "تضاريس" || !visible) return;
+    if (UI.activeCat === "تضاريس" || !visible) return;
     const btn = document.createElement("button");
-    if (historic && omitted.has(o.id)) btn.title = "خارج العرض التاريخي · يفتح إعادة التشكيل العام";
-    btn.className = "dir-item" + (selectedId === o.id ? " active" : "");
+    if (UI.historic && omitted.has(o.id)) btn.title = "خارج العرض التاريخي · يفتح إعادة التشكيل العام";
+    btn.className = "dir-item" + (UI.selectedId === o.id ? " active" : "");
     if (!eraMatch(o.id)) {
       btn.style.opacity = "0.42";
       btn.title = "خارج العصر المختار في شريط الزمن";
@@ -145,10 +140,10 @@ function renderDir() {
     btn.addEventListener("click", () => selectMonument(o.id));
     dirList.appendChild(btn);
   });
-  if (activeCat === "all" || activeCat === "تضاريس") {
+  if (UI.activeCat === "all" || UI.activeCat === "تضاريس") {
     G.forEach((g) => {
       const btn = document.createElement("button");
-      btn.className = "dir-item" + (selectedId === g.id ? " active" : "");
+      btn.className = "dir-item" + (UI.selectedId === g.id ? " active" : "");
       btn.innerHTML =
         '<div class="d-top"><span class="d-name">' +
         esc(g.n) +
@@ -167,7 +162,7 @@ function renderDir() {
 document.getElementById("filters").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-cat]");
   if (!b) return;
-  activeCat = b.dataset.cat;
+  UI.activeCat = b.dataset.cat;
   document.querySelectorAll("#filters button").forEach((x) => x.classList.toggle("on", x === b));
   renderDir();
 });
@@ -181,15 +176,15 @@ function selectMonument(id) {
   const entry = objMap[id];
   if (!entry) return;
   const o = entry.o;
-  if (historic && omitted.has(id)) showGeneral("reconstruct");
-  selectedId = id;
+  if (UI.historic && omitted.has(id)) showGeneral("reconstruct");
+  UI.selectedId = id;
   auto = false;
   document.getElementById("dr").classList.remove("on");
 
   targetGoal.set(o.x, 0, o.z);
   rdGoal = Math.min(rd, 90);
 
-  if (typeof isWalkMode !== "undefined" && isWalkMode) {
+  if (UI.isWalkMode) {
     walkPos.set(o.x - 2, 0, o.z + Math.max(3, o.d * 0.6));
     walkPos.y = getSurfaceElevation(walkPos.x, walkPos.z) + 0.17;
     walkYaw = Math.atan2(o.x - walkPos.x, o.z - walkPos.z);
@@ -209,7 +204,7 @@ function selectMonument(id) {
   if (gatePathsData[o.id]) {
     gateRouteWorldGroup.clear();
     gateRouteWorldGroup.add(renderGatePath(gatePathsData[o.id]));
-  } else if (!showingAllGateRoutes) {
+  } else if (!UI.showingAllGateRoutes) {
     gateRouteWorldGroup.clear();
   }
 
@@ -327,7 +322,7 @@ function selectMonument(id) {
     statusText +
     "</span>" +
     "</div>" +
-    (historic && PLAN.plans[o.id]?.source === "nord"
+    (UI.historic && PLAN.plans[o.id]?.source === "nord"
       ? '<div class="tex-box">المسقط من لوحة آشور الشمالية. الأبعاد والاتجاه أدناه من سجل المعلم، وقد يختلف نطاق البقايا المرسومة. فتحات العبور والارتفاعات والتسقيف تقديرية.<br><button type="button" id="match-building" class="badge corr">طابق المبنى مع لوحة الشمال</button></div>'
       : "") +
     compassBoxHtml +
@@ -381,7 +376,7 @@ function selectMonument(id) {
     renderImgs();
   });
   document.getElementById("pn-zoom").addEventListener("click", () => {
-    if (typeof isWalkMode !== "undefined" && isWalkMode) {
+    if (UI.isWalkMode) {
       walkPos.set(o.x - 1, 0, o.z + Math.max(2, o.d * 0.4));
       walkPos.y = getSurfaceElevation(walkPos.x, walkPos.z) + 0.17;
       walkYaw = Math.atan2(o.x - walkPos.x, o.z - walkPos.z);
@@ -394,11 +389,11 @@ function selectMonument(id) {
   if (buildingButton) buildingButton.onclick = () => compareBuilding(o.id);
   document.getElementById("pn-cl").addEventListener("click", () => {
     pnEl.style.display = "none";
-    selectedId = null;
+    UI.selectedId = null;
     labels.forEach((l) => l.div.classList.remove("active"));
     renderDir();
     orientIndicatorGroup.visible = false;
-    if (!showingAllGateRoutes) gateRouteWorldGroup.clear();
+    if (!UI.showingAllGateRoutes) gateRouteWorldGroup.clear();
     const targetNeedleEl = document.getElementById("compass-target-needle");
     const targetInfoEl = document.getElementById("compass-target-info");
     if (targetNeedleEl) targetNeedleEl.style.display = "none";
@@ -431,8 +426,8 @@ btnContour.addEventListener("click", () => {
 
 const btnLbl = document.getElementById("btn-lbl");
 btnLbl.addEventListener("click", () => {
-  showLabels = !showLabels;
-  btnLbl.classList.toggle("on", showLabels);
+  UI.showLabels = !UI.showLabels;
+  btnLbl.classList.toggle("on", UI.showLabels);
 });
 
 const btnCompass3d = document.getElementById("btn-compass-3d");
@@ -452,7 +447,7 @@ const compassBox = document.getElementById("compass-box");
 if (compassBox) {
   compassBox.addEventListener("click", () => {
     releaseView();
-    if (isWalkMode) {
+    if (UI.isWalkMode) {
       walkYaw = Math.PI; // Face True North
       walkPitch = 0.04;
     } else {

@@ -137,15 +137,14 @@ function renderGatePath(gData) {
   return pathGrp;
 }
 
-let showingAllGateRoutes = false;
 function toggleAllGateRoutes(force) {
-  showingAllGateRoutes = typeof force === "boolean" ? force : !showingAllGateRoutes;
+  UI.showingAllGateRoutes = typeof force === "boolean" ? force : !UI.showingAllGateRoutes;
   const btnRoutes = document.getElementById("btn-routes");
-  if (btnRoutes) btnRoutes.classList.toggle("on", showingAllGateRoutes);
+  if (btnRoutes) btnRoutes.classList.toggle("on", UI.showingAllGateRoutes);
   gateRouteWorldGroup.clear();
-  if (showingAllGateRoutes) {
+  if (UI.showingAllGateRoutes) {
     Object.keys(gatePathsData).forEach((gid) => {
-      if (!historic || !omitted.has(gid)) gateRouteWorldGroup.add(renderGatePath(gatePathsData[gid]));
+      if (!UI.historic || !omitted.has(gid)) gateRouteWorldGroup.add(renderGatePath(gatePathsData[gid]));
     });
   }
 }

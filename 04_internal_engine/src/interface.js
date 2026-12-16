@@ -65,6 +65,37 @@ function findsHtml(id) {
     "</div>"
   );
 }
+// Royal inscriptions (02_knowledge_base/inscriptions.json): who built,
+// when, and what text claimed it — only where the record names a king.
+function inscriptionsHtml(id) {
+  const list = INSCRIPTIONS.entries.filter((e) => e.monument_id === id);
+  if (!list.length) return "";
+  return (
+    '<div class="tex-box"><strong>النقش الملكي:</strong>' +
+    list
+      .map((e) => {
+        const links = (e.links || [])
+          .map((l) => {
+            const href = safeUrl(l.url);
+            return href
+              ? ' <a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label_ar) + "</a>"
+              : "";
+          })
+          .join("");
+        return (
+          '<div class="claim' + (UI.eraIndex === e.era ? " phase-now" : "") + '">' +
+          '<span class="badge">♛ ' + esc(e.king_ar) + "</span> " +
+          "<strong>" + esc(e.action_ar) + " · " + esc(e.date_ar) + ":</strong> " +
+          esc(e.text_claim_ar) +
+          ' <span class="claim-src">' + esc(e.basis_ar) + " [" + e.source_ids.map(esc).join("، ") + "]</span>" +
+          links +
+          "</div>"
+        );
+      })
+      .join("") +
+    "</div>"
+  );
+}
 // ===== Mode & Lighting Switchers =====
 const btnMode = document.getElementById("btn-mode");
 const hudMode = document.getElementById("hud-mode");
@@ -377,6 +408,7 @@ function selectMonument(id) {
     "</div>" +
     phasesHtml(o.id) +
     findsHtml(o.id) +
+    inscriptionsHtml(o.id) +
     claimsHtml(o.id) +
     '<p class="nt">المصادر المعتمدة: ' +
     esc(o.s) +
@@ -386,6 +418,7 @@ function selectMonument(id) {
     '<div class="pn-actions">' +
     '<label class="bt">إرفاق صورة من أرشيف البعثة<input id="pn-file" type="file" accept="image/*" multiple hidden></label>' +
     '<button id="pn-zoom" class="primary">تقريب الكاميرا على المعلم</button>' +
+    '<button id="pn-cite" class="bt">اقتباس جاهز</button>' +
     "</div>";
 
   const imBox = document.getElementById("pn-im");
@@ -417,11 +450,27 @@ function selectMonument(id) {
       rdGoal = 42;
     }
   });
+  document.getElementById("pn-cite").addEventListener("click", async (ev) => {
+    const text = citationText(o.n, o.id, VERSIONS, location.href.split("#")[0]);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    ev.target.textContent = "نُسخ الاقتباس";
+  });
+  if (typeof updateDeepLink === "function") updateDeepLink();
   const buildingButton = document.getElementById("match-building");
   if (buildingButton) buildingButton.onclick = () => compareBuilding(o.id);
   document.getElementById("pn-cl").addEventListener("click", () => {
     pnEl.style.display = "none";
     UI.selectedId = null;
+    if (typeof updateDeepLink === "function") updateDeepLink();
     labels.forEach((l) => l.div.classList.remove("active"));
     renderDir();
     orientIndicatorGroup.visible = false;

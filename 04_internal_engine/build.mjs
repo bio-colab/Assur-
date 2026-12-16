@@ -23,9 +23,11 @@ const order = [
   "history",
   "time",
   "fabric", // after time: era/certainty hooks call syncFabric
+  "inscriptions", // after monuments/interface: markers reuse label machinery
   "geo",
   "compare",
   "camera",
+  "deeplink", // last: reads hash, may select a monument and set the era
 ];
 const js = order.map((name) => read("src/" + name + ".js")).join("\n;\n");
 for (const [, key] of js.matchAll(/\bDATA\.(\w+)/g))
@@ -109,6 +111,30 @@ const finds = JSON.parse(read("../02_knowledge_base/finds.json"));
     }
   }
 }
+const inscriptions = JSON.parse(read("../02_knowledge_base/inscriptions.json"));
+{
+  // Royal inscriptions: only kings/dates the monument record itself
+  // names; RINAP links only for its 744-609 BC scope (era 4 here).
+  const recordIds = new Set(kb.monuments.map((m) => m.id));
+  const allowHosts = new Set(["oracc.ub.uni-muenchen.de", "oracc.museum.upenn.edu"]);
+  for (const e of inscriptions.entries) {
+    if (!recordIds.has(e.monument_id)) throw new Error("inscriptions unknown monument " + e.monument_id);
+    if (!(e.era >= 0 && e.era < chrono.eras.length)) throw new Error("inscriptions era out of range " + e.monument_id);
+    const span = chrono.monuments[e.monument_id];
+    if (e.era < span.from || e.era > span.to) throw new Error("inscriptions era outside monument span " + e.monument_id);
+    for (const id of e.source_ids)
+      if (!registryIds.has(id)) throw new Error("inscriptions unknown source " + id);
+    for (const link of e.links || []) {
+      const url = new URL(link.url);
+      if (url.protocol !== "https:" && url.protocol !== "http:")
+        throw new Error("inscriptions link not http(s): " + link.url);
+      if (!allowHosts.has(url.hostname)) throw new Error("inscriptions link host not allowlisted: " + url.hostname);
+      if (url.hostname === "oracc.museum.upenn.edu" && e.era !== 4)
+        throw new Error("RINAP link outside 744-609 BC scope: " + e.monument_id);
+    }
+  }
+}
+const versions = { app: JSON.parse(read("../package.json")).version, kb: kb.$schema_version };
 const reg = JSON.parse(read("../02_knowledge_base/registration.json"));
 const plan = JSON.parse(read("../02_knowledge_base/historical-plan.json"));
 const rasters = ["ashur-map@2x.jpg", "abb-10_big.png", "assur-nord.png"].map((name, i) => {
@@ -125,7 +151,7 @@ const rasters = ["ashur-map@2x.jpg", "abb-10_big.png", "assur-nord.png"].map((na
   }
   return "data:image/" + ["jpeg", "png", "webp"][i] + ";base64," + b64;
 });
-const atlas = JSON.stringify({ REG: reg, PLAN: plan, RASTERS: rasters, CHRONO: chrono, GEOREF: georef, DEM: dem, CLAIMS: claims, PHASES: phases, FABRIC: fabric, FINDS: finds }).replaceAll("<", "\\u003c");
+const atlas = JSON.stringify({ REG: reg, PLAN: plan, RASTERS: rasters, CHRONO: chrono, GEOREF: georef, DEM: dem, CLAIMS: claims, PHASES: phases, FABRIC: fabric, FINDS: finds, INSCRIPTIONS: inscriptions, VERSIONS: versions }).replaceAll("<", "\\u003c");
 const three = bundleThree(
   read("vendor/three.core.min.js"),
   read("vendor/three.module.min.js"),
@@ -135,7 +161,7 @@ const script =
   "\nconst DATA = " +
   JSON.stringify(data).replaceAll("<", "\\u003c") +
   ";\n" +
-  "const {REG,PLAN,RASTERS,CHRONO,GEOREF,DEM,CLAIMS,PHASES,FABRIC,FINDS}=" +
+  "const {REG,PLAN,RASTERS,CHRONO,GEOREF,DEM,CLAIMS,PHASES,FABRIC,FINDS,INSCRIPTIONS,VERSIONS}=" +
   atlas +
   ";\n" +
   js;

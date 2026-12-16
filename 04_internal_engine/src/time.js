@@ -20,6 +20,8 @@ function applyEra() {
   }
   syncHistory();
   if (typeof syncFabric === "function") syncFabric();
+  if (typeof syncInscriptions === "function") syncInscriptions();
+  if (typeof updateDeepLink === "function") updateDeepLink();
   syncPhaseRings();
   renderDir();
 }

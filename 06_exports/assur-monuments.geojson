@@ -1,0 +1,760 @@
+{
+ "type": "FeatureCollection",
+ "metadata": {
+  "title_ar": "معالم آشور (قلعة الشرقاط) — إحداثيات تقريبية",
+  "generated_from": "02_knowledge_base/assur-knowledge-base.json",
+  "kb_last_updated": "2026-12-16",
+  "app_version": "1.22.0",
+  "kb_version": "1.11.0",
+  "georeference_status_ar": "إسناد تقريبي أولي، لا ضبط ميداني",
+  "uncertainty_m": 150,
+  "note_ar": "نقطة لكل معلم من تحويل الإسناد الجغرافي التقريبي المعلن في georeference.json؛ عدم اليقين ±150م، فلا تُستعمل الإحداثيات ضبطاً ميدانياً."
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "id": "aa",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.255801,
+     35.45504
+    ]
+   },
+   "properties": {
+    "id": "aa",
+    "code": "T2",
+    "name_ar": "معبد آنو–أدد المزدوج",
+    "type_ar": "معبد",
+    "confidence": "verified_excavation",
+    "era_from": 2,
+    "era_to": 4,
+    "era_from_ar": "الآشوري الأوسط",
+    "era_to_ar": "الإمبراطورية الآشورية الحديثة",
+    "claims_count": 5,
+    "finds_count": 0,
+    "inscription_kings_ar": [
+     "تغلات فلاسر الأول"
+    ],
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=aa",
+    "citation_ar": "«معبد آنو–أدد المزدوج» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=aa (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "aki",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.250705,
+     35.457138
+    ]
+   },
+   "properties": {
+    "id": "aki",
+    "code": "F",
+    "name_ar": "بيت الاحتفال برأس السنة (بيت أكيتو)",
+    "type_ar": "معبد احتفالي",
+    "confidence": "verified_excavation",
+    "era_from": 4,
+    "era_to": 4,
+    "era_from_ar": "الإمبراطورية الآشورية الحديثة",
+    "era_to_ar": "الإمبراطورية الآشورية الحديثة",
+    "claims_count": 5,
+    "finds_count": 0,
+    "inscription_kings_ar": [
+     "سنحاريب"
+    ],
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=aki",
+    "citation_ar": "«بيت الاحتفال برأس السنة (بيت أكيتو)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=aki (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "and",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.260617,
+     35.458563
+    ]
+   },
+   "properties": {
+    "id": "and",
+    "code": "GH",
+    "name_ar": "بيت أندريه (مقر البعثة الألمانية)",
+    "type_ar": "مقر بعثة",
+    "confidence": "provisional_needs_review",
+    "era_from": 6,
+    "era_to": 6,
+    "era_from_ar": "التنقيب واليوم",
+    "era_to_ar": "التنقيب واليوم",
+    "claims_count": 5,
+    "finds_count": 0,
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=and",
+    "citation_ar": "«بيت أندريه (مقر البعثة الألمانية)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=and (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "ashur",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.259853,
+     35.456862
+    ]
+   },
+   "properties": {
+    "id": "ashur",
+    "code": "T1a",
+    "name_ar": "معبد آشور (إيشارا)",
+    "type_ar": "معبد",
+    "confidence": "verified_excavation",
+    "era_from": 0,
+    "era_to": 4,
+    "era_from_ar": "فجر السلالات",
+    "era_to_ar": "الإمبراطورية الآشورية الحديثة",
+    "claims_count": 5,
+    "finds_count": 0,
+    "inscription_kings_ar": [
+     "شمشي-أدد الأول",
+     "سنحاريب"
+    ],
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=ashur",
+    "citation_ar": "«معبد آشور (إيشارا)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=ashur (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "dittmann_sounding",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.256198,
+     35.453166
+    ]
+   },
+   "properties": {
+    "id": "dittmann_sounding",
+    "code": "DS-88",
+    "name_ar": "خندق السبر العميق شرق معبد عشتار (ديتمان 1988–1989)",
+    "type_ar": "سبر طبقي عميق (1988–1989)",
+    "confidence": "provisional_needs_review",
+    "era_from": 6,
+    "era_to": 6,
+    "era_from_ar": "التنقيب واليوم",
+    "era_to_ar": "التنقيب واليوم",
+    "claims_count": 5,
+    "finds_count": 0,
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=dittmann_sounding",
+    "citation_ar": "«خندق السبر العميق شرق معبد عشتار (ديتمان 1988–1989)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=dittmann_sounding (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "eastp",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.259068,
+     35.454187
+    ]
+   },
+   "properties": {
+    "id": "eastp",
+    "code": "P3",
+    "name_ar": "القصر الشرقي (شلمنصر الثالث)",
+    "type_ar": "قصر",
+    "confidence": "provisional_needs_review",
+    "era_from": 3,
+    "era_to": 4,
+    "era_from_ar": "الآشوري الحديث المبكر",
+    "era_to_ar": "الإمبراطورية الآشورية الحديثة",
+    "claims_count": 5,
+    "finds_count": 0,
+    "inscription_kings_ar": [
+     "شلمنصر الثالث"
+    ],
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=eastp",
+    "citation_ar": "«القصر الشرقي (شلمنصر الثالث)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=eastp (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "ish",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.255536,
+     35.453705
+    ]
+   },
+   "properties": {
+    "id": "ish",
+    "code": "T4",
+    "name_ar": "معبد عشتار (الطبقات العتيقة والحديثة)",
+    "type_ar": "معبد",
+    "confidence": "verified_excavation",
+    "era_from": 0,
+    "era_to": 4,
+    "era_from_ar": "فجر السلالات",
+    "era_to_ar": "الإمبراطورية الآشورية الحديثة",
+    "claims_count": 5,
+    "finds_count": 2,
+    "inscription_kings_ar": [
+     "توكولتي نينورتا الأول",
+     "آشور-ريشا-إيشي"
+    ],
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=ish",
+    "citation_ar": "«معبد عشتار (الطبقات العتيقة والحديثة)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=ish (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "mushlalu_gate",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.258305,
+     35.456549
+    ]
+   },
+   "properties": {
+    "id": "mushlalu_gate",
+    "code": "B5",
+    "name_ar": "بوابة موشلالو الملكية (بوابة الجرف الشمالي)",
+    "type_ar": "بوابة ملكية ودرج تحصيني شمالي",
+    "confidence": "verified_excavation",
+    "era_from": 1,
+    "era_to": 4,
+    "era_from_ar": "الآشوري القديم",
+    "era_to_ar": "الإمبراطورية الآشورية الحديثة",
+    "claims_count": 5,
+    "finds_count": 1,
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=mushlalu_gate",
+    "citation_ar": "«بوابة موشلالو الملكية (بوابة الجرف الشمالي)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=mushlalu_gate (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "n4",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.259238,
+     35.453173
+    ]
+   },
+   "properties": {
+    "id": "n4",
+    "code": "W2",
+    "name_ar": "البيت N4 ومكتبة كاهن التعويذات (القطاع W2)",
+    "type_ar": "بيت ومكتبة",
+    "confidence": "verified_excavation",
+    "era_from": 4,
+    "era_to": 4,
+    "era_from_ar": "الإمبراطورية الآشورية الحديثة",
+    "era_to_ar": "الإمبراطورية الآشورية الحديثة",
+    "claims_count": 5,
+    "finds_count": 1,
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=n4",
+    "citation_ar": "«البيت N4 ومكتبة كاهن التعويذات (القطاع W2)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=n4 (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "nabu",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.255997,
+     35.453583
+    ]
+   },
+   "properties": {
+    "id": "nabu",
+    "code": "T5",
+    "name_ar": "معبد نابو وتشميتو المزدوج",
+    "type_ar": "معبد",
+    "confidence": "verified_excavation",
+    "era_from": 4,
+    "era_to": 4,
+    "era_from_ar": "الإمبراطورية الآشورية الحديثة",
+    "era_to_ar": "الإمبراطورية الآشورية الحديثة",
+    "claims_count": 5,
+    "finds_count": 0,
+    "inscription_kings_ar": [
+     "سين-شر-إيشكون"
+    ],
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=nabu",
+    "citation_ar": "«معبد نابو وتشميتو المزدوج» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=nabu (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "newp",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.254243,
+     35.454753
+    ]
+   },
+   "properties": {
+    "id": "newp",
+    "code": "P2 / W1",
+    "name_ar": "القصر الجديد (توكولتي نينورتا) وحي بومبيي",
+    "type_ar": "قصر",
+    "confidence": "verified_excavation",
+    "era_from": 2,
+    "era_to": 4,
+    "era_from_ar": "الآشوري الأوسط",
+    "era_to_ar": "الإمبراطورية الآشورية الحديثة",
+    "claims_count": 5,
+    "finds_count": 0,
+    "inscription_kings_ar": [
+     "توكولتي نينورتا الأول"
+    ],
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=newp",
+    "citation_ar": "«القصر الجديد (توكولتي نينورتا) وحي بومبيي» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=newp (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "newtown",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.256922,
+     35.44958
+    ]
+   },
+   "properties": {
+    "id": "newtown",
+    "code": "MAG / ERT",
+    "name_ar": "نطاق المسح المغناطيسي والكهربائي للمدينة الجديدة (2023–2024)",
+    "type_ar": "حي ومنطقة تنقيب",
+    "confidence": "provisional_needs_review",
+    "era_from": 2,
+    "era_to": 5,
+    "era_from_ar": "الآشوري الأوسط",
+    "era_to_ar": "ما بعد آشور والبارثي",
+    "claims_count": 5,
+    "finds_count": 0,
+    "inscription_kings_ar": [
+     "بوزور-آشور الثالث"
+    ],
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=newtown",
+    "citation_ar": "«نطاق المسح المغناطيسي والكهربائي للمدينة الجديدة (2023–2024)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=newtown (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "nt1_buildings",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.258246,
+     35.44985
+    ]
+   },
+   "properties": {
+    "id": "nt1_buildings",
+    "code": "NT1 (A/B/C)",
+    "name_ar": "مجمع التنقيب NT1: المباني A وB وC وصومعة الحبوب",
+    "type_ar": "مجمع سكني طبقي وصومعة (2023–2025)",
+    "confidence": "provisional_needs_review",
+    "era_from": 2,
+    "era_to": 5,
+    "era_from_ar": "الآشوري الأوسط",
+    "era_to_ar": "ما بعد آشور والبارثي",
+    "claims_count": 5,
+    "finds_count": 1,
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=nt1_buildings",
+    "citation_ar": "«مجمع التنقيب NT1: المباني A وB وC وصومعة الحبوب» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=nt1_buildings (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "nt1_tomb",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.258466,
+     35.44958
+    ]
+   },
+   "properties": {
+    "id": "nt1_tomb",
+    "code": "NT1-T",
+    "name_ar": "المدفن البارثي المقبب الكبير (تنقيب 2023)",
+    "type_ar": "مدفن مقبب بالآجر (2023)",
+    "confidence": "provisional_needs_review",
+    "era_from": 5,
+    "era_to": 5,
+    "era_from_ar": "ما بعد آشور والبارثي",
+    "era_to_ar": "ما بعد آشور والبارثي",
+    "claims_count": 5,
+    "finds_count": 2,
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=nt1_tomb",
+    "citation_ar": "«المدفن البارثي المقبب الكبير (تنقيب 2023)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=nt1_tomb (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "nt2_shaft",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.25593,
+     35.44958
+    ]
+   },
+   "properties": {
+    "id": "nt2_shaft",
+    "code": "NT2",
+    "name_ar": "بئر التصريف الصخري وطريق المدينة الجديدة (NT2 – 2024)",
+    "type_ar": "منشأة هيدروليكية وطريق (2024)",
+    "confidence": "provisional_needs_review",
+    "era_from": 2,
+    "era_to": 5,
+    "era_from_ar": "الآشوري الأوسط",
+    "era_to_ar": "ما بعد آشور والبارثي",
+    "claims_count": 5,
+    "finds_count": 0,
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=nt2_shaft",
+    "citation_ar": "«بئر التصريف الصخري وطريق المدينة الجديدة (NT2 – 2024)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=nt2_shaft (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "old",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.257194,
+     35.455265
+    ]
+   },
+   "properties": {
+    "id": "old",
+    "code": "P1",
+    "name_ar": "القصر القديم والمدافن الملكية",
+    "type_ar": "قصر",
+    "confidence": "verified_excavation",
+    "era_from": 1,
+    "era_to": 4,
+    "era_from_ar": "الآشوري القديم",
+    "era_to_ar": "الإمبراطورية الآشورية الحديثة",
+    "claims_count": 5,
+    "finds_count": 1,
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=old",
+    "citation_ar": "«القصر القديم والمدافن الملكية» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=old (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "par",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.259018,
+     35.452095
+    ]
+   },
+   "properties": {
+    "id": "par",
+    "code": "PAR",
+    "name_ar": "القصر البارثي",
+    "type_ar": "قصر",
+    "confidence": "provisional_needs_review",
+    "era_from": 5,
+    "era_to": 5,
+    "era_from_ar": "ما بعد آشور والبارثي",
+    "era_to_ar": "ما بعد آشور والبارثي",
+    "claims_count": 5,
+    "finds_count": 0,
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=par",
+    "citation_ar": "«القصر البارثي» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=par (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "prinzen_palast",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.262087,
+     35.452083
+    ]
+   },
+   "properties": {
+    "id": "prinzen_palast",
+    "code": "P4",
+    "name_ar": "قصر ولي العهد (مبنى سنحاريب على دجلة)",
+    "type_ar": "قصر ملكي",
+    "confidence": "verified_excavation",
+    "era_from": 4,
+    "era_to": 4,
+    "era_from_ar": "الإمبراطورية الآشورية الحديثة",
+    "era_to_ar": "الإمبراطورية الآشورية الحديثة",
+    "claims_count": 5,
+    "finds_count": 0,
+    "inscription_kings_ar": [
+     "سنحاريب"
+    ],
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=prinzen_palast",
+    "citation_ar": "«قصر ولي العهد (مبنى سنحاريب على دجلة)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=prinzen_palast (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "sin",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.256976,
+     35.454297
+    ]
+   },
+   "properties": {
+    "id": "sin",
+    "code": "T3",
+    "name_ar": "معبد سين–شمش المزدوج",
+    "type_ar": "معبد",
+    "confidence": "verified_excavation",
+    "era_from": 2,
+    "era_to": 4,
+    "era_from_ar": "الآشوري الأوسط",
+    "era_to_ar": "الإمبراطورية الآشورية الحديثة",
+    "claims_count": 5,
+    "finds_count": 0,
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=sin",
+    "citation_ar": "«معبد سين–شمش المزدوج» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=sin (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "south_inner_gate",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.261622,
+     35.45081
+    ]
+   },
+   "properties": {
+    "id": "south_inner_gate",
+    "code": "B4",
+    "name_ar": "البوابة الجنوبية للسور الداخلي (رابطة المدينة الجديدة)",
+    "type_ar": "بوابة داخلية بين قطاعي المدينة",
+    "confidence": "verified_satellite_and_field",
+    "era_from": 2,
+    "era_to": 4,
+    "era_from_ar": "الآشوري الأوسط",
+    "era_to_ar": "الإمبراطورية الآشورية الحديثة",
+    "claims_count": 5,
+    "finds_count": 0,
+    "inscription_kings_ar": [
+     "بوزور-آشور الثالث"
+    ],
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=south_inner_gate",
+    "citation_ar": "«البوابة الجنوبية للسور الداخلي (رابطة المدينة الجديدة)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=south_inner_gate (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "stela",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.259183,
+     35.450115
+    ]
+   },
+   "properties": {
+    "id": "stela",
+    "code": "SP",
+    "name_ar": "ساحة وصفوف المسلات (Stelenreihen)",
+    "type_ar": "معلم تذكاري",
+    "confidence": "verified_excavation",
+    "era_from": 2,
+    "era_to": 4,
+    "era_from_ar": "الآشوري الأوسط",
+    "era_to_ar": "الإمبراطورية الآشورية الحديثة",
+    "claims_count": 5,
+    "finds_count": 1,
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=stela",
+    "citation_ar": "«ساحة وصفوف المسلات (Stelenreihen)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=stela (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "tab",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.252131,
+     35.453955
+    ]
+   },
+   "properties": {
+    "id": "tab",
+    "code": "B1",
+    "name_ar": "بوابة تابيرا (بوابة عمال النحاس)",
+    "type_ar": "تحصين وبوابة",
+    "confidence": "verified_excavation",
+    "era_from": 2,
+    "era_to": 4,
+    "era_from_ar": "الآشوري الأوسط",
+    "era_to_ar": "الإمبراطورية الآشورية الحديثة",
+    "claims_count": 5,
+    "finds_count": 1,
+    "inscription_kings_ar": [
+     "آشور-دان الثاني",
+     "شلمنصر الثالث"
+    ],
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=tab",
+    "citation_ar": "«بوابة تابيرا (بوابة عمال النحاس)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=tab (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "tigris_gate",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.25342,
+     35.452111
+    ]
+   },
+   "properties": {
+    "id": "tigris_gate",
+    "code": "B3",
+    "name_ar": "بوابة دجلة والبرج الجنوبي الغربي الكبير",
+    "type_ar": "بوابة وبرج زاوية تحصيني",
+    "confidence": "provisional_needs_review",
+    "era_from": 2,
+    "era_to": 4,
+    "era_from_ar": "الآشوري الأوسط",
+    "era_to_ar": "الإمبراطورية الآشورية الحديثة",
+    "claims_count": 5,
+    "finds_count": 1,
+    "inscription_kings_ar": [
+     "تغلات فلاسر الأول",
+     "آشور-بيل-كالا"
+    ],
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=tigris_gate",
+    "citation_ar": "«بوابة دجلة والبرج الجنوبي الغربي الكبير» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=tigris_gate (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "west_gate",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.255102,
+     35.45106
+    ]
+   },
+   "properties": {
+    "id": "west_gate",
+    "code": "B2",
+    "name_ar": "البوابة الغربية (بوابة السور الغربي / بوابة الجبل؟)",
+    "type_ar": "بوابة دفاعية في السور الغربي",
+    "confidence": "verified_satellite_and_field",
+    "era_from": 2,
+    "era_to": 4,
+    "era_from_ar": "الآشوري الأوسط",
+    "era_to_ar": "الإمبراطورية الآشورية الحديثة",
+    "claims_count": 5,
+    "finds_count": 0,
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=west_gate",
+    "citation_ar": "«البوابة الغربية (بوابة السور الغربي / بوابة الجبل؟)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=west_gate (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "west_residential_terrace",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.254055,
+     35.454259
+    ]
+   },
+   "properties": {
+    "id": "west_residential_terrace",
+    "code": "W1",
+    "name_ar": "حي مصطبة القصر الغربي (بيوت ميغلوس وهراودا)",
+    "type_ar": "حي سكني وتنقيب حديث (1989–2001)",
+    "confidence": "verified_excavation",
+    "era_from": 2,
+    "era_to": 5,
+    "era_from_ar": "الآشوري الأوسط",
+    "era_to_ar": "ما بعد آشور والبارثي",
+    "claims_count": 5,
+    "finds_count": 1,
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=west_residential_terrace",
+    "citation_ar": "«حي مصطبة القصر الغربي (بيوت ميغلوس وهراودا)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=west_residential_terrace (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "zig",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     43.258481,
+     35.455917
+    ]
+   },
+   "properties": {
+    "id": "zig",
+    "code": "T1b",
+    "name_ar": "الزقورة الكبرى (آشور–إنليل)",
+    "type_ar": "معبد",
+    "confidence": "verified_excavation",
+    "era_from": 1,
+    "era_to": 4,
+    "era_from_ar": "الآشوري القديم",
+    "era_to_ar": "الإمبراطورية الآشورية الحديثة",
+    "claims_count": 5,
+    "finds_count": 0,
+    "inscription_kings_ar": [
+     "شمشي-أدد الأول"
+    ],
+    "uncertainty_m": 150,
+    "deep_link": "https://bio-colab.github.io/Assur-/#monument=zig",
+    "citation_ar": "«الزقورة الكبرى (آشور–إنليل)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=zig (إحداثيات تقريبية، عدم يقين ±150م)"
+   }
+  }
+ ]
+}

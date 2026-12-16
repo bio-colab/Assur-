@@ -58,6 +58,13 @@ body {
   background: #2b2318;
   box-shadow: 0 0 0 2px var(--ac);
 }
+.lb.insc {
+  background: rgba(58, 42, 8, 0.92);
+  border-color: #dfa843;
+  color: #ffd782;
+  font-weight: 700;
+}
+#inscriptions-note{position:fixed;bottom:44px;inset-inline-start:12px;z-index:5;background:rgba(19,17,14,.88);border:1px solid #dfa843;color:#f5d084;padding:4px 10px;border-radius:6px;font-size:12px;max-width:min(520px,90vw)}
 .lb.fixed {
   border-color: var(--ac2);
 }

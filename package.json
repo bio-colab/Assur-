@@ -1,7 +1,7 @@
 {
   "name": "assur-web-map",
   "private": true,
-  "version": "1.21.0",
+  "version": "1.22.0",
   "engines": {
     "node": ">=22"
   },
@@ -11,6 +11,8 @@
     "test": "node --test test/*.test.mjs",
     "test:browser": "node test/browser.cjs",
     "start": "node 04_internal_engine/serve.mjs",
-    "verify": "npm run check && npm test"
+    "verify": "npm run check && npm test",
+    "export:geojson": "node 04_internal_engine/export.mjs geojson",
+    "export:gltf": "node 04_internal_engine/export.mjs gltf"
   }
 }

@@ -261,6 +261,36 @@ async function smoke() {
       );
       click("#pn-cl");
       checks.push(findsHtml("sin") === "");
+      // Royal inscriptions: off by default, golden markers era-aware,
+      // card section names the builder; stays on in certainty view.
+      checks.push(!UI.inscriptionsOn && inscriptionLabels.length >= 10);
+      click("#btn-inscriptions");
+      checks.push(
+        UI.inscriptionsOn &&
+          inscriptionLabels.every((l) => l.eraOk) &&
+          inscriptionLabels.some((l) => l.div.textContent.includes("سنحاريب")),
+      );
+      eraRange.value = "2"; // Old Assyrian: ziggurat's king only there
+      eraRange.dispatchEvent(new Event("input"));
+      checks.push(
+        inscriptionLabels.find((l) => l.o.id === "zig").eraOk &&
+          !inscriptionLabels.find((l) => l.o.id === "aki").eraOk,
+      );
+      eraRange.value = "0";
+      eraRange.dispatchEvent(new Event("input"));
+      click("#btn-certainty");
+      checks.push(UI.certaintyOn && UI.inscriptionsOn);
+      click("#btn-certainty");
+      selectMonument("aki");
+      checks.push(
+        document.querySelector("#pn").textContent.includes("النقش الملكي") &&
+          document.querySelector("#pn").textContent.includes("سنحاريب") &&
+          location.hash.includes("monument=aki"),
+      );
+      click("#pn-cl");
+      checks.push(inscriptionsHtml("sin") === "");
+      click("#btn-inscriptions");
+      checks.push(!UI.inscriptionsOn);
       eraRange.value = "0";
       eraRange.dispatchEvent(new Event("input"));
       click("#btn-audit");
@@ -269,6 +299,18 @@ async function smoke() {
       checks.push(!modalBg.classList.contains("open"));
       return checks;
     });
+    // Deep link: hash load opens the monument card and sets the era.
+    await page.goto(
+      pathToFileURL(resolve(__dirname, "../01_map_3d/assur-3d-map-verified.html")).href +
+        "#monument=n4&era=4",
+    );
+    result.push(
+      ...(await page.evaluate(() => [
+        UI.selectedId === "n4",
+        UI.eraIndex === 4,
+        document.querySelector("#pn").textContent.includes("1,242"),
+      ])),
+    );
     await page.goto(
       pathToFileURL(resolve(__dirname, "../03_research_report/assur-german-excavations-1903-1914.html"))
         .href,

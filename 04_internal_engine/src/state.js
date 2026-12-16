@@ -24,4 +24,5 @@ const UI = {
   showingAllGateRoutes: false, // all gate routes drawn at once
   isWalkMode: false, // first-person walk mode
   fabricOn: true, // probabilistic housing fabric (density model, not documented houses)
+  inscriptionsOn: false, // royal-inscriptions layer (documented claims, basis in card)
 };

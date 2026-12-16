@@ -243,7 +243,8 @@ function loop() {
 
   labels.forEach((l) => {
     const catOk = l.isGeo || UI.activeCat === "all" || l.o.cat === UI.activeCat;
-    if (UI.comparing || (UI.historic && omitted.has(l.o?.id)) || !eraMatch(l.o?.id) || !UI.showLabels || !catOk || UI.isWalkMode) {
+    const inscOk = l.isInscription && UI.inscriptionsOn && l.eraOk;
+    if (UI.comparing || UI.isWalkMode || (l.isInscription ? !inscOk : (UI.historic && omitted.has(l.o?.id)) || !eraMatch(l.o?.id) || !UI.showLabels || !catOk)) {
       l.div.style.display = "none";
       return;
     }

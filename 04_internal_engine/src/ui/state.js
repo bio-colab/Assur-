@@ -25,4 +25,5 @@ const UI = {
   isWalkMode: false, // first-person walk mode
   fabricOn: true, // probabilistic housing fabric (density model, not documented houses)
   inscriptionsOn: false, // royal-inscriptions layer (documented claims, basis in card)
+  cityOn: true, // living-city model elements (street/harbour/market/water, declared reconstruction)
 };

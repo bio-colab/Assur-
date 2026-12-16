@@ -239,6 +239,31 @@ async function smoke() {
       checks.push(fabricZoneMeshes.get("east_quarter").visible);
       eraRange.value = "0";
       eraRange.dispatchEvent(new Event("input"));
+      // Living city: anchored model layer, on by default, hidden by
+      // certainty, era-aware (street/quay are Sennacherib-era, era 4).
+      checks.push(UI.cityOn && cityGroup.visible && CITY.elements.length >= 10);
+      checks.push(cityElementGroups.get("processional_street").visible);
+      click("#btn-city");
+      checks.push(!UI.cityOn && !cityGroup.visible);
+      click("#btn-city");
+      checks.push(UI.cityOn && cityGroup.visible);
+      click("#btn-certainty");
+      checks.push(UI.certaintyOn && !cityGroup.visible);
+      click("#btn-certainty");
+      checks.push(!UI.certaintyOn && cityGroup.visible);
+      eraRange.value = "1"; // Early Dynastic: no city element anchored yet
+      eraRange.dispatchEvent(new Event("input"));
+      checks.push([...cityElementGroups.values()].every((g) => !g.visible));
+      eraRange.value = "5"; // empire: street, quay, ships show; Parthian graves do not
+      eraRange.dispatchEvent(new Event("input"));
+      checks.push(
+        cityElementGroups.get("processional_street").visible &&
+          cityElementGroups.get("harbour_quay").visible &&
+          cityElementGroups.get("river_ships").visible &&
+          !cityElementGroups.get("nt1_burial_ground").visible,
+      );
+      eraRange.value = "0";
+      eraRange.dispatchEvent(new Event("input"));
       // Real terrain: DEM mesh replaces procedural ground and restores.
       click("#btn-dem");
       checks.push(UI.demOn && demMesh && demMesh.visible && !ground.visible && !mound.visible);

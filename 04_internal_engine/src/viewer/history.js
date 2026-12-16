@@ -175,6 +175,7 @@ function syncHistory() {
   for (const mesh of historicalClosures) mesh.visible = UI.historic;
   document.getElementById("epoch").hidden = !UI.historic && UI.eraIndex === null;
   if (typeof syncFabric === "function") syncFabric();
+  if (typeof syncCity === "function") syncCity();
 }
 function enterHistory() {
   if (UI.isWalkMode) toggleWalkMode(false);

@@ -25,6 +25,7 @@ const order = [
   "viewer/history",
   "ui/time",
   "viewer/fabric", // after time: era/certainty hooks call syncFabric
+  "viewer/city", // living-city model elements, same hooks as fabric
   "viewer/geo",
   "viewer/compare",
   "viewer/camera",
@@ -140,6 +141,37 @@ validateSchema(inscriptions, JSON.parse(read("../02_knowledge_base/inscriptions.
     }
   }
 }
+const city = JSON.parse(read("../02_knowledge_base/city.json"));
+validateSchema(city, JSON.parse(read("../02_knowledge_base/city.schema.json")));
+{
+  // Living-city model elements: every element anchored to an existing
+  // monument/geography record, era inside its monument anchors' spans
+  // (geography anchors carry their era in basis_ar text), geometry
+  // inside declared scene bounds. Declared reconstruction, never
+  // silently precise.
+  const recordIds = new Set(kb.monuments.map((m) => m.id));
+  const geoIds = new Set(kb.geography_and_topography.fixed_features.map((f) => f.id));
+  const seen = new Set();
+  for (const el of city.elements) {
+    if (seen.has(el.id)) throw new Error("city duplicate element " + el.id);
+    seen.add(el.id);
+    if (!(el.era_from <= el.era_to)) throw new Error("city era range inverted " + el.id);
+    for (const id of el.basis) {
+      if (!recordIds.has(id) && !geoIds.has(id))
+        throw new Error("city basis unknown record " + id + " on " + el.id);
+      if (recordIds.has(id)) {
+        const span = chrono.monuments[id];
+        if (el.era_from < span.from || el.era_to > span.to)
+          throw new Error("city era outside anchor span " + id + " on " + el.id);
+      }
+    }
+    const pts = [...(el.path || []), ...(el.items || []).map((i) => [i.x, i.z])];
+    if (!pts.length) throw new Error("city element without geometry " + el.id);
+    for (const [x, z] of pts)
+      if (!(x >= -80 && x <= 160 && z >= -70 && z <= 110))
+        throw new Error("city geometry out of declared bounds " + el.id);
+  }
+}
 const versions = { app: JSON.parse(read("../package.json")).version, kb: kb.$schema_version };
 const reg = JSON.parse(read("../02_knowledge_base/registration.json"));
 const plan = JSON.parse(read("../02_knowledge_base/historical-plan.json"));
@@ -157,7 +189,7 @@ const rasters = ["ashur-map@2x.jpg", "abb-10_big.png", "assur-nord.png"].map((na
   }
   return "data:image/" + ["jpeg", "png", "webp"][i] + ";base64," + b64;
 });
-const atlas = JSON.stringify({ REG: reg, PLAN: plan, RASTERS: rasters, CHRONO: chrono, GEOREF: georef, DEM: dem, CLAIMS: claims, PHASES: phases, FABRIC: fabric, FINDS: finds, INSCRIPTIONS: inscriptions, VERSIONS: versions }).replaceAll("<", "\\u003c");
+const atlas = JSON.stringify({ REG: reg, PLAN: plan, RASTERS: rasters, CHRONO: chrono, GEOREF: georef, DEM: dem, CLAIMS: claims, PHASES: phases, FABRIC: fabric, FINDS: finds, INSCRIPTIONS: inscriptions, CITY: city, VERSIONS: versions }).replaceAll("<", "\\u003c");
 const three = bundleThree(
   read("vendor/three.core.min.js"),
   read("vendor/three.module.min.js"),
@@ -169,7 +201,7 @@ const dataScript =
   "const DATA = " +
   JSON.stringify(data).replaceAll("<", "\\u003c") +
   ";\n" +
-  "const {REG,PLAN,RASTERS,CHRONO,GEOREF,DEM,CLAIMS,PHASES,FABRIC,FINDS,INSCRIPTIONS,VERSIONS}=" +
+  "const {REG,PLAN,RASTERS,CHRONO,GEOREF,DEM,CLAIMS,PHASES,FABRIC,FINDS,INSCRIPTIONS,CITY,VERSIONS}=" +
   atlas +
   ";";
 const viewerRaw = three + "\n" + js;

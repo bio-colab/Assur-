@@ -4,7 +4,8 @@
 // and UI consume. Pure functions only, so node tests exercise them via vm.
 // API: DATA_MODEL.eras, DATA_MODEL.eraMatch(id, eraIdx), DATA_MODEL.geoLatLon(x, z),
 // DATA_MODEL.claims(id), DATA_MODEL.finds(id), DATA_MODEL.inscriptions(id),
-// DATA_MODEL.phases(id), DATA_MODEL.fabricZones, DATA_MODEL.lodLevel(distanceUnits).
+// DATA_MODEL.phases(id), DATA_MODEL.fabricZones, DATA_MODEL.cityElements,
+// DATA_MODEL.lodLevel(distanceUnits).
 function buildModel(atlas) {
   const group = (entries) => {
     const map = new Map();
@@ -19,6 +20,7 @@ function buildModel(atlas) {
   return {
     eras: atlas.CHRONO.eras,
     fabricZones: (atlas.FABRIC && atlas.FABRIC.zones) || [],
+    cityElements: (atlas.CITY && atlas.CITY.elements) || [],
     eraMatch(id, eraIdx) {
       if (eraIdx === null || eraIdx === undefined || !id) return true;
       const span = atlas.CHRONO.monuments[id];
@@ -45,4 +47,4 @@ function buildModel(atlas) {
     },
   };
 }
-const DATA_MODEL = buildModel({ CHRONO, CLAIMS, FINDS, INSCRIPTIONS, FABRIC, GEOREF, PHASES });
+const DATA_MODEL = buildModel({ CHRONO, CLAIMS, FINDS, INSCRIPTIONS, FABRIC, CITY, GEOREF, PHASES });

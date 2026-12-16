@@ -24,6 +24,7 @@ const DEFAULTS = {
   isWalkMode: false,
   fabricOn: true,
   inscriptionsOn: false,
+  cityOn: true,
 };
 
 test("state.js is first in build order", () => {

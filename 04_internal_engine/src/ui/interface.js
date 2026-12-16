@@ -125,6 +125,7 @@ function showGeneral(mode) {
   btnMode.classList.toggle("ruins", isRuins);
   renderDir();
   if (typeof syncFabric === "function") syncFabric();
+  if (typeof syncCity === "function") syncCity();
   updateModeLabel();
 }
 btnMode.addEventListener("click", () =>

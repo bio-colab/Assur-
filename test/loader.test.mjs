@@ -14,6 +14,7 @@ function loadModel() {
     FINDS: kbJson("finds.json"),
     INSCRIPTIONS: kbJson("inscriptions.json"),
     FABRIC: kbJson("fabric.json"),
+    CITY: kbJson("city.json"),
     GEOREF: kbJson("georeference.json"),
     PHASES: kbJson("phases.json"),
   });
@@ -29,6 +30,8 @@ test("loader builds indexed model from raw JSON", () => {
   assert.ok(m.inscriptions("aki").some((e) => e.king_ar.includes("سنحاريب")));
   assert.equal(m.claims("ashur").length, 5);
   assert.ok(m.fabricZones.length >= 5);
+  assert.ok(m.cityElements.length >= 10);
+  assert.ok(m.cityElements.some((e) => e.id === "processional_street"));
 });
 
 test("loader eraMatch and geoLatLon are pure and correct", () => {

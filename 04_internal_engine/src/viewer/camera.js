@@ -244,6 +244,9 @@ function loop() {
   const lod = UI.isWalkMode ? 0 : DATA_MODEL.lodLevel(rd);
   if (typeof fabricGroup !== "undefined")
     fabricGroup.visible = lod < 2 && UI.fabricOn && !UI.certaintyOn && !UI.historic && UI.renderMode !== "ruins";
+  // Living-city detail (ships, palms, stalls, workshops, graves) also
+  // leaves at far LOD; street/quay/canal/fields stay as city structure.
+  if (typeof cityDetailGroup !== "undefined") cityDetailGroup.visible = lod < 2;
   R.render(S, UI.comparing ? planCam : cam);
 
   labels.forEach((l) => {

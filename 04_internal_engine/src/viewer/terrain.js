@@ -102,6 +102,25 @@ function ridgeNoise(x, z) {
 }
 
 // Analytical Elevation Function (in 10m units above Tigris datum ~137.5m ASL)
+// Follow the plan for position and width. The cut profile is illustrative.
+function moatIncision(x, z) {
+  if (x < -43.1 || x > 31.2 || z < 0 || z > 67.2) return 0;
+  let nearest = Infinity;
+  let along = 0;
+  for (let i = 1; i < MOAT_PTS.length; i++) {
+    const [ax, az] = MOAT_PTS[i - 1], [bx, bz] = MOAT_PTS[i];
+    const dx = bx - ax, dz = bz - az;
+    const t = THREE.MathUtils.clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1);
+    const distance = Math.hypot(x - ax - t * dx, z - az - t * dz);
+    if (distance < nearest) {
+      nearest = distance;
+      along = i - 1 + t;
+    }
+  }
+  const edge = Math.min(1, along, MOAT_PTS.length - 1 - along);
+  return 0.24 * edge * (1 - sstep(0.38, 1.1, nearest));
+}
+
 function getTerrainY(x, z) {
   let y = 0.95; // Base Jazira/Tigris valley datum
 
@@ -202,7 +221,7 @@ function getTerrainY(x, z) {
     [0, 0.7, -0.7].some((dx) => pointInPoly(x + dx, z, armOutline) || pointInPoly(x, z + dx, armOutline))
   )
     y = 0.04;
-  return y;
+  return y - moatIncision(x, z);
 }
 
 // Build High-Resolution adaptive DEM Terrain Mesh with Geomorphological Vertex Colors
@@ -234,7 +253,9 @@ for (let i = 0; i < tPos.count; i++) {
   const inSouthWadi = vx < tcX + 4 && Math.abs(vz - southWadiZ(vx)) < 10;
   const inWestWadi = vz > -62 && vz < 80 && Math.abs(vx - westWadiX(vz)) < 8.5;
 
-  if (vy < 0.24) {
+  if (moatIncision(vx, vz) > 0.055) {
+    colTmp.setHex(0x988263);
+  } else if (vy < 0.24) {
     // Wet riverbed silt
     colTmp.setHex(0x6b6046);
   } else if (vy < 0.56 && Math.abs(vx - tcX) < tHW + 6) {
@@ -366,27 +387,6 @@ const branch = new THREE.Mesh(branchGeo, riverMat);
 branch.position.y = 0.245;
 generatedWorld.add(branch);
 
-// Outer Rock-Cut Dry Moat (identified as feature 1 in QuickBird-2 satellite imagery)
-function makeMoat(pts) {
-  const moatMat = stdMat({ color: 0x7e6646, roughness: 0.98 });
-  for (let i = 0; i < pts.length - 1; i++) {
-    const [x1, z1] = pts[i],
-      [x2, z2] = pts[i + 1];
-    const len = Math.hypot(x2 - x1, z2 - z1);
-    const ang = Math.atan2(z2 - z1, x2 - x1);
-    const seg = new THREE.Mesh(new THREE.BoxGeometry(len + 0.3, 0.08, 2.2), moatMat);
-    seg.position.set(
-      (x1 + x2) / 2,
-      getSurfaceElevation((x1 + x2) / 2, (z1 + z2) / 2) + 0.03,
-      (z1 + z2) / 2,
-    );
-    seg.rotation.y = -ang;
-    seg.receiveShadow = true;
-    generatedWorld.add(seg);
-  }
-}
-makeMoat(MOAT_PTS);
-
 // Triangular Rocky Promontory of Assur (Top satellite tell texture + stratified sandstone cliff sides)
 // moundPts: KB promontory_polygon_meters (declared with the other KB terrain inputs)
 const moundShape = new THREE.Shape();
@@ -473,6 +473,7 @@ function getSurfaceElevation(x, z) {
 }
 
 // Assyrian Stone Quay Revetment Wall along the NE Tigris Bluff (Andrae 1938 Abb. 14)
+const quaySolids = [];
 function makeQuayWall(pts) {
   for (let i = 0; i < pts.length - 1; i++) {
     const [x1, z1] = pts[i],
@@ -484,6 +485,7 @@ function makeQuayWall(pts) {
     seg.rotation.y = -ang;
     seg.castShadow = true;
     seg.receiveShadow = true;
+    quaySolids.push(seg);
     generatedWorld.add(seg);
   }
 }

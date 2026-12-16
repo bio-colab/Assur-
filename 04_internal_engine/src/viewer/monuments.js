@@ -159,9 +159,22 @@ function buildMonument(o) {
     new THREE.BoxGeometry(o.w * 1.01, fDepth, o.d * 1.01),
     foundationMat,
   );
-  foundation.position.set(0, baseY - fDepth / 2 + 0.02, 0);
+  const footingCenter = baseY - fDepth / 2 + 0.02;
+  const footingVertices = foundation.geometry.attributes.position;
+  const yaw = (o.rot * Math.PI) / 180;
+  for (let i = 0; i < footingVertices.count; i++) {
+    if (footingVertices.getY(i) > 0) continue;
+    const x = footingVertices.getX(i), z = footingVertices.getZ(i);
+    const surface = getSurfaceElevation(
+      o.x + x * Math.cos(yaw) - z * Math.sin(yaw),
+      o.z + x * Math.sin(yaw) + z * Math.cos(yaw),
+    );
+    footingVertices.setY(i, Math.min(footingVertices.getY(i), surface - footingCenter - 0.05));
+  }
+  foundation.geometry.computeVertexNormals();
+  foundation.position.set(0, footingCenter, 0);
   foundation.receiveShadow = true;
-  foundation.userData = { monumentId: o.id };
+  foundation.userData = { monumentId: o.id, slopedAccess: true };
   if (!portals.length) grp.add(foundation);
 
   function addBox(target, w, h, d, x, y, z, material) {
@@ -261,6 +274,7 @@ function buildMonument(o) {
       matBaked(0xc4955c),
       count,
     );
+    steps.userData.navigationSurface = true;
     const matrix = new THREE.Matrix4();
     for (let i = 0; i < count; i++) {
       const h = rise * (1 - i / count);
@@ -502,6 +516,7 @@ function buildMonument(o) {
       for (let i = 0; i < pos.count; i++)
         if (pos.getY(i) > 0 && pos.getZ(i) < 0) pos.setY(i, low - high / 2);
       slope.geometry.computeVertexNormals();
+      slope.userData.slopedAccess = true;
       gateApproaches.push({ o, start, edge, end, low, high });
     }
     if (o.id === "mushlalu_gate") {

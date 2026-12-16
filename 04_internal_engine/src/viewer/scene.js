@@ -111,8 +111,7 @@ S.add(sun);
 // Visual inspiration: Elias's Ashurbanipal-city reference image (Nineveh,
 // not Assur — its scale is not evidence here). Lighting is presentation,
 // never data: both presets stay selectable, certainty colours untouched.
-// Golden hour is the default; the existing shadow map gives the long
-// shadows, so no new shadow cost is added.
+// The shorter midday shadows keep paths and footprints legible on entry.
 const SUN_PRESETS = {
   // 1.27.1 rebalance: golden fill/exposure raised so the shadow side stays
   // readable (was near-silhouette, palette collapsed monochrome); midday

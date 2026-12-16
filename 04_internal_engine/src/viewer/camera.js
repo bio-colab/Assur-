@@ -1,52 +1,245 @@
-// ===== Camera Controls: Drone Orbit & First-Person Walk Mode =====
+// Overview camera, first-person walk and manually piloted drone.
 let th = 0.42,
   ph = 0.92,
   rd = 165,
   rdGoal = 165;
 const tg = new THREE.Vector3(2, 0, -10);
 const targetGoal = new THREE.Vector3(2, 0, -10);
-let auto = false,
-  dn = false,
+let dn = false,
   moved = false,
   lx = 0,
   ly = 0;
 
-// Walk Mode Variables (First-Person Exploration)
-const walkPos = new THREE.Vector3(-42.86, 1.82, -2.01); // On the Tabira approach
-let walkYaw = 1.1;
-let walkPitch = 0.04;
+const walkFeet = new THREE.Vector3();
+const walkPos = new THREE.Vector3();
+const walkVelocity = new THREE.Vector2();
+const flightPosition = new THREE.Vector3();
+const flightVelocity = new THREE.Vector3();
+const direction = new THREE.Vector3();
+const lookTarget = new THREE.Vector3();
+const moveInput = new THREE.Vector2();
 const keys = {};
+let walkYaw = 1.1, walkPitch = 0.04;
+let flightYaw = 0, flightPitch = -0.35, flightOn = false;
+let walkPhase = 0, walkCameraY = 0;
+let lastFrame = null;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
-window.addEventListener("keydown", (e) => {
-  keys[e.code] = true;
+function clearMovement() {
+  for (const key of Object.keys(keys)) keys[key] = false;
+  walkVelocity.set(0, 0);
+  flightVelocity.set(0, 0, 0);
+}
+
+window.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && (UI.isWalkMode || flightOn)) {
+    if (UI.isWalkMode) toggleWalkMode(false);
+    else stopFlight(true);
+  }
+  if (event.target.closest?.("input, select, textarea, [contenteditable]")) return;
+  keys[event.code] = true;
+  if ((UI.isWalkMode || flightOn) && event.code.startsWith("Arrow")) event.preventDefault();
 });
-window.addEventListener("keyup", (e) => {
-  keys[e.code] = false;
+window.addEventListener("keyup", (event) => { keys[event.code] = false; });
+window.addEventListener("blur", clearMovement);
+document.addEventListener("visibilitychange", () => {
+  lastFrame = null;
+  if (document.hidden) clearMovement();
 });
 
 const btnWalk = document.getElementById("btn-walk");
+const btnDrone = document.getElementById("dr");
 const walkHud = document.getElementById("walk-hud");
+const flightHud = document.getElementById("flight-hud");
+const flightAltitude = document.getElementById("flight-altitude");
+
+function placeWalker(monument = null) {
+  rebuildNavigationGrid();
+  const gate = objMap.tab.o;
+  const tabira = gateAxis(gate, 2.25);
+  const choices = [];
+  const landmark = monument || gate;
+  if (monument) {
+    const portal = GATE_OPENINGS.find((opening) => opening.id === monument.id);
+    if (portal) choices.push(gateAxis(monument, monument.d / 2 + 0.65));
+    const radius = Math.max(monument.w, monument.d) * 0.67 + 0.45;
+    for (const distance of [radius, radius + 1, radius + 2.5]) {
+      for (let i = 0; i < 12; i++) {
+        const angle = (i / 12) * Math.PI * 2;
+        choices.push([monument.x + Math.sin(angle) * distance, monument.z + Math.cos(angle) * distance]);
+      }
+    }
+  }
+  choices.push(tabira, gateAxis(gate, 3.1), [-45.9, 1.5], [-51, 2]);
+  for (const [x, z] of choices) {
+    const height = UI.demOn ? meshGroundHeight(x, z) : approachElevation(x, z);
+    const entry = walkEntry(x, z, height + 0.12);
+    if (!entry) continue;
+    walkFeet.copy(entry);
+    walkCameraY = walkFeet.y + WALK_EYE;
+    walkPos.set(x, walkCameraY, z);
+    walkYaw = Math.atan2(landmark.x - x, landmark.z - z);
+    walkPitch = -0.025;
+    walkPhase = 0;
+    walkVelocity.set(0, 0);
+    return true;
+  }
+  return false;
+}
+
+function resettleWalker() {
+  rebuildNavigationGrid();
+  const feet = walkEntry(walkFeet.x, walkFeet.z, walkFeet.y + WALK_STEP);
+  if (feet && Math.abs(feet.y - walkFeet.y) <= WALK_DROP) {
+    walkFeet.copy(feet);
+  } else if (!placeWalker(objMap[UI.selectedId]?.o)) {
+    toggleWalkMode(false);
+  }
+}
 
 function toggleWalkMode(enable) {
   releaseView();
-  UI.isWalkMode = typeof enable === "boolean" ? enable : !UI.isWalkMode;
-  updateModeLabel();
-  btnWalk.classList.toggle("on", UI.isWalkMode);
-  walkHud.style.display = UI.isWalkMode ? "flex" : "none";
-  if (UI.isWalkMode) {
-    auto = false;
-    document.getElementById("dr").classList.remove("on");
-    if (UI.selectedId && objMap[UI.selectedId]) {
-      const mo = objMap[UI.selectedId].o;
-      walkPos.set(mo.x - 2, 0, mo.z + Math.max(3, mo.d * 0.6));
-    }
-    walkPos.y = walkElevation(walkPos.x, walkPos.z) + 0.17;
+  const next = typeof enable === "boolean" ? enable : !UI.isWalkMode;
+  if (next === UI.isWalkMode) return;
+  if (next) {
+    stopFlight();
+    if (!placeWalker(objMap[UI.selectedId]?.o)) return;
   } else {
-    targetGoal.set(walkPos.x, 0, walkPos.z);
+    targetGoal.set(walkFeet.x, 0, walkFeet.z);
     rdGoal = 120;
   }
+  clearMovement();
+  UI.isWalkMode = next;
+  btnWalk.classList.toggle("on", next);
+  btnWalk.setAttribute("aria-pressed", String(next));
+  walkHud.style.display = next ? "flex" : "none";
+  updateModeLabel();
 }
+
+function stopFlight(returnToMap = false) {
+  if (!flightOn) return;
+  flightOn = false;
+  btnDrone.classList.remove("on");
+  btnDrone.setAttribute("aria-pressed", "false");
+  flightHud.style.display = "none";
+  clearMovement();
+  if (returnToMap) {
+    targetGoal.set(flightPosition.x, 0, flightPosition.z);
+    th = flightYaw + Math.PI;
+    ph = 0.82;
+    rdGoal = THREE.MathUtils.clamp(flightPosition.y * 3, 26, 110);
+    tg.copy(targetGoal);
+    rd = rdGoal;
+  }
+  updateModeLabel();
+}
+
+function startFlight() {
+  releaseView();
+  if (UI.isWalkMode) toggleWalkMode(false);
+  rebuildNavigationGrid();
+  cam.getWorldDirection(direction);
+  flightYaw = Math.atan2(direction.x, direction.z);
+  flightPitch = THREE.MathUtils.clamp(Math.asin(direction.y), -1.36, 0.72);
+  // Start over the viewed district instead of dropping from the distant overview orbit.
+  flightPosition.set(
+    THREE.MathUtils.clamp(tg.x - Math.sin(flightYaw) * 9, -145, 145),
+    0,
+    THREE.MathUtils.clamp(tg.z - Math.cos(flightYaw) * 9, -125, 130),
+  );
+  flightPosition.y = Math.min(28, flightFloor(flightPosition.x, flightPosition.z) + 7);
+  flightPitch = Math.min(flightPitch, -0.3);
+  clearMovement();
+  flightOn = true;
+  flightHud.style.display = "flex";
+  btnDrone.classList.add("on");
+  btnDrone.setAttribute("aria-pressed", "true");
+  updateModeLabel();
+}
+
+function setNavigationCamera(position, yaw, pitch, roll = 0) {
+  const planar = Math.cos(pitch);
+  cam.position.copy(position);
+  lookTarget.set(
+    position.x + Math.sin(yaw) * planar,
+    position.y + Math.sin(pitch),
+    position.z + Math.cos(yaw) * planar,
+  );
+  cam.lookAt(lookTarget);
+  if (roll) cam.rotateZ(roll);
+}
+
+function updateLook(yaw, pitch, dt, upper, lower) {
+  const yawChange = Number(!!keys.ArrowLeft) - Number(!!keys.ArrowRight);
+  const pitchChange = Number(!!keys.ArrowUp) - Number(!!keys.ArrowDown);
+  return [yaw + yawChange * 1.18 * dt, THREE.MathUtils.clamp(pitch + pitchChange * 0.95 * dt, lower, upper)];
+}
+
+function getMovement(yaw) {
+  const forward = Number(!!keys.KeyW) - Number(!!keys.KeyS);
+  const right = Number(!!keys.KeyD) - Number(!!keys.KeyA);
+  return moveInput.set(
+    Math.sin(yaw) * forward - Math.cos(yaw) * right,
+    Math.cos(yaw) * forward + Math.sin(yaw) * right,
+  ).clampLength(0, 1);
+}
+
+function updateWalk(dt) {
+  [walkYaw, walkPitch] = updateLook(walkYaw, walkPitch, dt, 1.15, -1.15);
+  const speed = keys.ShiftLeft || keys.ShiftRight ? 0.32 : 0.148;
+  walkVelocity.lerp(getMovement(walkYaw).multiplyScalar(speed), motionBlend(13, dt));
+  const initialX = walkFeet.x, initialZ = walkFeet.z;
+  if (walkVelocity.lengthSq() < 0.00000025) walkVelocity.set(0, 0);
+  const steps = Math.ceil(walkVelocity.length() * dt / 0.016);
+  for (let i = 0; i < steps; i++) {
+    walkStep(walkFeet, walkVelocity.x * dt / steps, walkVelocity.y * dt / steps);
+  }
+  const travelled = Math.hypot(walkFeet.x - initialX, walkFeet.z - initialZ);
+  walkPhase += travelled * 53;
+  const bob = reducedMotion.matches ? 0 : Math.sin(walkPhase) * 0.0018 *
+    THREE.MathUtils.clamp(travelled / Math.max(0.003, speed * dt), 0, 1);
+  const eye = walkFeet.y + WALK_EYE;
+  walkCameraY = THREE.MathUtils.clamp(
+    THREE.MathUtils.lerp(walkCameraY, eye, motionBlend(22, dt)), eye - 0.014, eye + 0.014,
+  );
+  walkPos.set(walkFeet.x, walkCameraY + bob, walkFeet.z);
+  setNavigationCamera(walkPos, walkYaw, walkPitch);
+}
+
+function updateFlight(dt) {
+  [flightYaw, flightPitch] = updateLook(flightYaw, flightPitch, dt, 0.72, -1.36);
+  const speed = keys.ShiftLeft || keys.ShiftRight ? 3 : 1.65;
+  const move = getMovement(flightYaw).multiplyScalar(speed);
+  const lift = Number(!!keys.KeyE) - Number(!!keys.KeyQ);
+  flightVelocity.x = THREE.MathUtils.lerp(flightVelocity.x, move.x, motionBlend(2.9, dt));
+  flightVelocity.z = THREE.MathUtils.lerp(flightVelocity.z, move.y, motionBlend(2.9, dt));
+  flightVelocity.y = THREE.MathUtils.lerp(flightVelocity.y, 0.93 * lift, motionBlend(4, dt));
+  const steps = Math.max(1, Math.ceil(flightVelocity.length() * dt / 0.13));
+  for (let i = 0; i < steps; i++) {
+    flightStep(flightPosition,
+      flightVelocity.x * dt / steps, flightVelocity.z * dt / steps, flightVelocity.y * dt / steps);
+  }
+  const height = Math.max(0, 10 * (flightPosition.y - meshGroundHeight(flightPosition.x, flightPosition.z)));
+  flightAltitude.value = Math.round(height) + " م فوق الأرض";
+  const strafe = -Math.cos(flightYaw) * flightVelocity.x + Math.sin(flightYaw) * flightVelocity.z;
+  setNavigationCamera(flightPosition, flightYaw, flightPitch,
+    reducedMotion.matches ? 0 : 0.042 * strafe / speed);
+}
+
 btnWalk.addEventListener("click", () => toggleWalkMode());
+btnDrone.addEventListener("click", () => flightOn ? stopFlight(true) : startFlight());
+document.getElementById("walk-exit").addEventListener("click", () => toggleWalkMode(false));
+document.getElementById("flight-exit").addEventListener("click", () => stopFlight(true));
+for (const button of document.querySelectorAll("[data-walk-key], [data-flight-key]")) {
+  const key = button.dataset.walkKey || button.dataset.flightKey;
+  button.addEventListener("pointerdown", (event) => {
+    button.setPointerCapture(event.pointerId);
+    keys[key] = true;
+  });
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    button.addEventListener(type, () => { keys[key] = false; });
+  }
+}
 
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
@@ -55,15 +248,11 @@ cv.addEventListener("pointerdown", (e) => {
   releaseView();
   dn = true;
   moved = false;
-  if (!UI.isWalkMode) {
-    auto = false;
-    document.getElementById("dr").classList.remove("on");
-  }
   lx = e.clientX;
   ly = e.clientY;
 });
 window.addEventListener("pointerup", (e) => {
-  if (dn && !moved && !UI.isWalkMode) {
+  if (dn && !moved && !UI.isWalkMode && !flightOn) {
     const rect = cv.getBoundingClientRect();
     pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -82,6 +271,7 @@ window.addEventListener("pointerup", (e) => {
   }
   dn = false;
 });
+window.addEventListener("pointercancel", () => { dn = false; });
 window.addEventListener("pointermove", (e) => {
   if (!dn) return;
   const dx = e.clientX - lx,
@@ -90,6 +280,9 @@ window.addEventListener("pointermove", (e) => {
   if (UI.isWalkMode) {
     walkYaw -= dx * 0.005;
     walkPitch = Math.max(-1.15, Math.min(1.15, walkPitch - dy * 0.005));
+  } else if (flightOn) {
+    flightYaw -= dx * 0.0034;
+    flightPitch = THREE.MathUtils.clamp(flightPitch - dy * 0.0034, -1.36, 0.72);
   } else {
     th -= dx * 0.0065;
     ph = Math.max(0.22, Math.min(1.42, ph - dy * 0.0065));
@@ -105,28 +298,21 @@ cv.addEventListener(
     if (UI.isWalkMode) {
       cam.fov = Math.max(30, Math.min(65, cam.fov + (e.deltaY > 0 ? 3 : -3)));
       cam.updateProjectionMatrix();
-    } else {
+    } else if (!flightOn) {
       rdGoal = Math.max(0.25, Math.min(390, rdGoal * (1 + e.deltaY * 0.001)));
     }
   },
   { passive: false },
 );
 
-document.getElementById("dr").addEventListener("click", () => {
-  releaseView();
-  if (UI.isWalkMode) toggleWalkMode(false);
-  auto = !auto;
-  document.getElementById("dr").classList.toggle("on", auto);
-});
 document.getElementById("nt").addEventListener("click", () => {
   releaseView();
   if (UI.isWalkMode) toggleWalkMode(false);
   th = 0;
   ph = 0.88;
-  auto = false;
+  stopFlight();
   targetGoal.set(2, 0, -10);
   rdGoal = 165;
-  document.getElementById("dr").classList.remove("on");
 });
 
 enterHistory();
@@ -134,11 +320,13 @@ for (const key of ["btn-grid", "btn-compass-3d", "btn-contour"]) document.getEle
 document.getElementById("dir-close").click();
 th = 0.08;
 ph = 0.78;
-rd = rdGoal = Math.min(390, Math.max(213, (175 * innerHeight) / innerWidth));
+rd = rdGoal = overviewDistance();
 tg.set(2, 0, 33);
 targetGoal.copy(tg);
 
-function loop() {
+function loop(time = performance.now()) {
+  const dt = lastFrame === null ? 0 : THREE.MathUtils.clamp((time - lastFrame) / 1000, 0, 0.12);
+  lastFrame = time;
   const w = window.innerWidth,
     h = window.innerHeight;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -148,52 +336,13 @@ function loop() {
     cam.updateProjectionMatrix();
   }
 
-  // Gentle Tigris river flow animation
-  riverTex.offset.y -= 0.0007;
+  riverTex.offset.y -= dt * 0.042;
 
-  if (UI.isWalkMode) {
-    if (keys["ArrowLeft"]) walkYaw += 0.035;
-    if (keys["ArrowRight"]) walkYaw -= 0.035;
-    if (keys["ArrowUp"]) walkPitch = Math.min(1.15, walkPitch + 0.02);
-    if (keys["ArrowDown"]) walkPitch = Math.max(-1.15, walkPitch - 0.02);
-
-    const speed = keys["ShiftLeft"] || keys["ShiftRight"] ? 0.32 : 0.14;
-    let forward = 0,
-      strafe = 0;
-    if (keys["KeyW"]) forward += 1;
-    if (keys["KeyS"]) forward -= 1;
-    if (keys["KeyD"]) strafe += 1;
-    if (keys["KeyA"]) strafe -= 1;
-
-    if (forward !== 0 || strafe !== 0) {
-      const sinY = Math.sin(walkYaw);
-      const cosY = Math.cos(walkYaw);
-      const fX = sinY,
-        fZ = cosY;
-      const sX = cosY,
-        sZ = -sinY;
-
-      walkPos.x += (fX * forward + sX * strafe) * speed;
-      walkPos.z += (fZ * forward + sZ * strafe) * speed;
-
-      walkPos.x = Math.max(-120, Math.min(120, walkPos.x));
-      walkPos.z = Math.max(-100, Math.min(110, walkPos.z));
-    }
-
-    const groundY = walkElevation(walkPos.x, walkPos.z);
-    walkPos.y = groundY + 0.17; // 1.7m eye level
-
-    cam.position.copy(walkPos);
-    const lookTarget = new THREE.Vector3(
-      walkPos.x + Math.sin(walkYaw) * Math.cos(walkPitch),
-      walkPos.y + Math.sin(walkPitch),
-      walkPos.z + Math.cos(walkYaw) * Math.cos(walkPitch),
-    );
-    cam.lookAt(lookTarget);
-  } else {
-    if (auto) th += 0.0028;
-    tg.lerp(targetGoal, 0.09);
-    rd += (rdGoal - rd) * 0.1;
+  if (UI.isWalkMode) updateWalk(dt);
+  else if (flightOn) updateFlight(dt);
+  else {
+    tg.lerp(targetGoal, motionBlend(5.65, dt));
+    rd = THREE.MathUtils.lerp(rd, rdGoal, motionBlend(6.3, dt));
 
     cam.position.set(
       tg.x + rd * Math.sin(ph) * Math.sin(th),
@@ -205,9 +354,10 @@ function loop() {
 
   // Live Archaeological Compass HUD Update
   let currentHeadingDeg = 0;
-  if (UI.isWalkMode) {
-    const dirX = Math.sin(walkYaw);
-    const dirZ = Math.cos(walkYaw);
+  if (UI.isWalkMode || flightOn) {
+    const heading = flightOn ? flightYaw : walkYaw;
+    const dirX = Math.sin(heading);
+    const dirZ = Math.cos(heading);
     const ang = (Math.atan2(dirX, -dirZ) * 180) / Math.PI;
     currentHeadingDeg = ((ang % 360) + 360) % 360;
   } else {
@@ -242,8 +392,8 @@ function loop() {
   // LOD (calibrated in loader.js): fabric, city detail and smoke stay
   // visible through the whole orbit range (default 213-390) and leave
   // only beyond it (lod 3); ordinary labels drop at far zoom (lod >= 2,
-  // inscription markers stay).
-  const lod = UI.isWalkMode ? 0 : DATA_MODEL.lodLevel(rd);
+  // inscription markers stay). Walk/flight always full detail.
+  const lod = UI.isWalkMode || flightOn ? 0 : DATA_MODEL.lodLevel(rd);
   if (typeof fabricGroup !== "undefined")
     fabricGroup.visible = lod < 3 && UI.fabricOn && !UI.certaintyOn && !UI.historic && UI.renderMode !== "ruins";
   if (typeof cityDetailGroup !== "undefined") cityDetailGroup.visible = lod < 3;

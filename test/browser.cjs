@@ -215,6 +215,10 @@ async function smoke() {
       const click = (s) => document.querySelector(s).click();
       const count = () => document.querySelectorAll(".dir-item").length;
       const checks = [R.info.render.calls > 0, count() === B.length + G.length];
+      // Default opening mode is reconstruction (1.27/1.28.2); the plan
+      // checks below exercise the historical layer, entered explicitly.
+      checks.push(!UI.historic && UI.renderMode === "reconstruct");
+      enterHistory();
       checks.push(
         UI.historic && generatedWorld.visible && !objMap.and.grp.visible && !objMap.par.grp.visible,
       );
@@ -572,10 +576,12 @@ async function smoke() {
     // in synchronous state. The old LOD threshold (110) hid both layers
     // in every default view while sync assertions still passed, because
     // the render loop rewrites .visible each frame.
-    await page.goto("about:blank");
+    await page.goto("about:blank", { waitUntil: "commit", timeout: 120000 });
     await page.goto(
       pathToFileURL(resolve(__dirname, "../01_map_3d/assur-3d-map-verified.html")).href,
+      { waitUntil: "commit", timeout: 120000 },
     );
+    await page.waitForFunction(() => typeof UI !== "undefined" && typeof showGeneral === "function");
     await page.evaluate(() => showGeneral("reconstruct"));
     await page.waitForTimeout(900); // let render frames run at default rd
     // Sun toggle across real frames: parameters differ between presets.
@@ -615,11 +621,13 @@ async function smoke() {
       })),
     );
     // Deep link: hash load opens the monument card and sets the era.
-    await page.goto("about:blank");
+    await page.goto("about:blank", { waitUntil: "commit", timeout: 120000 });
     await page.goto(
       pathToFileURL(resolve(__dirname, "../01_map_3d/assur-3d-map-verified.html")).href +
         "#monument=n4&era=4",
+      { waitUntil: "commit", timeout: 120000 },
     );
+    await page.waitForFunction(() => typeof UI !== "undefined" && UI.selectedId === "n4");
     result.push(
       ...(await page.evaluate(() => [
         UI.selectedId === "n4",

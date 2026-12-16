@@ -37,6 +37,11 @@ function updateDeepLink() {
   }
 }
 if (typeof document !== "undefined") {
+  // Default opening mode: reconstruction (this project's subject), with
+  // ruins one click away on the clearly labelled mode button. Applied
+  // here, last in build order, because showGeneral reads flightOn and
+  // views, declared in files loaded after ui/interface.js.
+  showGeneral("reconstruct");
   const initial = parseDeepLink(location.hash);
   if (initial.era !== null) {
     eraRange.value = String(initial.era + 1);

@@ -233,11 +233,11 @@ function renderDir() {
   dirEmpty.hidden = dirList.childElementCount !== 0;
 }
 
-// Default opening mode: reconstruction (this project's subject), with
-// ruins one click away on the clearly labelled mode button. Applied
-// explicitly at startup so labels, directory and layer visibility all
-// agree with UI.renderMode from the first frame.
-showGeneral("reconstruct");
+// Default opening mode (reconstruction) is applied at startup from
+// ui/deeplink.js, the last file in build order: showGeneral reads
+// flightOn (viewer/camera.js) and views (viewer/views.js), both
+// declared after this file, so calling it here throws a TDZ
+// ReferenceError and kills the whole bundle (merge bug, 1.28.1).
 dirSearch.addEventListener("input", () => {
   dirList.scrollTop = 0;
   renderDir();

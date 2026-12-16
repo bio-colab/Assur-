@@ -61,3 +61,14 @@ test("No src file redeclares migrated UI state as a top-level let/var", () => {
     assert.ok(!bare.test(src), name + " references UI state without UI.");
   }
 });
+
+test("startup showGeneral runs last in build order, not in interface.js", () => {
+  // Regression 1.28.2: interface.js called showGeneral("reconstruct") at
+  // load, but showGeneral reads flightOn (viewer/camera.js) and views
+  // (viewer/views.js), declared later in the bundle — TDZ ReferenceError
+  // killed the script before history/fabric/city ever defined.
+  const iface = read("04_internal_engine/src/ui/interface.js");
+  assert.ok(!/^showGeneral\(/m.test(iface), "interface.js must not call showGeneral at load");
+  const deep = read("04_internal_engine/src/ui/deeplink.js");
+  assert.ok(deep.includes('showGeneral("reconstruct")'), "deeplink.js applies the default mode");
+});

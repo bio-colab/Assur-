@@ -1,0 +1,65 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
+const materials = read("04_internal_engine/src/viewer/materials.js");
+const city = JSON.parse(read("02_knowledge_base/city.json"));
+const kb = JSON.parse(read("02_knowledge_base/assur-knowledge-base.json"));
+
+test("visual palette constants are tagged documented/inferred/licence", () => {
+  const block = materials.match(/const VISUAL_PALETTE = \{([\s\S]*?)\n\};/)[1];
+  const entries = [...block.matchAll(/(\w+): \{ hex: (0x[0-9a-f]+), tag: "(\w+)" \}/g)];
+  assert.ok(entries.length >= 10, "palette entries");
+  for (const [, name, , tag] of entries)
+    assert.ok(["documented", "inferred", "licence"].includes(tag), name + " tag " + tag);
+  const byName = new Map(entries.map(([, n, hex, tag]) => [n, { hex, tag }]));
+  // GlAssur colours, documented; turquoise, not Babylonian cobalt.
+  assert.equal(byName.get("glazeTurquoise").hex, "0x2e7f86");
+  assert.equal(byName.get("glazeTurquoise").tag, "documented");
+  assert.equal(byName.get("glazeYellowOrange").hex, "0xd99a2b");
+  assert.equal(byName.get("mudbrick").hex, "0xc8a87c");
+  // Lime is inferred and selective; murex purple must not exist as a
+  // palette constant, so it cannot leak into market cloth.
+  assert.equal(byName.get("limePlaster").tag, "inferred");
+  assert.ok(!byName.has("murexPurple"));
+  assert.ok(!/0x[0-9a-f]*purple/i.test(block));
+});
+
+test("market awnings are reed/striped wool, ships are documented types", () => {
+  const cityJs = read("04_internal_engine/src/viewer/city.js");
+  assert.match(cityJs, /matReed/);
+  assert.match(cityJs, /matCloth/);
+  // The old saturated canopy colours are gone.
+  assert.ok(!cityJs.includes("0x3a6ea3"), "no blue canopy");
+  assert.ok(!cityJs.includes("0xc9a03a"), "no gold canopy");
+  const ships = city.elements.find((e) => e.id === "river_ships");
+  assert.deepEqual(ships.items.map((i) => i.type), ["quffa", "kelek", "boat"]);
+  assert.match(ships.basis_ar, /قفة/);
+  assert.match(ships.basis_ar, /كلك/);
+  for (const type of ["quffa", "kelek", "boat"])
+    assert.ok(cityJs.includes(`type === "${type}"`) || type === "boat", type);
+});
+
+test("palette sources SRC-48..52 registered with report URLs verbatim", () => {
+  const reg = new Map(kb.sources_registry.map((s) => [s.id, s.url]));
+  assert.equal(reg.get("SRC-48"), "https://www.mdpi.com/1522482");
+  assert.equal(reg.get("SRC-49"),
+    "https://openlibrary.org/books/OL4314052M/Das_wiedererstandene_Assur");
+  assert.equal(reg.get("SRC-50"),
+    "https://www.learningsites.com/NWPalace/NWP_renders_index.php");
+  assert.equal(reg.get("SRC-51"),
+    "https://archeologie.culture.gouv.fr/khorsabad/en/recent-research");
+  assert.equal(reg.get("SRC-52"),
+    "https://www.britishmuseum.org/collection/object/W_1851-0902-4");
+  assert.equal(kb.$schema_version, "1.12.0");
+});
+
+test("DATA.md declares palette tags and caveats", () => {
+  const data = read("DATA.md");
+  assert.match(data, /اللوحة البصرية/);
+  assert.match(data, /18 في/);
+  assert.match(data, /أكثر من 20/);
+  assert.match(data, /تبييض البيوت الشامل غير/);
+  assert.match(data, /لا أرجواني موركس في السوق/);
+});

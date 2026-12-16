@@ -1,5 +1,5 @@
 {
-  "$schema_version": "1.11.0",
+  "$schema_version": "1.12.0",
   "knowledge_base_id": "assur-qalat-sherqat-kb",
   "title_ar": "قاعدة المعرفة الأثرية والجغرافية الموحّدة لمدينة آشور (قلعة الشرقاط)",
   "title_en": "Assur (Qal'at Sherqat) Unified Archaeological & Geographical Knowledge Base",
@@ -3159,6 +3159,31 @@
       "id": "SRC-47",
       "title": "RINAP – Royal Inscriptions of the Neo-Assyrian Period 744-609 BC (Oracc)",
       "url": "http://oracc.museum.upenn.edu/rinap/"
+    },
+    {
+      "id": "SRC-48",
+      "title": "GlAssur – glazed-brick facades of the Ashur temple, pigment analysis (MDPI 2022)",
+      "url": "https://www.mdpi.com/1522482"
+    },
+    {
+      "id": "SRC-49",
+      "title": "W. Andrae, Das wiedererstandene Assur (1938; 2nd ed. 1977) – reconstruction drawings",
+      "url": "https://openlibrary.org/books/OL4314052M/Das_wiedererstandene_Assur"
+    },
+    {
+      "id": "SRC-50",
+      "title": "Learning Sites – Northwest Palace of Ashurnasirpal II at Nimrud, scholarly reconstruction (no copying without permission)",
+      "url": "https://www.learningsites.com/NWPalace/NWP_renders_index.php"
+    },
+    {
+      "id": "SRC-51",
+      "title": "Louvre / Ministry of Culture – Khorsabad (Dur-Sharrukin) virtual visit, scholarly reconstruction",
+      "url": "https://archeologie.culture.gouv.fr/khorsabad/en/recent-research"
+    },
+    {
+      "id": "SRC-52",
+      "title": "British Museum 124822 – Sennacherib relief: quffa and kelek on the Tigris",
+      "url": "https://www.britishmuseum.org/collection/object/W_1851-0902-4"
     }
   ],
   "changelog": [
@@ -3745,6 +3770,15 @@
       "date": "2026-12-16",
       "summary_ar": "تسجيل أربعة مصادر خارجية للنصوص واللقى (SRC-44 إلى SRC-47: أرشيف CDLI للبيت N4 وفهرس أرشيفاته، ونقوش RIAo وRINAP الملكية) تمهيداً لربط النصوص واللقى بالمكان في finds.json.",
       "source": "تحقق روابط 2026-12-16",
+      "fields_affected": [
+        "sources_registry"
+      ]
+    },
+    {
+      "version": "1.12.0",
+      "date": "2026-12-16",
+      "summary_ar": "تسجيل خمسة مصادر للوحة البصرية (SRC-48 إلى SRC-52: GlAssur لواجهات معبد آشور المزجّجة، أندريه «آشور المبعوثة»، Learning Sites نمرود، خورسباد اللوفر، نقش القفة والكلك) تمهيداً لتطبيق ألوان المباني والأقمشة والإكساءات الموثقة/المستنتجة/الرخصة.",
+      "source": "بحث إعادة البناء الفنية والعلمية 2026-12-16",
       "fields_affected": [
         "sources_registry"
       ]

@@ -80,29 +80,31 @@ function addPalmTree(parent, x, y, z) {
   }
 }
 
+// Stepped merlons [documented: reliefs show three-step crenellations on
+// walls, towers and temple gates — not on every house]. Each merlon is
+// three stacked, shrinking steps; total height unchanged from before.
 function addCrenellations(targetGrp, w, d, topY, mat, id) {
   const step = 0.85;
   const cw = 0.34,
     ch = 0.28,
     cd = 0.28;
-  for (let x = -w / 2 + 0.3; x <= w / 2 - 0.3; x += step) {
-    for (let z of [-d / 2 + cd / 2, d / 2 - cd / 2]) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(cw, ch, cd), mat);
-      m.position.set(x, topY + ch / 2, z);
+  const merlon = (x, z, alongX) => {
+    for (let i = 0; i < 3; i++) {
+      const f = 1 - i * 0.28;
+      const m = new THREE.Mesh(
+        new THREE.BoxGeometry(alongX ? cw * f : cd, ch / 3, alongX ? cd : cw * f),
+        mat,
+      );
+      m.position.set(x, topY + (ch / 3) * (i + 0.5), z);
       m.castShadow = true;
       m.userData = { monumentId: id };
       targetGrp.add(m);
     }
-  }
-  for (let z = -d / 2 + 0.8; z <= d / 2 - 0.8; z += step) {
-    for (let x of [-w / 2 + cd / 2, w / 2 - cd / 2]) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(cd, ch, cw), mat);
-      m.position.set(x, topY + ch / 2, z);
-      m.castShadow = true;
-      m.userData = { monumentId: id };
-      targetGrp.add(m);
-    }
-  }
+  };
+  for (let x = -w / 2 + 0.3; x <= w / 2 - 0.3; x += step)
+    for (let z of [-d / 2 + cd / 2, d / 2 - cd / 2]) merlon(x, z, true);
+  for (let z = -d / 2 + 0.8; z <= d / 2 - 0.8; z += step)
+    for (let x of [-w / 2 + cd / 2, w / 2 - cd / 2]) merlon(x, z, false);
 }
 
 const buildingStairs = [];
@@ -445,6 +447,12 @@ function buildMonument(o) {
           arch.userData = { monumentId: o.id, portal: p.wall };
           group.add(arch);
           clickMeshes.push(arch);
+          // Restrained glazed accent at the main gate only [inferred
+          // distribution: report allows glazed touches at a principal
+          // gate, not every gate; Berlin held a glazed wall section].
+          if (tab && !worn && z === 0)
+            addBox(group, p.span + 0.7, 0.11, 0.06, 0, baseY + o.h * 0.84,
+              offset + z + 0.42, matGlaze);
         }
       }
     }

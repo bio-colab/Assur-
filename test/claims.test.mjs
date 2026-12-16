@@ -29,7 +29,7 @@ test("No monument URL is left unregistered", () => {
   const urls = new Set(kb.sources_registry.map((s) => s.url));
   for (const m of kb.monuments)
     for (const u of m.source_urls) assert.ok(urls.has(u), m.id + " " + u);
-  assert.equal(kb.sources_registry.length, 47); // +SRC-44..47 finds/texts externals
+  assert.equal(kb.sources_registry.length, 52); // +SRC-48..52 visual palette
 });
 
 test("Heights are honestly labelled inferred, except the ziggurat", () => {

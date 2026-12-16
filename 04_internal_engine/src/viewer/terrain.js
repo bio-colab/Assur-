@@ -513,6 +513,10 @@ function makeWall(pts, { height: h, width: thick, spacing }, isInner) {
     roughness: 0.94,
   });
 
+  // Stepped merlons [documented in reliefs] collected as instances:
+  // three shrinking steps per merlon along both wall edges and tower tops.
+  const merlonXforms = [];
+  const addMerlon = (x, topY, z, ang) => merlonXforms.push([x, topY, z, ang]);
   const side = isInner ? "inner" : pts === DATA.OUTER_WALL ? "outer" : "north";
   grp.name = side;
   const cum = [0];
@@ -626,6 +630,13 @@ function makeWall(pts, { height: h, width: thick, spacing }, isInner) {
         seg.castShadow = true;
         seg.receiveShadow = true;
         grp.add(seg);
+        // Merlons on the wall walk edges; top of wall = baseElev + h.
+        for (let d = 0.42; d < subLen; d += 0.85) {
+          const px = sx1 + ux * d, pz = sz1 + uz * d;
+          for (const e of [-1, 1])
+            addMerlon(px - uz * e * (thick / 2 - 0.14), baseElev + h,
+              pz + ux * e * (thick / 2 - 0.14), ang);
+        }
       }
     }
   }
@@ -652,6 +663,31 @@ function makeWall(pts, { height: h, width: thick, spacing }, isInner) {
       tower.rotation.y = -Math.atan2(v - z, u - x);
       tower.castShadow = tower.receiveShadow = true;
       grp.add(tower);
+      const towerTop = wallBase(bx, bz, (z - v) / len, (u - x) / len) + h * 1.1;
+      const tang = Math.atan2(v - z, u - x);
+      for (const e of [-1, 1])
+        for (const a of [-0.18, 0.18])
+          addMerlon(bx + Math.cos(tang) * a - Math.sin(tang) * e * (thick * 0.925 - 0.14),
+            towerTop, bz + Math.sin(tang) * a + Math.cos(tang) * e * (thick * 0.925 - 0.14), tang);
+    }
+  }
+  if (merlonXforms.length) {
+    const mGeo = new THREE.BoxGeometry(1, 1, 1);
+    mGeo.translate(0, 0.5, 0);
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < 3; i++) {
+      const inst = new THREE.InstancedMesh(mGeo, wm, merlonXforms.length);
+      const f = 1 - i * 0.28;
+      merlonXforms.forEach(([x, topY, z, ang], k) => {
+        dummy.position.set(x, topY + i * 0.09, z);
+        dummy.rotation.set(0, -ang, 0);
+        dummy.scale.set(0.34 * f, 0.09, 0.28);
+        dummy.updateMatrix();
+        inst.setMatrixAt(k, dummy.matrix);
+      });
+      inst.castShadow = true;
+      inst.receiveShadow = true;
+      grp.add(inst);
     }
   }
   generatedWorld.add(grp);

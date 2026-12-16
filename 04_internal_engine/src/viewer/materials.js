@@ -3,6 +3,31 @@
    يولّد هذا الجزء الخامات البصرية (اللبن، الآجر المفخور، الجص البارثي، الحجر
    الكلسي، وتآكل الزقورة) برمجياً بألوان وتفاصيل تقديرية موضّحة في دليل الخامات.
    ============================================================================ */
+// ===== Visual palette (app 1.25.0) =====
+// From the 2026-12-16 research report on scholarly/artistic reconstructions
+// of Assur (Andrae/WVDOG, GlAssur, Learning Sites Nimrud, Louvre Khorsabad;
+// sources SRC-48..51). Every entry is tagged: documented = direct Assyrian/
+// Assur evidence, inferred = contemporary Assyrian parallels or texts,
+// licence = reasonable artistic choice, not proof. Proportions (70% mud,
+// 15% light plaster, 5% wood/bronze/bitumen, 5% textiles, 5% glaze) are a
+// licence translation of the documented distribution, not a measurement.
+const VISUAL_PALETTE = {
+  mudbrick: { hex: 0xc8a87c, tag: "documented" }, // sandy mudbrick + clay plaster
+  mudbrickDark: { hex: 0xa9825a, tag: "documented" },
+  limePlaster: { hex: 0xe8dcc4, tag: "inferred" }, // selective only; wholesale whitewash unconfirmed
+  glazeTurquoise: { hex: 0x2e7f86, tag: "documented" }, // GlAssur: turquoise-green-blue, NOT Babylonian cobalt
+  glazeYellowOrange: { hex: 0xd99a2b, tag: "documented" },
+  glazeWhite: { hex: 0xf2ead2, tag: "documented" },
+  glazeBlack: { hex: 0x2a2320, tag: "documented" },
+  reedMat: { hex: 0xcbb27a, tag: "documented" }, // roofs, door hangings, awnings
+  woolNatural: { hex: 0xe3d7bd, tag: "documented" }, // undyed wool, dominant textile
+  woolRed: { hex: 0x9c4a38, tag: "documented" }, // madder red, faded in market use
+  woolBlack: { hex: 0x3a332c, tag: "documented" },
+  // Murex purple is elite-only in the report; deliberately absent from the
+  // market/city layer. No purple constant is defined so it cannot leak in.
+  bitumen: { hex: 0x33261c, tag: "documented" }, // quffa coating, base strips, mortar
+  cedarWood: { hex: 0x7a5636, tag: "documented" },
+};
 function seededRand(seed) {
   let s = seed >>> 0;
   return () => {
@@ -312,44 +337,110 @@ const erodedZigBump = makeCanvasTex(
   1,
 );
 
-// Original decorative study inspired by the GlAssur palette.
-erodedZigBump.colorSpace = THREE.NoColorSpace;
+// Glazed-brick facade band [documented palette, licence pattern]:
+// GlAssur (SRC-48) colours for the Ashur temple facades — white,
+// turquoise-green-blue, yellow-orange, black — as horizontal bands with
+// rosettes. NOT Babylonian cobalt, no Babylonian dragons/bulls copied.
+// Facade count is disputed (18 in published GlAssur vs >20 in a 2025
+// conference abstract); the band claims colour, not a facade inventory.
 const glazeTex = makeCanvasTex(
   512,
   128,
   (ctx, w, h) => {
-    ctx.fillStyle = "#17474b";
+    const P = VISUAL_PALETTE;
+    const css = (c) => "#" + c.hex.toString(16).padStart(6, "0");
+    // Turquoise field of individual glazed bricks with black joints.
+    ctx.fillStyle = css(P.glazeTurquoise);
     ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 16; i++) {
-      ctx.fillStyle = i % 3 ? "#328680" : "#408f88";
-      ctx.fillRect(i * 32 + 1, 10, 31, 108);
+    for (let row = 0; row < 4; row++)
+      for (let i = 0; i < 16; i++) {
+        ctx.fillStyle = (i + row) % 3 ? "#357f83" : "#2a757e";
+        ctx.fillRect(i * 32 + 1 + (row % 2) * 16 - 16, 18 + row * 23, 30, 21);
+      }
+    // White bands with black outline, yellow-orange rules (documented set).
+    for (const y of [0, h - 16]) {
+      ctx.fillStyle = css(P.glazeWhite);
+      ctx.fillRect(0, y, w, 16);
+      ctx.fillStyle = css(P.glazeBlack);
+      ctx.fillRect(0, y === 0 ? 14 : y, w, 2);
+      ctx.fillStyle = css(P.glazeYellowOrange);
+      ctx.fillRect(0, y === 0 ? 16 : y - 4, w, 4);
     }
-    for (const y of [5, 119]) {
-      ctx.fillStyle = "#e3a43b";
-      ctx.fillRect(0, y, w, 4);
-      ctx.fillStyle = "#eae3c8";
-      ctx.fillRect(0, y === 5 ? 14 : 111, w, 3);
-    }
+    // Rosettes: documented motif, licence arrangement.
     for (let x = 64; x < w; x += 128) {
       ctx.save();
       ctx.translate(x, 64);
       for (let i = 0; i < 12; i++) {
         ctx.rotate(Math.PI / 6);
-        ctx.fillStyle = i % 2 ? "#f4bb4a" : "#f8dc88";
-        ctx.strokeStyle = "#392a23";
+        ctx.fillStyle = i % 2 ? css(P.glazeYellowOrange) : css(P.glazeWhite);
+        ctx.strokeStyle = css(P.glazeBlack);
         ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.ellipse(0, -24, 6, 15, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       }
-      ctx.fillStyle = "#f6e9c9";
+      ctx.fillStyle = css(P.glazeWhite);
       ctx.beginPath();
       ctx.arc(0, 0, 10, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.restore();
     }
+  },
+  1,
+  1,
+);
+// Reed mat [documented material]: market/workshop awnings, door hangings.
+// Market awnings themselves are licence (report: not directly documented
+// for Assur), so the material stays plain reed, never saturated colour.
+const reedMatTex = makeCanvasTex(
+  256,
+  256,
+  (ctx, w, h) => {
+    const rnd = seededRand(614);
+    ctx.fillStyle = "#cbb27a";
+    ctx.fillRect(0, 0, w, h);
+    for (let x = 0; x < w; x += 8) {
+      ctx.fillStyle = (x / 8) % 2 ? "rgba(160,128,72,0.35)" : "rgba(232,214,164,0.30)";
+      ctx.fillRect(x, 0, 4, h);
+    }
+    for (let y = 0; y < h; y += 32) {
+      ctx.fillStyle = "rgba(120,92,48,0.45)";
+      ctx.fillRect(0, y, w, 2);
+    }
+    for (let i = 0; i < 700; i++) {
+      ctx.fillStyle = rnd() > 0.5 ? "rgba(240,224,176,0.18)" : "rgba(110,84,44,0.16)";
+      ctx.fillRect(rnd() * w, rnd() * h, 5, 1.5);
+    }
+  },
+  2,
+  2,
+);
+// Simply striped wool cloth [documented colours, licence awning use]:
+// undyed natural ground, faded madder-red and black bands, fringe edge.
+// No murex purple: elite-only, never market cloth.
+const stripedClothTex = makeCanvasTex(
+  256,
+  256,
+  (ctx, w, h) => {
+    const rnd = seededRand(745);
+    ctx.fillStyle = "#e3d7bd";
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1600; i++) {
+      ctx.fillStyle = rnd() > 0.5 ? "rgba(255,250,232,0.16)" : "rgba(168,148,112,0.15)";
+      ctx.fillRect(rnd() * w, rnd() * h, 3, 1.5);
+    }
+    const band = (y, hh, color) => { ctx.fillStyle = color; ctx.fillRect(0, y, w, hh); };
+    band(28, 14, "#9c4a38");
+    band(46, 5, "#3a332c");
+    band(h - 51, 5, "#3a332c");
+    band(h - 42, 14, "#9c4a38");
+    // Fringe along the lower edge (documented textile finish).
+    ctx.fillStyle = "#d8c8a4";
+    for (let x = 2; x < w; x += 8) ctx.fillRect(x, h - 24, 3, 24);
+    ctx.fillStyle = "rgba(58,51,44,0.5)";
+    for (let x = 2; x < w; x += 8) ctx.fillRect(x, h - 24, 3, 3);
   },
   1,
   1,
@@ -456,6 +547,8 @@ const matStucco = stdMat({
   roughness: 0.78,
 });
 const matGlaze = stdMat({ map: glazeTex, roughness: 0.33, metalness: 0.01 });
+const matReed = stdMat({ map: reedMatTex, roughness: 0.96 });
+const matCloth = stdMat({ map: stripedClothTex, roughness: 0.98 });
 const matWhitewash = stdMat({ map: whitewashTex, roughness: 0.88 });
 const matErodedZig = stdMat({
   map: erodedZigTex,

@@ -5,15 +5,17 @@ function roofPanel(mesh) {
   mesh.userData.estimatedRoof = true;
   return mesh;
 }
+// Colours from VISUAL_PALETTE (materials.js): mud/clay-plaster city,
+// selective lime, baked brick only at exposed bases and copings.
 const surfaces = {
-  sanctuary: matTemple(0xefd7ae),
+  sanctuary: matTemple(0xe8dcc4), // lime plaster [inferred, selective]
   palace: matTemple(0xdab98c),
-  house: matMud(0xc39a6b),
+  house: matMud(VISUAL_PALETTE.mudbrick.hex),
   cap: matTemple(0xf4deba),
   coping: matBaked(0xbd7749),
   dado: matBaked(0x976445),
   timber: stdMat({ color: 0x563421, roughness: 0.88 }),
-  roof: matMud(0xc89564),
+  roof: matMud(VISUAL_PALETTE.mudbrickDark.hex), // packed clay roof [documented]
   tile: stdMat({ color: 0xd6af81, map: courtFinish.diff, bumpMap: courtFinish.bump, bumpScale: 0.012 }),
   pale: matTemple(0xffebc2),
 };
@@ -63,14 +65,23 @@ function facadeKit(group, id) {
       draw(surfaces.dado, t, 0.083, 0.195, 0.166, width + 0.115);
     }
     if (temple && L > 0.62) {
-      const band = new THREE.Mesh(new THREE.BoxGeometry(L, 0.125, width + 0.028), matGlaze);
-      band.position.set((a[0] + b[0]) / 2, base + height - 0.19, (a[1] + b[1]) / 2);
-      band.rotation.y = -ang;
-      const uv = band.geometry.attributes.uv;
-      for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * Math.max(1, Math.round(L / 0.5)));
-      band.userData.monumentId = id;
-      group.add(band);
-      clickMeshes.push(band);
+      // Glazed-brick bands [documented: GlAssur facades at Ashur temple
+      // entrances/courts; Anu-Adad parts glazed too]. Ashur gets a second,
+      // lower band so the colour reads as facade treatment, not a stripe;
+      // distribution beyond documented spots stays restrained [inferred].
+      const bandYs = id === "ashur" && height > 0.9
+        ? [height - 0.19, height * 0.52]
+        : [height - 0.19];
+      for (const by of bandYs) {
+        const band = new THREE.Mesh(new THREE.BoxGeometry(L, 0.125, width + 0.028), matGlaze);
+        band.position.set((a[0] + b[0]) / 2, base + by, (a[1] + b[1]) / 2);
+        band.rotation.y = -ang;
+        const uv = band.geometry.attributes.uv;
+        for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * Math.max(1, Math.round(L / 0.5)));
+        band.userData.monumentId = id;
+        group.add(band);
+        clickMeshes.push(band);
+      }
     }
   }
   function finish() {

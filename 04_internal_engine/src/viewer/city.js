@@ -63,36 +63,85 @@ const CITY_DETAIL_KINDS = new Set(["ships", "vegetation", "market", "workshops",
     grp.add(crown);
     return grp;
   };
-  const ship = ({ x, z, rot, s }) => {
-    // Generic Assyrian river craft: hull, raised bow/stern, mast, sail.
-    // No name, no inscription — a declared model at the documented quay.
+  // River craft [documented types, licence forms]: Sennacherib's Tigris
+  // relief shows round quffas and kelek rafts on inflated skins; wooden
+  // boats were rowed/poled or towed upstream. No big sailing ship, no
+  // names or inscriptions — declared models at the documented quay.
+  const ship = ({ x, z, rot, s, type }) => {
     const grp = new THREE.Group();
-    const hullMat = stdMat({ color: 0x7a5636, roughness: 0.95 });
-    grp.add(box(2.4, 0.34, 0.62, hullMat, 0, 0.17, 0));
-    grp.add(box(0.5, 0.5, 0.5, hullMat, 1.25, 0.34, 0));
-    grp.add(box(0.42, 0.62, 0.46, hullMat, -1.22, 0.4, 0));
-    grp.add(box(0.9, 0.3, 0.5, matMud(0xc9a06a), -0.3, 0.48, 0)); // cargo
-    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 1.7, 6), hullMat);
-    mast.position.set(0.25, 1.05, 0);
-    mast.castShadow = true;
-    grp.add(mast);
-    const sail = box(0.04, 0.95, 0.95, stdMat({ color: 0xe8dcc0, roughness: 1 }), 0.25, 1.15, 0);
-    grp.add(sail);
+    const wood = stdMat({ color: VISUAL_PALETTE.cedarWood.hex, roughness: 0.95 });
+    const bitumen = stdMat({ color: VISUAL_PALETTE.bitumen.hex, roughness: 0.7 });
+    const cargoMat = matMud(VISUAL_PALETTE.mudbrick.hex);
+    if (type === "quffa") {
+      // Round basket boat: tapered bitumen-coated hull, cargo jars inside.
+      const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.55, 0.5, 14, 1, true), bitumen);
+      hull.position.y = 0.25;
+      hull.castShadow = true;
+      grp.add(hull);
+      const bottom = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.06, 14), bitumen);
+      bottom.position.y = 0.03;
+      grp.add(bottom);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.05, 6, 18), wood);
+      rim.rotation.x = Math.PI / 2;
+      rim.position.y = 0.5;
+      grp.add(rim);
+      for (const [jx, jz] of [[-0.3, 0.1], [0.25, -0.2], [0.1, 0.35]])
+        grp.add(box(0.3, 0.42, 0.3, matBaked(0xa86a48), jx, 0.42, jz));
+    } else if (type === "kelek") {
+      // Timber raft on inflated skins: log deck over rows of skin floats.
+      const skin = stdMat({ color: 0x8a6f52, roughness: 0.85 });
+      for (let i = 0; i < 4; i++)
+        for (let j = 0; j < 3; j++) {
+          const f = new THREE.Mesh(new THREE.SphereGeometry(0.26, 9, 7), skin);
+          f.scale.set(1.25, 0.72, 0.9);
+          f.position.set(-1.05 + i * 0.7, 0.1, -0.55 + j * 0.55);
+          f.castShadow = true;
+          grp.add(f);
+        }
+      for (let j = 0; j < 5; j++)
+        grp.add(box(2.7, 0.09, 0.24, wood, 0, 0.32, -0.62 + j * 0.31));
+      grp.add(box(1.1, 0.34, 0.8, cargoMat, -0.4, 0.54, 0)); // timber/cargo load
+      grp.add(box(0.5, 0.26, 0.5, matBaked(0xa86a48), 0.75, 0.5, 0.15));
+    } else {
+      // Wooden boat: long hull, raised bow/stern, oars shipped, small
+      // furled sail only [sail itself is licence; rowing/towing documented].
+      grp.add(box(2.6, 0.34, 0.62, wood, 0, 0.17, 0));
+      grp.add(box(0.55, 0.52, 0.5, wood, 1.38, 0.36, 0));
+      grp.add(box(0.45, 0.64, 0.46, wood, -1.34, 0.42, 0));
+      grp.add(box(2.62, 0.07, 0.66, bitumen, 0, 0.36, 0)); // bitumen gunwale strip
+      grp.add(box(0.9, 0.3, 0.5, cargoMat, -0.35, 0.5, 0));
+      for (const side of [-1, 1])
+        for (let i = 0; i < 3; i++) {
+          const oar = box(0.05, 0.05, 0.85, wood, -0.5 + i * 0.55, 0.34, side * 0.62);
+          oar.rotation.x = side * 0.5;
+          grp.add(oar);
+        }
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 1.25, 6), wood);
+      mast.position.set(0.3, 0.9, 0);
+      mast.castShadow = true;
+      grp.add(mast);
+      // Furled natural-wool sail with red/black band [documented colours].
+      grp.add(box(0.07, 0.16, 0.95, matCloth, 0.3, 1.42, 0));
+    }
     grp.position.set(x, 0.25, z); // Tigris water surface
     grp.rotation.y = rot;
     grp.scale.setScalar(s);
     return grp;
   };
   const stall = ({ x, z, rot }, i) => {
+    // Awnings [licence, restrained]: reed mat or simply striped natural
+    // wool — the report finds no dense colourful market canopies, and
+    // murex purple is elite-only, never market cloth.
     const grp = new THREE.Group();
     const y = getSurfaceElevation(x, z);
-    grp.add(box(0.95, 0.42, 0.65, matMud(0xb98d58), 0, 0.21, 0));
-    const awning = box(1.15, 0.05, 0.85,
-      stdMat({ color: [0xa34d3a, 0x3a6ea3, 0xc9a03a][i % 3], roughness: 1 }), 0, 0.82, 0);
+    grp.add(box(0.95, 0.42, 0.65, matMud(VISUAL_PALETTE.mudbrickDark.hex), 0, 0.21, 0));
+    const awning = box(1.15, 0.04, 0.85, i % 2 ? matCloth : matReed, 0, 0.82, 0);
     awning.rotation.z = 0.16;
     grp.add(awning);
+    // Fringe strip on the cloth awnings [documented textile finish].
+    if (i % 2) grp.add(box(0.03, 0.12, 0.85, matCloth, 0.58, 0.72, 0));
     for (const [px, pz] of [[-0.5, -0.36], [0.5, -0.36], [-0.5, 0.36], [0.5, 0.36]])
-      grp.add(box(0.05, 0.8, 0.05, stdMat({ color: 0x7a5636 }), px, 0.4, pz));
+      grp.add(box(0.05, 0.8, 0.05, stdMat({ color: VISUAL_PALETTE.cedarWood.hex }), px, 0.4, pz));
     grp.position.set(x, y, z);
     grp.rotation.y = rot;
     return grp;
@@ -100,7 +149,12 @@ const CITY_DETAIL_KINDS = new Set(["ships", "vegetation", "market", "workshops",
   const workshop = ({ x, z, rot }) => {
     const grp = new THREE.Group();
     const y = getSurfaceElevation(x, z);
-    grp.add(box(1.5, 0.62, 1.15, matMud(0xbd925e), 0, 0.31, 0));
+    grp.add(box(1.5, 0.62, 1.15, matMud(VISUAL_PALETTE.mudbrick.hex), 0, 0.31, 0));
+    // Flat roof parapet + reed shade over the work front [licence].
+    grp.add(box(1.56, 0.07, 1.21, matMud(VISUAL_PALETTE.mudbrickDark.hex), 0, 0.65, 0));
+    const shade = box(1.3, 0.04, 0.55, matReed, 0, 0.78, 0.78);
+    shade.rotation.x = 0.18;
+    grp.add(shade);
     const kiln = new THREE.Mesh(
       new THREE.CylinderGeometry(0.24, 0.34, 0.66, 9),
       matBaked(0x9a5a40),

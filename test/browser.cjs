@@ -233,10 +233,14 @@ async function smoke() {
       checks.push(!UI.certaintyOn && fabricGroup.visible);
       eraRange.value = "1"; // Early Dynastic: no anchored housing zone yet
       eraRange.dispatchEvent(new Event("input"));
-      checks.push([...fabricZoneMeshes.values()].every((m) => !m.visible));
+      checks.push([...fabricZoneMeshes.values()].flat().every((m) => !m.visible));
       eraRange.value = "5"; // Neo-Assyrian empire: east quarter (N4) shows
       eraRange.dispatchEvent(new Event("input"));
-      checks.push(fabricZoneMeshes.get("east_quarter").visible);
+      checks.push(fabricZoneMeshes.get("east_quarter").every((m) => m.visible));
+      // Visual palette: documented glaze colours, no murex purple constant.
+      checks.push(VISUAL_PALETTE.glazeTurquoise.hex === 0x2e7f86 &&
+        VISUAL_PALETTE.glazeTurquoise.tag === "documented" &&
+        !("murexPurple" in VISUAL_PALETTE));
       eraRange.value = "0";
       eraRange.dispatchEvent(new Event("input"));
       // Living city: anchored model layer, on by default, hidden by

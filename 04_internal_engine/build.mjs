@@ -23,10 +23,10 @@ const order = [
   "history",
   "time",
   "fabric", // after time: era/certainty hooks call syncFabric
-  "inscriptions", // after monuments/interface: markers reuse label machinery
   "geo",
   "compare",
   "camera",
+  "inscriptions", // after camera: markers reuse its label machinery
   "deeplink", // last: reads hash, may select a monument and set the era
 ];
 const js = order.map((name) => read("src/" + name + ".js")).join("\n;\n");

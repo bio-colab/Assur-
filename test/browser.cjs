@@ -268,6 +268,30 @@ async function smoke() {
       );
       eraRange.value = "0";
       eraRange.dispatchEvent(new Event("input"));
+      // Atmosphere [licence]: golden hour default, smoke columns over
+      // fabric/workshops, hidden by certainty and in the earliest era.
+      checks.push(UI.sunPreset === "golden" && SUN_PRESETS.golden.tag === "licence" &&
+        document.getElementById("btn-sun").textContent.includes("الذهبية"));
+      click("#btn-sun");
+      checks.push(UI.sunPreset === "midday");
+      click("#btn-sun");
+      checks.push(UI.sunPreset === "golden");
+      checks.push(smokeGroup.visible && smokeSprites.length >= 40 &&
+        smokeSprites.some((s) => s.visible));
+      click("#btn-certainty");
+      checks.push(UI.certaintyOn && !smokeGroup.visible);
+      click("#btn-certainty");
+      checks.push(!UI.certaintyOn && smokeGroup.visible);
+      eraRange.value = "1"; // Early Dynastic: no housing, no smoke
+      eraRange.dispatchEvent(new Event("input"));
+      checks.push(smokeSprites.every((s) => !s.visible));
+      eraRange.value = "5"; // empire: hearths + workshop kilns smoke
+      eraRange.dispatchEvent(new Event("input"));
+      checks.push(smokeSprites.filter((s) => s.visible).length >= 40 &&
+        cityElementGroups.get("bank_greenery").visible &&
+        cityElementGroups.get("shore_boats").visible);
+      eraRange.value = "0";
+      eraRange.dispatchEvent(new Event("input"));
       // Real terrain: DEM mesh replaces procedural ground and restores.
       click("#btn-dem");
       checks.push(UI.demOn && demMesh && demMesh.visible && !ground.visible && !mound.visible);

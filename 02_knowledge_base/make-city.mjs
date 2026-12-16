@@ -155,6 +155,43 @@ const elements = [
     era_from: 5, era_to: 5,
     items: scatter(24.5, 52.5, 3, 10, 1.2).map(([x, z]) => ({ x, z, s: r2(0.7 + rnd() * 0.6) })),
   },
+  {
+    // Atmosphere greenery (1.26.0): denser bank planting along the west
+    // shore north and south of the quay, from the reference image as
+    // visual inspiration only. Bank strip only — the east plain stays
+    // fields/canal, no second city, no lush opposite bank.
+    id: "bank_greenery", kind: "vegetation",
+    name_ar: "نخيل كثيف على ضفة دجلة الغربية",
+    basis: ["prinzen_palast", "geo_tigris"],
+    basis_ar: "شريط ضفة مزروع بمحاذاة رصيف الميناء الموثق ومجرى دجلة شمالاً وجنوباً؛ كثافة الزراعة ومواضع النخيل نموذج معلن مستوحى بصرياً لا أشجار موثقة، والضفة الشرقية تبقى حقولاً وقناة",
+    era_from: 4, era_to: 4,
+    items: alongPath(
+      [[39.5, -18], [42.5, -10], [46.2, 0], [49.8, 10], [53.2, 20], [56.5, 30], [59.3, 40], [61.8, 50], [62.8, 58]],
+      0.55, 4.6, 0.7,
+    ).map(([x, z]) => ({ x, z, s: r2(0.8 + rnd() * 0.5) })),
+  },
+  {
+    id: "wall_groves", kind: "vegetation",
+    name_ar: "بساتين متناثرة قرب بوابة تابيرا وطريق أكيتو",
+    basis: ["tab"],
+    basis_ar: "بساتين عشتار بين الحرم وبيت أكيتو مذكورة في سجل بوابة تابيرا؛ تجمعات النخيل المتناثرة قرب البوابة وعلى الطريق نموذج زراعة معلن لا بستان منقّب",
+    era_from: 3, era_to: 4,
+    items: scatter(-44, -16, 6, 8, 2.2).concat(scatter(-40.5, 4.5, 3, 4, 1.8))
+      .map(([x, z]) => ({ x, z, s: r2(0.75 + rnd() * 0.5) })),
+  },
+  {
+    id: "shore_boats", kind: "ships",
+    name_ar: "قوارب صغيرة راسية على طول الشاطئ",
+    basis: ["prinzen_palast"],
+    basis_ar: "أنواع موثقة في نقش سنحاريب: قفة دائرية وقارب خشبي بمجاديف؛ توزيعها راسية على الشاطئ شمال الميناء وجنوبه نموذج معلن مستوحى بصرياً، لا مواضع موثقة ولا سفن بحرية",
+    era_from: 4, era_to: 4,
+    items: [
+      { x: 47.5, z: -6, rot: 0.36, s: 0.85, type: "quffa" },
+      { x: 52.5, z: 4, rot: 0.4, s: 0.8, type: "boat" },
+      { x: 65.5, z: 42, rot: 0.3, s: 0.9, type: "quffa" },
+      { x: 68, z: 52, rot: 0.28, s: 0.85, type: "boat" },
+    ],
+  },
 ];
 
 const city = {

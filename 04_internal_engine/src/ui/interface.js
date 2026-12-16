@@ -126,6 +126,7 @@ function showGeneral(mode) {
   renderDir();
   if (typeof syncFabric === "function") syncFabric();
   if (typeof syncCity === "function") syncCity();
+  if (typeof syncSmoke === "function") syncSmoke();
   updateModeLabel();
 }
 btnMode.addEventListener("click", () =>
@@ -133,32 +134,16 @@ btnMode.addEventListener("click", () =>
 );
 
 const btnSun = document.getElementById("btn-sun");
+function syncSunButton() {
+  btnSun.textContent = SUN_PRESETS[UI.sunPreset].label_ar;
+  btnSun.classList.toggle("on", UI.sunPreset === "golden");
+}
 btnSun.addEventListener("click", () => {
-  UI.sunPreset = UI.sunPreset === "midday" ? "golden" : "midday";
-  if (UI.sunPreset === "golden") {
-    sun.position.set(-125, 42, 75);
-    sun.color.setHex(0xffb86b);
-    sun.intensity = 1.38;
-    hemiLight.color.setHex(0xffd7a8);
-    hemiLight.groundColor.setHex(0x523c24);
-    hemiLight.intensity = 0.62;
-    S.background.setHex(0xb88b5a);
-    S.fog.color.setHex(0xb88b5a);
-    btnSun.textContent = "الإضاءة: شمس الغروب";
-    btnSun.classList.add("on");
-  } else {
-    sun.position.set(-78, 112, 52);
-    sun.color.setHex(0xffefc8);
-    sun.intensity = 1.15;
-    hemiLight.color.setHex(0xfff5e0);
-    hemiLight.groundColor.setHex(0x6f5a3a);
-    hemiLight.intensity = 0.78;
-    S.background.setHex(0xcab68f);
-    S.fog.color.setHex(0xcab68f);
-    btnSun.textContent = "الإضاءة: شمس الظهيرة";
-    btnSun.classList.remove("on");
-  }
+  UI.sunPreset = UI.sunPreset === "golden" ? "midday" : "golden";
+  applySunPreset(UI.sunPreset);
+  syncSunButton();
 });
+syncSunButton();
 
 // ===== Directory UI & Filtering =====
 const dirEl = document.getElementById("dir");

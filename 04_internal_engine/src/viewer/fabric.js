@@ -80,5 +80,6 @@ function syncFabric() {
 fabricButton.addEventListener("click", () => {
   UI.fabricOn = !UI.fabricOn;
   syncFabric();
+  if (typeof syncSmoke === "function") syncSmoke();
 });
 syncFabric();

@@ -53,9 +53,12 @@ const CITY_DETAIL_KINDS = new Set(["ships", "vegetation", "market", "workshops",
     trunk.scale.setScalar(s);
     trunk.castShadow = true;
     grp.add(trunk);
+    // Palm green [inferred] with deterministic per-tree variation.
+    const crownTint = new THREE.Color(VISUAL_PALETTE.palmGreen.hex)
+      .multiplyScalar(0.85 + 0.3 * Math.abs(Math.sin(x * 7.13 + z * 3.71)));
     const crown = new THREE.Mesh(
       new THREE.ConeGeometry(0.62, 0.34, 8),
-      stdMat({ color: 0x4d7c3a, roughness: 1 }),
+      stdMat({ color: crownTint, roughness: 1 }),
     );
     crown.position.set(x + 0.09 * s, y + 1.18 * s, z);
     crown.scale.set(s, s, s);
@@ -249,5 +252,6 @@ function syncCity() {
 cityButton.addEventListener("click", () => {
   UI.cityOn = !UI.cityOn;
   syncCity();
+  if (typeof syncSmoke === "function") syncSmoke();
 });
 syncCity();

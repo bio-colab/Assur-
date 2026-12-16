@@ -21,6 +21,7 @@ function applyEra() {
   syncHistory();
   if (typeof syncFabric === "function") syncFabric();
   if (typeof syncCity === "function") syncCity();
+  if (typeof syncSmoke === "function") syncSmoke();
   if (typeof syncInscriptions === "function") syncInscriptions();
   if (typeof updateDeepLink === "function") updateDeepLink();
   syncPhaseRings();
@@ -81,7 +82,8 @@ const certaintyMats = {
 function setCertainty(on) {
   UI.certaintyOn = on;
   if (typeof syncFabric === "function") syncFabric(); // probability leaves certainty view
-  if (typeof syncCity === "function") syncCity(); // declared model leaves certainty view
+  if (typeof syncCity === "function") syncCity();
+  if (typeof syncSmoke === "function") syncSmoke(); // declared model leaves certainty view
   certaintyButton.classList.toggle("on", on);
   certaintyButton.setAttribute("aria-pressed", String(on));
   certaintyLegend.hidden = !on;

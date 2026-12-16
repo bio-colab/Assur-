@@ -176,6 +176,7 @@ function syncHistory() {
   document.getElementById("epoch").hidden = !UI.historic && UI.eraIndex === null;
   if (typeof syncFabric === "function") syncFabric();
   if (typeof syncCity === "function") syncCity();
+  if (typeof syncSmoke === "function") syncSmoke();
 }
 function enterHistory() {
   if (UI.isWalkMode) toggleWalkMode(false);

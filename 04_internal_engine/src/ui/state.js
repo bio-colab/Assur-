@@ -11,7 +11,7 @@
    ========================================================================== */
 const UI = {
   renderMode: "reconstruct", // 'reconstruct' | 'ruins'
-  sunPreset: "midday", // 'midday' | 'golden'
+  sunPreset: "golden", // 'golden' (default, licence) | 'midday'
   activeCat: "all", // directory filter category
   selectedId: null, // selected monument/geography id, or null
   showLabels: false, // floating monument labels

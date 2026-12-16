@@ -247,6 +247,11 @@ function loop() {
   // Living-city detail (ships, palms, stalls, workshops, graves) also
   // leaves at far LOD; street/quay/canal/fields stay as city structure.
   if (typeof cityDetailGroup !== "undefined") cityDetailGroup.visible = lod < 2;
+  // Smoke [licence] leaves at far LOD with the other atmosphere detail.
+  if (typeof smokeGroup !== "undefined") {
+    smokeGroup.visible = DATA_MODEL.atmosphereVisible(UI, lod);
+    updateSmoke(performance.now() / 1000);
+  }
   R.render(S, UI.comparing ? planCam : cam);
 
   labels.forEach((l) => {

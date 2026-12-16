@@ -27,6 +27,13 @@ const VISUAL_PALETTE = {
   // market/city layer. No purple constant is defined so it cannot leak in.
   bitumen: { hex: 0x33261c, tag: "documented" }, // quffa coating, base strips, mortar
   cedarWood: { hex: 0x7a5636, tag: "documented" },
+  // Atmosphere (1.26.0), from the Ashurbanipal-city reference image as
+  // visual inspiration only — Nineveh's scale/form is not Assur evidence.
+  riverDeep: { hex: 0x24506e, tag: "licence" }, // deeper blue Tigris contrast
+  smokeGrey: { hex: 0xd8d2c8, tag: "licence" }, // hearth/workshop smoke
+  palmGreen: { hex: 0x4d7c3a, tag: "inferred" }, // bank/grove planting
+  skyHorizonGolden: { hex: 0xd9a86c, tag: "licence" },
+  skyZenith: { hex: 0x8fb4c9, tag: "licence" },
 };
 function seededRand(seed) {
   let s = seed >>> 0;
@@ -489,18 +496,19 @@ const whitewashTex = makeCanvasTex(
   1,
 );
 
-// 9. Tigris River Silty Teal-Olive Water Texture (animated UV drift)
+// 9. Tigris River Deep-Blue Water Texture [licence: reference-image
+// contrast against the golden mudbrick; silt streaks kept]
 const riverTex = makeCanvasTex(
   256,
   256,
   (ctx, w, h) => {
     const rnd = seededRand(909);
-    ctx.fillStyle = "#3c7180";
+    ctx.fillStyle = "#24506e";
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 90; i++) {
       const x = rnd() * w,
         y = rnd() * h;
-      ctx.fillStyle = rnd() > 0.5 ? "rgba(116,168,176,0.22)" : "rgba(34,76,88,0.26)";
+      ctx.fillStyle = rnd() > 0.5 ? "rgba(96,150,180,0.22)" : "rgba(18,52,78,0.3)";
       ctx.fillRect(x, y, 4 + rnd() * 6, 24 + rnd() * 55);
     }
     for (let i = 0; i < 320; i++) {

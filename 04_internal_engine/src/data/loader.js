@@ -5,7 +5,8 @@
 // API: DATA_MODEL.eras, DATA_MODEL.eraMatch(id, eraIdx), DATA_MODEL.geoLatLon(x, z),
 // DATA_MODEL.claims(id), DATA_MODEL.finds(id), DATA_MODEL.inscriptions(id),
 // DATA_MODEL.phases(id), DATA_MODEL.fabricZones, DATA_MODEL.cityElements,
-// DATA_MODEL.lodLevel(distanceUnits).
+// DATA_MODEL.lodLevel(distanceUnits), DATA_MODEL.smokeSources(),
+// DATA_MODEL.atmosphereVisible(state, lod).
 function buildModel(atlas) {
   const group = (entries) => {
     const map = new Map();
@@ -44,6 +45,43 @@ function buildModel(atlas) {
       if (distanceUnits < 55) return 0;
       if (distanceUnits < 110) return 1;
       return 2;
+    },
+    // Smoke sources [licence]: a deterministic subset of the housing
+    // fabric (every 6th block in fabric.json order, ~56 hearths) plus
+    // the copper workshops' kilns. Each source carries its anchor era
+    // range, so the viewer filters by era exactly like fabric/city.
+    // No RNG: same data, same smoke, every load.
+    smokeSources() {
+      const zones = new Map(((atlas.FABRIC && atlas.FABRIC.zones) || [])
+        .map((z) => [z.id, z]));
+      const phase = (x, z) => Math.abs(Math.sin(x * 12.9898 + z * 78.233)) % 1;
+      const out = [];
+      ((atlas.FABRIC && atlas.FABRIC.blocks) || []).forEach((b, i) => {
+        if (i % 6 !== 0) return;
+        const zone = zones.get(b.zone);
+        if (!zone) return;
+        out.push({
+          x: b.x, z: b.z, h: b.h, kind: "house",
+          era_from: zone.era_from, era_to: zone.era_to, phase: phase(b.x, b.z),
+        });
+      });
+      const workshops = ((atlas.CITY && atlas.CITY.elements) || [])
+        .find((e) => e.id === "copper_workshops");
+      if (workshops)
+        for (const w of workshops.items)
+          out.push({
+            x: w.x, z: w.z, h: 0.8, kind: "workshop",
+            era_from: workshops.era_from, era_to: workshops.era_to,
+            phase: phase(w.x, w.z),
+          });
+      return out;
+    },
+    // Atmosphere (smoke) visibility [licence layer]: like fabric/city it
+    // leaves the certainty view, ruins and historical-plan modes, and
+    // far LOD. Pure: state is a plain object, lod from lodLevel().
+    atmosphereVisible(state, lod) {
+      return !!state && !state.certaintyOn && !state.historic &&
+        state.renderMode !== "ruins" && lod < 2;
     },
   };
 }

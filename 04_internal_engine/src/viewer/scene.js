@@ -89,15 +89,15 @@ R.toneMappingExposure = 1.06;
 const maxAniso = R.capabilities.getMaxAnisotropy ? Math.min(8, R.capabilities.getMaxAnisotropy()) : 4;
 
 const S = new THREE.Scene();
-S.background = new THREE.Color(0xcab68f);
-S.fog = new THREE.Fog(0xcab68f, 260, 740);
+S.background = new THREE.Color(0xd9a86c);
+S.fog = new THREE.Fog(0xd9a86c, 260, 740);
 
 const cam = new THREE.PerspectiveCamera(48, 1, 0.025, 1600);
-const hemiLight = new THREE.HemisphereLight(0xfff5e0, 0x6f5a3a, 0.78);
+const hemiLight = new THREE.HemisphereLight(0xffd7a8, 0x523c24, 0.68);
 S.add(hemiLight);
 
-const sun = new THREE.DirectionalLight(0xffefc8, 1.15);
-sun.position.set(-78, 112, 52);
+const sun = new THREE.DirectionalLight(0xffb86b, 1.38);
+sun.position.set(-125, 42, 75);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.bias = -0.0004;
@@ -106,6 +106,65 @@ sun.shadow.camera.right = 165;
 sun.shadow.camera.top = 165;
 sun.shadow.camera.bottom = -165;
 S.add(sun);
+
+// ===== Atmosphere (app 1.26.0): sun presets + sky gradient [licence] =====
+// Visual inspiration: Elias's Ashurbanipal-city reference image (Nineveh,
+// not Assur — its scale is not evidence here). Lighting is presentation,
+// never data: both presets stay selectable, certainty colours untouched.
+// Golden hour is the default; the existing shadow map gives the long
+// shadows, so no new shadow cost is added.
+const SUN_PRESETS = {
+  golden: {
+    tag: "licence", label_ar: "الإضاءة: الساعة الذهبية",
+    sunPos: [-125, 42, 75], sunColor: 0xffb86b, sunIntensity: 1.38,
+    hemiSky: 0xffd7a8, hemiGround: 0x523c24, hemiIntensity: 0.68,
+    horizon: 0xd9a86c, zenith: 0x8fb4c9, exposure: 1.1,
+  },
+  midday: {
+    tag: "licence", label_ar: "الإضاءة: شمس الظهيرة",
+    sunPos: [-78, 112, 52], sunColor: 0xffefc8, sunIntensity: 1.15,
+    hemiSky: 0xfff5e0, hemiGround: 0x6f5a3a, hemiIntensity: 0.78,
+    horizon: 0xcab68f, zenith: 0xa8c4d4, exposure: 1.06,
+  },
+};
+// Warm horizon gradient dome [licence]: one draw call, no fog, no depth.
+const skyUniforms = {
+  topColor: { value: new THREE.Color(SUN_PRESETS.golden.zenith) },
+  bottomColor: { value: new THREE.Color(SUN_PRESETS.golden.horizon) },
+};
+const skyDome = new THREE.Mesh(
+  new THREE.SphereGeometry(900, 24, 12),
+  new THREE.ShaderMaterial({
+    uniforms: skyUniforms,
+    side: THREE.BackSide,
+    depthWrite: false,
+    vertexShader:
+      "varying vec3 vP; void main(){ vP = position;" +
+      " gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader:
+      "uniform vec3 topColor; uniform vec3 bottomColor; varying vec3 vP;" +
+      " void main(){ float h = clamp(normalize(vP).y * 1.6 + 0.12, 0.0, 1.0);" +
+      " gl_FragColor = vec4(mix(bottomColor, topColor, pow(h, 0.75)), 1.0); }",
+  }),
+);
+skyDome.name = "sky-gradient-licence";
+S.add(skyDome);
+function applySunPreset(name) {
+  const p = SUN_PRESETS[name] || SUN_PRESETS.golden;
+  sun.position.set(p.sunPos[0], p.sunPos[1], p.sunPos[2]);
+  sun.color.setHex(p.sunColor);
+  sun.intensity = p.sunIntensity;
+  hemiLight.color.setHex(p.hemiSky);
+  hemiLight.groundColor.setHex(p.hemiGround);
+  hemiLight.intensity = p.hemiIntensity;
+  S.background.setHex(p.horizon);
+  S.fog.color.setHex(p.horizon);
+  skyUniforms.topColor.value.setHex(p.zenith);
+  skyUniforms.bottomColor.value.setHex(p.horizon);
+  R.toneMappingExposure = p.exposure;
+  return p;
+}
+applySunPreset(UI.sunPreset);
 
 const generatedWorld = new THREE.Group();
 S.add(generatedWorld);

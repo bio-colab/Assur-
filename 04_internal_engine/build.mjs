@@ -26,6 +26,7 @@ const order = [
   "ui/time",
   "viewer/fabric", // after time: era/certainty hooks call syncFabric
   "viewer/city", // living-city model elements, same hooks as fabric
+  "viewer/atmosphere", // smoke columns [licence], after fabric+city sources
   "viewer/geo",
   "viewer/compare",
   "viewer/camera",

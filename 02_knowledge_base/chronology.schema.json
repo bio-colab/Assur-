@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Assur structured chronology",
+  "description": "Era spans derived from each record's own chronology text. Enforced at build.",
+  "type": "object",
+  "required": [
+    "eras",
+    "monuments",
+    "note_ar"
+  ],
+  "properties": {
+    "note_ar": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string"
+    },
+    "eras": {
+      "type": "array",
+      "minItems": 7,
+      "items": {
+        "type": "object",
+        "required": [
+          "name_ar",
+          "range_ar"
+        ],
+        "properties": {
+          "name_ar": {
+            "type": "string",
+            "minLength": 1
+          },
+          "range_ar": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "monuments": {
+      "type": "object",
+      "minProperties": 26,
+      "properties": {}
+    }
+  }
+}

@@ -55,7 +55,7 @@ test("hedges in the record stay hedged; no entry without a named royal builder",
 
 test("deep-link parsing is pure and rejects junk gracefully", () => {
   const ctx = vm.createContext({ URLSearchParams });
-  vm.runInContext(read("04_internal_engine/src/deeplink.js"), ctx);
+  vm.runInContext(read("04_internal_engine/src/ui/deeplink.js"), ctx);
   const parse = vm.runInContext("parseDeepLink", ctx);
   const hash = vm.runInContext("deepLinkHash", ctx);
   const cite = vm.runInContext("citationText", ctx);

@@ -4,7 +4,7 @@
   "title_ar": "معالم آشور (قلعة الشرقاط) — إحداثيات تقريبية",
   "generated_from": "02_knowledge_base/assur-knowledge-base.json",
   "kb_last_updated": "2026-12-16",
-  "app_version": "1.22.0",
+  "app_version": "1.23.0",
   "kb_version": "1.11.0",
   "georeference_status_ar": "إسناد تقريبي أولي، لا ضبط ميداني",
   "uncertainty_m": 150,
@@ -38,7 +38,7 @@
     ],
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=aa",
-    "citation_ar": "«معبد آنو–أدد المزدوج» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=aa (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«معبد آنو–أدد المزدوج» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=aa (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   },
   {
@@ -68,7 +68,7 @@
     ],
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=aki",
-    "citation_ar": "«بيت الاحتفال برأس السنة (بيت أكيتو)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=aki (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«بيت الاحتفال برأس السنة (بيت أكيتو)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=aki (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   },
   {
@@ -95,7 +95,7 @@
     "finds_count": 0,
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=and",
-    "citation_ar": "«بيت أندريه (مقر البعثة الألمانية)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=and (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«بيت أندريه (مقر البعثة الألمانية)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=and (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   },
   {
@@ -126,7 +126,7 @@
     ],
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=ashur",
-    "citation_ar": "«معبد آشور (إيشارا)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=ashur (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«معبد آشور (إيشارا)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=ashur (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   },
   {
@@ -153,7 +153,7 @@
     "finds_count": 0,
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=dittmann_sounding",
-    "citation_ar": "«خندق السبر العميق شرق معبد عشتار (ديتمان 1988–1989)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=dittmann_sounding (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«خندق السبر العميق شرق معبد عشتار (ديتمان 1988–1989)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=dittmann_sounding (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   },
   {
@@ -183,7 +183,7 @@
     ],
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=eastp",
-    "citation_ar": "«القصر الشرقي (شلمنصر الثالث)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=eastp (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«القصر الشرقي (شلمنصر الثالث)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=eastp (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   },
   {
@@ -214,7 +214,7 @@
     ],
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=ish",
-    "citation_ar": "«معبد عشتار (الطبقات العتيقة والحديثة)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=ish (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«معبد عشتار (الطبقات العتيقة والحديثة)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=ish (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   },
   {
@@ -241,7 +241,7 @@
     "finds_count": 1,
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=mushlalu_gate",
-    "citation_ar": "«بوابة موشلالو الملكية (بوابة الجرف الشمالي)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=mushlalu_gate (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«بوابة موشلالو الملكية (بوابة الجرف الشمالي)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=mushlalu_gate (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   },
   {
@@ -268,7 +268,7 @@
     "finds_count": 1,
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=n4",
-    "citation_ar": "«البيت N4 ومكتبة كاهن التعويذات (القطاع W2)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=n4 (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«البيت N4 ومكتبة كاهن التعويذات (القطاع W2)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=n4 (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   },
   {
@@ -298,7 +298,7 @@
     ],
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=nabu",
-    "citation_ar": "«معبد نابو وتشميتو المزدوج» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=nabu (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«معبد نابو وتشميتو المزدوج» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=nabu (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   },
   {
@@ -328,7 +328,7 @@
     ],
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=newp",
-    "citation_ar": "«القصر الجديد (توكولتي نينورتا) وحي بومبيي» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=newp (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«القصر الجديد (توكولتي نينورتا) وحي بومبيي» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=newp (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   },
   {
@@ -358,7 +358,7 @@
     ],
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=newtown",
-    "citation_ar": "«نطاق المسح المغناطيسي والكهربائي للمدينة الجديدة (2023–2024)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=newtown (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«نطاق المسح المغناطيسي والكهربائي للمدينة الجديدة (2023–2024)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=newtown (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   },
   {
@@ -385,7 +385,7 @@
     "finds_count": 1,
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=nt1_buildings",
-    "citation_ar": "«مجمع التنقيب NT1: المباني A وB وC وصومعة الحبوب» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=nt1_buildings (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«مجمع التنقيب NT1: المباني A وB وC وصومعة الحبوب» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=nt1_buildings (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   },
   {
@@ -412,7 +412,7 @@
     "finds_count": 2,
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=nt1_tomb",
-    "citation_ar": "«المدفن البارثي المقبب الكبير (تنقيب 2023)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=nt1_tomb (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«المدفن البارثي المقبب الكبير (تنقيب 2023)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=nt1_tomb (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   },
   {
@@ -439,7 +439,7 @@
     "finds_count": 0,
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=nt2_shaft",
-    "citation_ar": "«بئر التصريف الصخري وطريق المدينة الجديدة (NT2 – 2024)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=nt2_shaft (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«بئر التصريف الصخري وطريق المدينة الجديدة (NT2 – 2024)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=nt2_shaft (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   },
   {
@@ -466,7 +466,7 @@
     "finds_count": 1,
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=old",
-    "citation_ar": "«القصر القديم والمدافن الملكية» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=old (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«القصر القديم والمدافن الملكية» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=old (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   },
   {
@@ -493,7 +493,7 @@
     "finds_count": 0,
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=par",
-    "citation_ar": "«القصر البارثي» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=par (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«القصر البارثي» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=par (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   },
   {
@@ -523,7 +523,7 @@
     ],
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=prinzen_palast",
-    "citation_ar": "«قصر ولي العهد (مبنى سنحاريب على دجلة)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=prinzen_palast (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«قصر ولي العهد (مبنى سنحاريب على دجلة)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=prinzen_palast (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   },
   {
@@ -550,7 +550,7 @@
     "finds_count": 0,
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=sin",
-    "citation_ar": "«معبد سين–شمش المزدوج» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=sin (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«معبد سين–شمش المزدوج» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=sin (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   },
   {
@@ -580,7 +580,7 @@
     ],
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=south_inner_gate",
-    "citation_ar": "«البوابة الجنوبية للسور الداخلي (رابطة المدينة الجديدة)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=south_inner_gate (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«البوابة الجنوبية للسور الداخلي (رابطة المدينة الجديدة)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=south_inner_gate (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   },
   {
@@ -607,7 +607,7 @@
     "finds_count": 1,
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=stela",
-    "citation_ar": "«ساحة وصفوف المسلات (Stelenreihen)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=stela (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«ساحة وصفوف المسلات (Stelenreihen)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=stela (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   },
   {
@@ -638,7 +638,7 @@
     ],
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=tab",
-    "citation_ar": "«بوابة تابيرا (بوابة عمال النحاس)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=tab (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«بوابة تابيرا (بوابة عمال النحاس)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=tab (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   },
   {
@@ -669,7 +669,7 @@
     ],
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=tigris_gate",
-    "citation_ar": "«بوابة دجلة والبرج الجنوبي الغربي الكبير» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=tigris_gate (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«بوابة دجلة والبرج الجنوبي الغربي الكبير» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=tigris_gate (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   },
   {
@@ -696,7 +696,7 @@
     "finds_count": 0,
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=west_gate",
-    "citation_ar": "«البوابة الغربية (بوابة السور الغربي / بوابة الجبل؟)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=west_gate (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«البوابة الغربية (بوابة السور الغربي / بوابة الجبل؟)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=west_gate (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   },
   {
@@ -723,7 +723,7 @@
     "finds_count": 1,
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=west_residential_terrace",
-    "citation_ar": "«حي مصطبة القصر الغربي (بيوت ميغلوس وهراودا)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=west_residential_terrace (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«حي مصطبة القصر الغربي (بيوت ميغلوس وهراودا)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=west_residential_terrace (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   },
   {
@@ -753,7 +753,7 @@
     ],
     "uncertainty_m": 150,
     "deep_link": "https://bio-colab.github.io/Assur-/#monument=zig",
-    "citation_ar": "«الزقورة الكبرى (آشور–إنليل)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.22.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=zig (إحداثيات تقريبية، عدم يقين ±150م)"
+    "citation_ar": "«الزقورة الكبرى (آشور–إنليل)» في خريطة آشور (قلعة الشرقاط) ثلاثية الأبعاد، التطبيق 1.23.0، قاعدة المعرفة 1.11.0: https://bio-colab.github.io/Assur-/#monument=zig (إحداثيات تقريبية، عدم يقين ±150م)"
    }
   }
  ]

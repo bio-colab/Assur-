@@ -101,7 +101,7 @@ RIAo وRINAP بحسب العصر، وRINAP مقصور آلياً في البنا
 [06_exports/assur-monuments.gltf](06_exports/assur-monuments.gltf)
 نموذج تخطيطي بصناديق بمقياس المحرك (وحدة = 10م) ملوّن بدرجة الثقة،
 موسوم في بياناته الوصفية بأنه ليس مجسّم إعادة تشكيل. يولّدهما
-[export.mjs](04_internal_engine/export.mjs) حتمياً (ترتيب ثابت ودقة
+[export.mjs](04_internal_engine/src/export/export.mjs) حتمياً (ترتيب ثابت ودقة
 ثابتة وتاريخ قاعدة المعرفة لا تاريخ اليوم) عبر `npm run export:geojson`
 و`npm run export:gltf`، وأعد توليدهما بعد أي تعديل على السجلات.
 الرابط العميق `#monument=<id>&era=<0-6>` يُقرأ عند فتح الخريطة

@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Assur probabilistic housing fabric",
+  "description": "Density model, not documented houses. Declared ranges enforced at build.",
+  "type": "object",
+  "required": [
+    "status_ar",
+    "zones",
+    "blocks"
+  ],
+  "properties": {
+    "status_ar": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generator": {
+      "type": "string"
+    },
+    "units": {
+      "type": "string"
+    },
+    "zones": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "basis",
+          "era_from",
+          "era_to"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name_ar": {
+            "type": "string"
+          },
+          "basis": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]+$"
+            }
+          },
+          "era_from": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "era_to": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 6
+          }
+        }
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "minItems": 100,
+      "items": {
+        "type": "object",
+        "required": [
+          "zone",
+          "x",
+          "z",
+          "w",
+          "d",
+          "h"
+        ],
+        "properties": {
+          "zone": {
+            "type": "string",
+            "minLength": 1
+          },
+          "x": {
+            "type": "number"
+          },
+          "z": {
+            "type": "number"
+          },
+          "w": {
+            "type": "number",
+            "minimum": 0.9,
+            "maximum": 1.8
+          },
+          "d": {
+            "type": "number",
+            "minimum": 0.8,
+            "maximum": 1.5
+          },
+          "h": {
+            "type": "number",
+            "minimum": 0.35,
+            "maximum": 0.75
+          },
+          "rot": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  }
+}

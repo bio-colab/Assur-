@@ -261,6 +261,8 @@ async function smoke() {
       );
       click("#pn-cl");
       checks.push(findsHtml("sin") === "");
+      eraRange.value = "0"; // all eras: every inscription marker era-ok
+      eraRange.dispatchEvent(new Event("input"));
       // Royal inscriptions: off by default, golden markers era-aware,
       // card section names the builder; stays on in certainty view.
       checks.push(!UI.inscriptionsOn && inscriptionLabels.length >= 10);

@@ -21,7 +21,7 @@ test("Bundled Three.js is r180 and exposes every API the engine uses", () => {
   assert.equal(THREE.REVISION, "180");
   const dir = new URL("../04_internal_engine/src/", import.meta.url);
   const used = new Set();
-  for (const name of readdirSync(dir))
+  for (const name of readdirSync(dir, { recursive: true }))
     if (name.endsWith(".js"))
       for (const [, api] of read("04_internal_engine/src/" + name).matchAll(/\bTHREE\.(\w+)/g))
         used.add(api);

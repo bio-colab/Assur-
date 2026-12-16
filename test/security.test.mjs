@@ -2,14 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { Script, createContext } from "node:vm";
-import { validateSchema } from "../04_internal_engine/schema.mjs";
+import { validateSchema } from "../04_internal_engine/src/schema/schema.mjs";
 
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const kb = JSON.parse(read("02_knowledge_base/assur-knowledge-base.json"));
 const schema = JSON.parse(read("02_knowledge_base/assur-knowledge-base.schema.json"));
 
 test("Record text is escaped as text, never markup", () => {
-  const scene = read("04_internal_engine/src/scene.js");
+  const scene = read("04_internal_engine/src/viewer/scene.js");
   const helpers = scene.slice(0, scene.indexOf("const BLOCK_PALETTE"));
   const context = createContext({ URL });
   new Script(helpers + "\nglobalThis.__esc = esc; globalThis.__safeUrl = safeUrl;").runInContext(context);
@@ -25,7 +25,7 @@ test("Record text is escaped as text, never markup", () => {
 
 test("No source file inserts record fields into innerHTML unescaped", () => {
   const dir = new URL("../04_internal_engine/src/", import.meta.url);
-  for (const name of readdirSync(dir)) {
+  for (const name of readdirSync(dir, { recursive: true })) {
     if (!name.endsWith(".js")) continue;
     const src = read("04_internal_engine/src/" + name);
     assert.doesNotMatch(src, /insertAdjacentHTML|outerHTML|document\.write/, name);

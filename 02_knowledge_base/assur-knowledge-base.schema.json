@@ -197,7 +197,7 @@
   },
   "$id": "assur-knowledge-base.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "Structural contract for assur-knowledge-base.json. Enforced at build time by 04_internal_engine/schema.mjs (subset validator, no dependencies). Geometric and archaeological rules stay in validate.mjs.",
+  "description": "Structural contract for assur-knowledge-base.json. Enforced at build time by 04_internal_engine/src/schema/schema.mjs (subset validator, no dependencies). Geometric and archaeological rules stay in validate.mjs.",
   "properties": {
     "$schema_version": {
       "pattern": "^\\d+\\.\\d+\\.\\d+$",

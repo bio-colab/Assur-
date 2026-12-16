@@ -29,13 +29,14 @@ const DEFAULTS = {
 test("state.js is first in build order", () => {
   const build = read("04_internal_engine/build.mjs");
   const order = build.match(/const order = \[([\s\S]*?)\];/)[1];
-  const names = [...order.matchAll(/"(\w+)"/g)].map((m) => m[1]);
-  assert.equal(names[0], "state");
+  const names = [...order.matchAll(/"([\w/]+)"/g)].map((m) => m[1]);
+  assert.equal(names[0], "ui/state");
+  assert.equal(names[1], "data/loader");
 });
 
 test("UI defines exactly the documented keys with documented defaults", () => {
   const ctx = vm.createContext({});
-  vm.runInContext(read("04_internal_engine/src/state.js"), ctx);
+  vm.runInContext(read("04_internal_engine/src/ui/state.js"), ctx);
   const ui = vm.runInContext("UI", ctx);
   assert.deepEqual({ ...ui }, DEFAULTS);
 });
@@ -46,8 +47,8 @@ test("No src file redeclares migrated UI state as a top-level let/var", () => {
     "^(?:let|var)\\s+(?:[^=;]*,\\s*)?(" + Object.keys(DEFAULTS).join("|") + ")\\b",
     "m",
   );
-  for (const name of readdirSync(dir)) {
-    if (!name.endsWith(".js") || name === "state.js") continue;
+  for (const name of readdirSync(dir, { recursive: true })) {
+    if (!name.endsWith(".js") || name.endsWith("state.js")) continue;
     const src = read("04_internal_engine/src/" + name);
     assert.ok(!decl.test(src), name + " redeclares UI state");
     // Bare references would silently read a stale global or throw; every

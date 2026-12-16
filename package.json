@@ -1,0 +1,16 @@
+{
+  "name": "assur-web-map",
+  "private": true,
+  "version": "1.18.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node 04_internal_engine/build.mjs",
+    "check": "node 04_internal_engine/build.mjs --check",
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "node test/browser.cjs",
+    "start": "node 04_internal_engine/serve.mjs",
+    "verify": "npm run check && npm test"
+  }
+}

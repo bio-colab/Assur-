@@ -1,0 +1,311 @@
+{
+  "$defs": {
+    "confidence": {
+      "enum": [
+        "verified_excavation",
+        "verified_satellite_and_field",
+        "reconstructed_andrae",
+        "provisional_needs_review"
+      ],
+      "type": "string"
+    },
+    "coordinates": {
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "z"
+      ],
+      "type": "object"
+    },
+    "geography": {
+      "properties": {
+        "code": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "confidence_level": {
+          "$ref": "#/$defs/confidence"
+        },
+        "coordinates_engine_1u_10m": {
+          "$ref": "#/$defs/coordinates"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "name_ar": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "source_urls": {
+          "$ref": "#/$defs/sourceUrls"
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "name_ar",
+        "coordinates_engine_1u_10m",
+        "source_urls",
+        "confidence_level"
+      ],
+      "type": "object"
+    },
+    "monument": {
+      "properties": {
+        "andrae_grid": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "archaeological_summary": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "architecture_and_materials": {
+          "properties": {
+            "primary_block": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "primary_block"
+          ],
+          "type": "object"
+        },
+        "category": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "chronology": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "code": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "confidence_level": {
+          "$ref": "#/$defs/confidence"
+        },
+        "coordinates_engine_1u_10m": {
+          "$ref": "#/$defs/coordinates"
+        },
+        "dimensions_meters": {
+          "properties": {
+            "depth_m": {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "height_m": {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "width_m": {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "width_m",
+            "depth_m",
+            "height_m"
+          ],
+          "type": "object"
+        },
+        "geometry_and_orientation": {
+          "properties": {
+            "azimuth_deg": {
+              "maximum": 180,
+              "minimum": -180,
+              "type": "number"
+            },
+            "facing_direction_ar": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "plan_shape_ar": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "azimuth_deg",
+            "plan_shape_ar",
+            "facing_direction_ar"
+          ],
+          "type": "object"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "name_ar": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "references_text": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "source_urls": {
+          "$ref": "#/$defs/sourceUrls"
+        },
+        "stacked_on": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "type": "string"
+        },
+        "type_ar": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "name_ar",
+        "type_ar",
+        "category",
+        "andrae_grid",
+        "coordinates_engine_1u_10m",
+        "dimensions_meters",
+        "architecture_and_materials",
+        "chronology",
+        "archaeological_summary",
+        "references_text",
+        "source_urls",
+        "confidence_level",
+        "geometry_and_orientation"
+      ],
+      "type": "object"
+    },
+    "sourceUrls": {
+      "items": {
+        "pattern": "^https?://",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "$id": "assur-knowledge-base.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Structural contract for assur-knowledge-base.json. Enforced at build time by 04_internal_engine/schema.mjs (subset validator, no dependencies). Geometric and archaeological rules stay in validate.mjs.",
+  "properties": {
+    "$schema_version": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "type": "string"
+    },
+    "changelog": {
+      "items": {
+        "properties": {
+          "version": {
+            "pattern": "^v?\\d+\\.\\d+\\.\\d+$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "fortifications_and_infrastructure": {
+      "type": "object"
+    },
+    "geography_and_topography": {
+      "properties": {
+        "fixed_features": {
+          "items": {
+            "$ref": "#/$defs/geography"
+          },
+          "minItems": 8,
+          "type": "array"
+        }
+      },
+      "required": [
+        "fixed_features"
+      ],
+      "type": "object"
+    },
+    "knowledge_base_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "last_updated": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "type": "string"
+    },
+    "materials_and_blocks": {
+      "minProperties": 1,
+      "type": "object"
+    },
+    "monuments": {
+      "items": {
+        "$ref": "#/$defs/monument"
+      },
+      "minItems": 16,
+      "type": "array"
+    },
+    "site_metadata": {
+      "type": "object"
+    },
+    "sources_registry": {
+      "items": {
+        "properties": {
+          "id": {
+            "pattern": "^SRC-\\d+$",
+            "type": "string"
+          },
+          "title": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "url": {
+            "pattern": "^(https?://|local:)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "url"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "title_ar": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "title_en": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "$schema_version",
+    "knowledge_base_id",
+    "title_ar",
+    "last_updated",
+    "site_metadata",
+    "materials_and_blocks",
+    "monuments",
+    "fortifications_and_infrastructure",
+    "geography_and_topography",
+    "sources_registry",
+    "changelog"
+  ],
+  "title": "Assur (Qal'at Sherqat) knowledge base",
+  "type": "object"
+}

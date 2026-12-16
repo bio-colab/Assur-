@@ -1,0 +1,156 @@
+<!-- ناتج البناء. تُعدّل الواجهة في shell.html والبيانات في 02_knowledge_base ثم يعاد البناء. -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>آشور | قلعة الشرقاط — خريطة ثلاثية الأبعاد</title>
+<style>
+/* MAP_STYLE */
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="epoch">آشور المتأخرة · تصوّر تفسيري قبل 614 ق.م</div>
+<div id="compare" hidden>
+ <img id="sheet" alt="الخريطة المرجعية" draggable="false">
+ <div id="comparison-bar">
+ <select id="reference" aria-label="خريطة المصدر"><option value="0">آشور · المخطط الملوّن</option><option value="1">آشور 1914 · المدينة كاملة</option><option value="2">آشور الشمالية · شبكة أندريه</option></select>
+ <label>شفافية المرجع <input aria-label="شفافية المرجع" id="opacity" type="range" min="0" max="100" value="48"></label>
+ <button id="minus">−</button><button id="plus">+</button><button id="fit">الكل</button>
+ <button id="end-comparison">عودة إلى المشهد</button>
+ </div>
+ <div id="comparison-note"><span id="quality"></span> · اسحب للتحريك وكبّر بالعجلة <bdi id="coords"></bdi></div>
+</div>
+
+<div id="hd">
+  <div class="title-wrap">
+    <b>آشور | قلعة الشرقاط</b>
+    <div class="sub">خريطة ثلاثية الأبعاد · {{COUNT}} معلماً أثرياً و{{GEO_COUNT}} معالم جغرافية · كل وحدة تمثّل 10 أمتار</div>
+  </div>
+  <div class="meta-pill">35°27′23″N 43°15′33″E · 1u = 10m</div>
+</div>
+
+<div id="bar">
+  <button id="btn-dir" class="on" title="{{COUNT}} معلماً أثرياً و{{GEO_COUNT}} معالم جغرافية">دليل المعالم ({{TOTAL}})</button>
+  <button id="btn-history">آشور المتأخرة</button>
+  <button id="btn-roofs">إخفاء الأسقف التقديرية</button>
+<span id="era-ctl" title="شريط الزمن: يعرض المعالم التي يؤرخ سجلها وجوداً في العصر المختار">
+  <label for="era-range">الزمن</label>
+  <input id="era-range" type="range" min="0" max="7" step="1" value="0" aria-label="اختيار العصر">
+  <span id="era-label">كل العصور</span>
+</span>
+<button id="btn-certainty" aria-pressed="false" title="تلوين المشهد بحسب درجة ثقة كل معلم">اليقين البصري</button>
+<button id="btn-dem" aria-pressed="false" title="استبدال التضاريس الإجرائية بنموذج ارتفاع حقيقي (SRTM عبر Terrarium)">تضاريس حقيقية DEM</button>
+<button id="btn-compare">مطابقة الخرائط</button>
+<select id="map-view" aria-label="زوايا المشاهدة"><option value="">زوايا المشاهدة</option></select>
+<button id="btn-mode" class="mode-btn">النمط: إعادة التشكيل الآشوري</button>
+  <button id="btn-walk" class="mode-btn">🚶 جولة راجلة (شخص أول)</button>
+  <button id="btn-sun">الإضاءة: شمس الظهيرة</button>
+  <button id="dr">طيران درون</button>
+  <button id="nt">الشمال ↑</button>
+  <button id="btn-compass-3d" class="on">بوصلة التل 3D</button>
+  <button id="btn-routes">مسارات البوابات التوضيحية</button>
+  <button id="btn-grid" class="on">شبكة 100م</button>
+  <button id="btn-contour" class="on">خطوط الكنتور (10م)</button>
+  <button id="btn-lbl">التسميات</button>
+  <button id="btn-audit" class="audit-btn">دليل قراءة الخريطة</button>
+</div>
+
+<div id="certainty-legend" hidden>
+  <b>كيف تقرأ اليقين؟</b>
+  <span><i style="background:#8a6d3b"></i>خامته الأصلية: موثّق بالتنقيب</span>
+  <span><i style="background:#4d8ca3"></i>أزرق شفاف: أقمار وميدان</span>
+  <span><i style="background:#e07a5f"></i>برتقالي شفاف: قيد المراجعة</span>
+  <span><i style="background:#c2185b"></i>وردي: أسقف تقديرية</span>
+  <span><i style="background:#777"></i>رمادي: تضاريس وتحصينات عامة</span>
+</div>
+
+<aside id="dir">
+  <div class="dir-hd">
+    <b>دليل معالم آشور</b>
+    <button id="dir-close" style="padding:2px 8px;font-size:11.5px">إخفاء</button>
+  </div>
+  <div class="filters" id="filters">
+    <button data-cat="all" class="on">الكل</button>
+    <button data-cat="معبد">معابد</button>
+    <button data-cat="قصر">قصور</button>
+    <button data-cat="سكن">مساكن وتنقيب</button>
+    <button data-cat="معلم">تحصينات ومعالم</button>
+    <button data-cat="تضاريس">تضاريس ({{GEO_COUNT}})</button>
+  </div>
+  <div class="dir-list" id="dir-list"></div>
+</aside>
+
+<!-- Interactive Archaeological Compass HUD -->
+<div id="compass-box" title="انقر لإعادة توجيه الكاميرا مباشرةً نحو الشمال">
+  <div class="compass-dial" id="compass-dial">
+    <div class="compass-ring"></div>
+    <div class="compass-cardinals">
+      <span class="c-n">ش</span>
+      <span class="c-e">ق</span>
+      <span class="c-s">جـ</span>
+      <span class="c-w">غ</span>
+    </div>
+    <div class="compass-needle" id="compass-needle">
+      <div class="needle-n"></div>
+      <div class="needle-s"></div>
+    </div>
+    <div class="compass-target-needle" id="compass-target-needle">
+      <div class="target-pip"></div>
+    </div>
+    <div class="compass-center"></div>
+  </div>
+  <div class="compass-info">
+    <div class="compass-hd-line">
+      <span class="compass-deg" id="compass-deg">000°</span>
+      <span class="compass-dir-name" id="compass-dir-name">شمال</span>
+    </div>
+    <div class="compass-target-info" id="compass-target-info">
+      <span class="ct-label">سمت المعلم المحدد:</span>
+      <span class="ct-val" id="compass-target-val">—</span>
+    </div>
+  </div>
+</div>
+
+<div id="hud">
+  <span class="scale-bar"><span class="scale-line"></span><span>100 م (مربع شبكة أندريه)</span></span>
+  <span>تقدير المساحة المسوّرة في النموذج ≈ 65 هكتاراً</span>
+  <span class="mode-tag" id="hud-mode">إعادة التشكيل (أندريه)</span>
+</div>
+
+<div id="pn"></div>
+
+<div id="walk-hud">
+  <span>🚶 <strong>وضع الجولة الراجلة:</strong> تحرك بـ <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · الأسهم لتوجيه النظر · <kbd>Shift</kbd> للركض · اسحب الشاشة للنظر</span>
+</div>
+
+<div id="modal-bg" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-hd">
+      <h2 id="modal-title">كيف تقرأ خريطة آشور؟</h2>
+      <button id="modal-close">إغلاق</button>
+    </div>
+    <div class="modal-bd">
+      <p>يعرض المشهد الأول تصوّراً للمدينة الآشورية المتأخرة. بعض المخططات تجمع مراحل متعاقبة. تنقلك سجلات العصور الأخرى إلى إعادة التشكيل العام. يتيح زر «مطابقة الخرائط» مقارنة المشهد بإسقاط رأسي مع ثلاثة مراجع. اختر معلماً من الدليل لقراءة بطاقته. تبيّن الشارة نوع الدليل أو الحاجة إلى المراجعة. قد يكون وجود المبنى موثّقاً بينما يبقى ارتفاعه أو شكل واجهته تقديرياً.</p>
+      <ul>
+        <li><strong>آشور المتأخرة</strong> تصوّر تفسيري قبل 614 ق.م. الفراغات مواضع لم تُمثّل تفاصيلها. عند اختيار عنصر مستبعد من الدليل ينتقل العرض إلى إعادة التشكيل العام.</li>
+        <li><strong>الإكساءات والأسقف</strong> تحاكي اللياسة واللبن والآجر. استُلهمت الزخارف من آجر آشور المزجّج. توزيع الألوان والدعامات والأسطح تقديري. أخفِ الأسقف لمعاينة الحجرات.</li>
+        <li><strong>مطابقة الخرائط</strong> تسقط المرجع فوق المشهد الحالي من الأعلى. اختر المصدر وغيّر الشفافية ثم اسحب وكبّر بالعجلة. اضغط Esc للعودة. فروق المواضع بالمتر، والارتفاعات تقديرية.</li>
+        <li><strong>زوايا المشاهدة</strong> تقرّب الكاميرا إلى المعلم في العرض الحالي. اسحب لتغيير زاوية النظر أو اختر المدينة كاملة للعودة.</li>
+        <li><strong>إعادة التشكيل</strong> تبني الكتل من أبعاد المعالم وموادها. اخترها ثم اضغط الزر نفسه لعرض <strong>الأطلال</strong>. تحاكي الخامات البرمجية المظهر، ولا تعرض صوراً فضائية مباشرة.</li>
+        <li><strong>الشبكة</strong> طول ضلع المربع 100 متر. يزداد x شرقاً وz جنوباً وy صعوداً. يفحص البناء مركز المعلم بهامش 35 متراً حول نطاقه، ولا يحدّد هذا الهامش دقة التنقيب.</li>
+        <li><strong>الجولة</strong> اسحب لتدوير المنظر واستخدم عجلة الفأرة للتقريب. في وضع المشي تحرّك بمفاتيح <bdi>W A S D</bdi> ووجّه النظر بالأسهم أو بالسحب. اضغط زر الجولة مجدداً للخروج.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Three.js r180 مضمّنة في الملف نفسه (تعمل دون خادم) -->
+<script>
+/* MAP_SCRIPT */
+</script>
+</body>
+</html>

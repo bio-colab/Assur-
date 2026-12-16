@@ -1,0 +1,117 @@
+import { readFileSync, writeFileSync, renameSync } from "node:fs";
+import { Script } from "node:vm";
+import { project } from "./data.mjs";
+import { validateSchema } from "./schema.mjs";
+import { bundleThree } from "./bundle-three.mjs";
+const file = (name) => new URL(name, import.meta.url);
+const read = (name) => readFileSync(file(name), "utf8").replace(/\r\n/g, "\n");
+const kb = JSON.parse(read("../02_knowledge_base/assur-knowledge-base.json"));
+validateSchema(kb, JSON.parse(read("../02_knowledge_base/assur-knowledge-base.schema.json")));
+const data = project(kb);
+const order = [
+  "scene",
+  "materials",
+  "terrain",
+  "facades",
+  "compass",
+  "routes",
+  "monuments",
+  "geography",
+  "interface",
+  "views",
+  "history",
+  "time",
+  "geo",
+  "compare",
+  "camera",
+];
+const js = order.map((name) => read("src/" + name + ".js")).join("\n;\n");
+for (const [, key] of js.matchAll(/\bDATA\.(\w+)/g))
+  if (!Object.hasOwn(data, key)) throw new Error("Unknown DATA." + key);
+const chrono = JSON.parse(read("../02_knowledge_base/chronology.json"));
+for (const m of kb.monuments) {
+  const span = chrono.monuments[m.id];
+  if (!span || !(span.from >= 0 && span.from <= span.to && span.to < chrono.eras.length))
+    throw new Error("chronology span missing/invalid for " + m.id);
+}
+const phases = JSON.parse(read("../02_knowledge_base/phases.json"));
+for (const m of kb.monuments) {
+  const list = phases.monuments[m.id];
+  if (!list || !list.length) throw new Error("phases missing for " + m.id);
+  const span = chrono.monuments[m.id];
+  for (const ph of list)
+    if (ph.era < span.from || ph.era > span.to)
+      throw new Error("phase era outside span for " + m.id);
+}
+const claims = JSON.parse(read("../02_knowledge_base/claims.json"));
+const registryIds = new Set(kb.sources_registry.map((s) => s.id));
+for (const m of kb.monuments) {
+  const list = claims.monuments[m.id];
+  if (!list || list.length !== 5) throw new Error("claims missing for " + m.id);
+  for (const claim of list)
+    for (const id of claim.source_ids)
+      if (!registryIds.has(id)) throw new Error("unknown source " + id + " on " + m.id);
+}
+const georef = JSON.parse(read("../02_knowledge_base/georeference.json"));
+const dem = JSON.parse(read("../02_knowledge_base/dem.json"));
+if (dem.elevations_m.length !== 171 || dem.elevations_m.some((r) => r.length !== 171))
+  throw new Error("DEM grid must be 171x171");
+const reg = JSON.parse(read("../02_knowledge_base/registration.json"));
+const plan = JSON.parse(read("../02_knowledge_base/historical-plan.json"));
+const rasters = ["ashur-map@2x.jpg", "abb-10_big.png", "assur-nord.png"].map((name, i) => {
+  // Binary maps are canonical; the .b64 text companions let text-only
+  // transports (the GitHub connector snapshot) carry the same bytes.
+  let b64;
+  try {
+    b64 = readFileSync(file("../05_reference_maps_and_reviews/maps/" + name)).toString("base64");
+  } catch {
+    b64 = read("../05_reference_maps_and_reviews/maps/" + name + ".b64").replace(/\s/g, "");
+  }
+  return "data:image/" + ["jpeg", "png", "webp"][i] + ";base64," + b64;
+});
+const atlas = JSON.stringify({ REG: reg, PLAN: plan, RASTERS: rasters, CHRONO: chrono, GEOREF: georef, DEM: dem, CLAIMS: claims, PHASES: phases }).replaceAll("<", "\\u003c");
+const three = bundleThree(
+  read("vendor/three.core.min.js"),
+  read("vendor/three.module.min.js"),
+);
+const script =
+  three +
+  "\nconst DATA = " +
+  JSON.stringify(data).replaceAll("<", "\\u003c") +
+  ";\n" +
+  "const {REG,PLAN,RASTERS,CHRONO,GEOREF,DEM,CLAIMS,PHASES}=" +
+  atlas +
+  ";\n" +
+  js;
+new Script(script);
+if (/<\/script/i.test(script)) throw new Error("Unexpected script terminator");
+let html = read("shell.html");
+for (const [token, value] of Object.entries({
+  "{{TOTAL}}": data.MONUMENTS.length + data.GEOGRAPHY.length,
+  "{{COUNT}}": data.MONUMENTS.length,
+  "{{GEO_COUNT}}": data.GEOGRAPHY.length,
+  "/* MAP_STYLE */": read("src/map.css"),
+  "/* MAP_SCRIPT */": script,
+})) {
+  if (!html.includes(token)) throw new Error("Missing " + token);
+  html = html.replaceAll(token, () => String(value));
+}
+const output = "../01_map_3d/";
+const check = process.argv.includes("--check");
+for (const [name, bytes] of [["assur-3d-map-verified.html", Buffer.from(html)]]) {
+  const dest = file(output + name);
+  if (check) {
+    if (!readFileSync(dest).equals(bytes)) throw new Error("Stale " + name + " — run npm run build");
+  } else {
+    const tmp = file(output + name + "." + process.pid + ".tmp");
+    writeFileSync(tmp, bytes);
+    renameSync(tmp, dest);
+  }
+}
+console.log(
+  check ? "Verified" : "Built",
+  data.MONUMENTS.length,
+  "monuments,",
+  data.GEOGRAPHY.length,
+  "features",
+);

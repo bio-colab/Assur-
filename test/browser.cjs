@@ -1,0 +1,272 @@
+// Optional end-to-end smoke test. Requires playwright-core and Chrome.
+const { chromium } = require("playwright-core");
+const assert = require("node:assert/strict");
+const { pathToFileURL } = require("node:url");
+const { resolve } = require("node:path");
+async function smoke() {
+  const browser = await chromium.launch({
+    ...(process.env.CHROME_PATH
+      ? { executablePath: process.env.CHROME_PATH }
+      : { channel: "chrome" }),
+    args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
+  });
+  try {
+    const page = await browser.newPage({ offline: true });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(pathToFileURL(resolve(__dirname, "../01_map_3d/assur-3d-map-verified.html")).href);
+    const result = await page.evaluate(() => {
+      const click = (s) => document.querySelector(s).click();
+      const count = () => document.querySelectorAll(".dir-item").length;
+      const checks = [R.info.render.calls > 0, count() === B.length + G.length];
+      checks.push(
+        historic && generatedWorld.visible && !objMap.and.grp.visible && !objMap.par.grp.visible,
+      );
+      S.updateMatrixWorld(true);
+      checks.push(
+        inferredRoofs.length >= 14,
+        inferredRoofs.every((m) => m.visible),
+      );
+      click("#btn-roofs");
+      checks.push(inferredRoofs.every((m) => !m.visible));
+      click("#btn-roofs");
+      checks.push(inferredRoofs.every((m) => m.visible));
+      for (const [id, g] of planGroups) {
+        checks.push(g.children.some((m) => m.material === matGlaze) === ["ashur", "aa"].includes(id));
+      }
+      const architecture = [];
+      generatedWorld.traverseVisible((m) => {
+        if (m.isMesh && m.userData.monumentId) architecture.push(m);
+      });
+      for (const [id, g] of planGroups) {
+        if (PLAN.plans[id].source !== "nord") continue;
+        for (const m of g.children.filter((mesh) => mesh.userData.opening)) {
+          const depth = m.geometry.parameters.depth;
+          const v = new THREE.Vector3(0, 0, 1).applyQuaternion(m.quaternion);
+          for (const t of [-0.31, 0, 0.31]) {
+            const start = m.position
+              .clone()
+              .add(new THREE.Vector3(t * m.userData.width, 0, 0).applyQuaternion(m.quaternion));
+            start.y = m.userData.base + 0.17;
+            const ray = new THREE.Raycaster(
+              start.addScaledVector(v, -depth / 2 - 0.09),
+              v,
+              0,
+              depth + 0.18,
+            );
+            if (ray.intersectObjects(architecture, false).length)
+              throw Error("Obstructed " + id + " " + m.userData.pi + " " + m.userData.j);
+            checks.push(true);
+          }
+        }
+        selectMonument(id);
+        click("#match-building");
+        checks.push(comparing && reference.value === "2" && zoom > 0 && centre.every(Number.isFinite));
+        click("#end-comparison");
+        click("#pn-cl");
+      }
+      const stair = buildingStairs[0];
+      const altitude = Array.from({ length: stair.count }, (_, i) =>
+        walkElevation(...gateAxis(stair.o, -(stair.start + ((i + 0.5) * stair.run) / stair.count))),
+      );
+      checks.push(
+        altitude.every((h, i) => !i || Math.abs(altitude[i - 1] - h - stair.rise / stair.count) < 1e-5),
+      );
+      function checkPortals() {
+        S.updateMatrixWorld(true);
+        const surfaces = [];
+        generatedWorld.traverseVisible((m) => {
+          if (m.isMesh) surfaces.push(m);
+        });
+        for (const p of GATE_OPENINGS) {
+          const o = objMap[p.id].o;
+          const angle = (p.rot * Math.PI) / 180;
+          const direction = new THREE.Vector3(Math.sin(angle), 0, -Math.cos(angle));
+          const y = p.wall === "north" ? 2.3 : 1.65;
+          const closed = historic && p.id === "tigris_gate";
+          for (const lateral of [
+            0,
+            p.span / 2 - 0.025,
+            -p.span / 2 + 0.025,
+            p.span / 2 + 0.07,
+            -p.span / 2 - 0.07,
+          ]) {
+            const d = o.d / 2 + 0.04;
+            const [x, z] = gateAxis(p, -d, lateral);
+            const ray = new THREE.Raycaster(new THREE.Vector3(x, y + 0.17, z), direction, 0, 2 * d);
+            const hit = ray.intersectObjects(surfaces, false)[0];
+            if (Boolean(hit) !== (closed || Math.abs(lateral) > p.span / 2))
+              throw Error(
+                [p.id, p.wall, lateral, historic, hit?.object.parent.name, hit?.distance].join(" "),
+              );
+            checks.push(true);
+          }
+        }
+        const a = gateApproaches.find((g) => g.landing);
+        const heights = Array.from({ length: a.n + 1 }, (_, i) =>
+          walkElevation(...gateAxis(a.o, a.landing, -0.32 - (a.run * i) / a.n + 0.001)),
+        );
+        checks.push(
+          heights.every((h, i) => !i || (h <= heights[i - 1] + 0.001 && h >= heights[i - 1] - 0.025)),
+        );
+      }
+      checkPortals();
+      click("#btn-mode");
+      checkPortals();
+      click("#btn-history");
+      click("#btn-compare");
+      for (const i of [0, 1, 2]) {
+        reference.value = String(i);
+        fitSheet();
+        for (const scale of [1, 2.3]) {
+          zoomAt(scale, 122, 83);
+          planCam.updateMatrixWorld(true);
+          for (const [u, v] of [
+            [201, 151],
+            [387, 332],
+          ]) {
+            const [x, z] = mapPoint([u, v], projection());
+            const p = new THREE.Vector3(x, 0, z).project(planCam);
+            const q = new DOMPoint(u + 0.5, v + 0.5).matrixTransform(
+              new DOMMatrix(sheet.style.transform),
+            );
+            checks.push(
+              Math.hypot(q.x - ((1 + p.x) * innerWidth) / 2, q.y - ((1 - p.y) * innerHeight) / 2) < 0.02,
+            );
+          }
+        }
+      }
+      click("#end-comparison");
+      checks.push(!comparing && comparison.hidden);
+      for (const [filter, list] of [
+        ["all", B],
+        ["تضاريس", G],
+      ]) {
+        click('[data-cat="' + filter + '"]');
+        if (filter !== "all") checks.push(count() === list.length);
+        for (let i = 0; i < list.length; i++) {
+          document.querySelectorAll(".dir-item")[i].click();
+          checks.push(document.querySelector("#pn").textContent.includes(list[i].n));
+          if (list[i].conf === "provisional_needs_review") {
+            const panel = document.querySelector("#pn .pn-badges").textContent;
+            checks.push(panel.includes("قيد المراجعة") && !panel.includes("موثّق"));
+          }
+          click("#pn-cl");
+        }
+      }
+      click('[data-cat="all"]');
+      for (const s of [
+        "#btn-sun",
+        "#btn-grid",
+        "#btn-routes",
+        "#btn-contour",
+        "#btn-lbl",
+        "#btn-compass-3d",
+      ]) {
+        click(s);
+        click(s);
+      }
+      checks.push(!historic && generatedWorld.visible && !document.getElementById("btn-survey"));
+      for (const mode of ["reconstruct", "ruins", "historic"]) {
+        if (mode === "historic") click("#btn-history");
+        else showGeneral(mode);
+        for (const [id] of viewpoints) {
+          views.value = id;
+          views.onchange();
+          checks.push(
+            views.value === id &&
+              tg.toArray().every(Number.isFinite) &&
+              rd > 0 &&
+              Number.isFinite(rd) &&
+              (mode === "historic" ? historic : !historic && renderMode === mode),
+          );
+        }
+      }
+      click("#btn-mode");
+      for (let i = 0; i < 2; i++) {
+        click("#btn-walk");
+        click("#btn-mode");
+        checks.push(isWalkMode && hudMode.textContent.includes("راجلة"));
+        click("#btn-walk");
+        checks.push(
+          !isWalkMode && rdGoal === 120 && hudMode.textContent.includes(i === 0 ? "أطلال" : "التشكيل"),
+        );
+      }
+      // Time slider: Early Dynastic shows only the two dated temples.
+      const eraRange = document.getElementById("era-range");
+      eraRange.value = "1";
+      eraRange.dispatchEvent(new Event("input"));
+      checks.push(
+        eraIndex === 0 &&
+          objMap.ashur.grp.visible &&
+          objMap.ish.grp.visible &&
+          !objMap.nabu.grp.visible &&
+          !objMap.par.grp.visible &&
+          document.getElementById("era-label").textContent.includes("فجر السلالات"),
+      );
+      eraRange.value = "0";
+      eraRange.dispatchEvent(new Event("input"));
+      checks.push(eraIndex === null && objMap.nabu.grp.visible);
+      // Certainty: provisional turns translucent, verified keeps finish,
+      // and switching off restores every original material.
+      const provMesh = objMap.eastp.grp.children.find((m) => m.isMesh);
+      const provOrig = provMesh.material;
+      click("#btn-certainty");
+      checks.push(
+        certaintyOn &&
+          provMesh.material !== provOrig &&
+          provMesh.material.transparent &&
+          !document.getElementById("certainty-legend").hidden,
+      );
+      click("#btn-certainty");
+      checks.push(!certaintyOn && provMesh.material === provOrig);
+      // Real terrain: DEM mesh replaces procedural ground and restores.
+      click("#btn-dem");
+      checks.push(demOn && demMesh && demMesh.visible && !ground.visible && !mound.visible);
+      const [aLat, aLon] = geoLatLon(25.35, -27.8);
+      checks.push(Math.abs(aLat - 35.456389) < 0.00005 && Math.abs(aLon - 43.259167) < 0.00005);
+      click("#btn-dem");
+      checks.push(!demOn && ground.visible && mound.visible);
+      checks.push(claimsHtml("ashur").includes("SRC-01") && claimsHtml("ashur").includes("استنتاجي"));
+      eraRange.value = "5"; // empire era: Akitu founded under Sennacherib
+      eraRange.dispatchEvent(new Event("input"));
+      checks.push(phaseRings.get("aki").visible && !phaseRings.get("zig").visible);
+      checks.push(phasesHtml("tab").includes("تجديد"));
+      eraRange.value = "0";
+      eraRange.dispatchEvent(new Event("input"));
+      click("#btn-audit");
+      checks.push(modalBg.classList.contains("open") && modalBg.textContent.includes("زوايا المشاهدة"));
+      click("#modal-close");
+      checks.push(!modalBg.classList.contains("open"));
+      return checks;
+    });
+    await page.goto(
+      pathToFileURL(resolve(__dirname, "../03_research_report/assur-german-excavations-1903-1914.html"))
+        .href,
+    );
+    result.push(
+      ...(await page.evaluate(() => {
+        const links = Array.from(document.querySelectorAll("nav.contents a"));
+        return [
+          links.length === 7 && links.every((a) => document.getElementById(a.hash.slice(1))),
+          document.images.length === 2 && Array.from(document.images).every((i) => i.naturalWidth > 0),
+          document.documentElement.scrollWidth <= innerWidth,
+        ];
+      })),
+    );
+    await page.click('nav a[href="#n4"]');
+    result.push(await page.evaluate(() => location.hash === "#n4"));
+    assert.deepEqual(errors, []);
+    assert.ok(
+      result.every(Boolean),
+      JSON.stringify(result.map((ok, i) => (ok ? null : i)).filter((i) => i !== null)),
+    );
+    console.log("Offline Chrome checks passed:", result.length);
+  } finally {
+    await browser.close();
+  }
+}
+smoke().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

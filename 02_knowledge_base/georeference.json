@@ -1,0 +1,99 @@
+{
+  "version": "1.0.0",
+  "status_ar": "إسناد تقريبي أولي، لا ضبط ميداني",
+  "method_ar": "رُبطت نقطة منتصف معبد آشور والزقورة في إحداثيات المحرك (25.35، ‎-27.8 وحدة) بإحداثيات GPS في قاعدة المعرفة، وافترض أن شمال المحرك هو الشمال الحقيقي دون دوران. الإحداثيات المنشورة للموقع تتبعثر بنحو 300م بين المصادر، لذا عدم اليقين المعلن ±150م حتى يتوفر ضبط ميداني أو صورة جوية مرجعية.",
+  "anchor": {
+    "engine_units": [
+      25.35,
+      -27.8
+    ],
+    "lat": 35.456389,
+    "lon": 43.259167,
+    "source": "kb.site_metadata.gps_coordinates"
+  },
+  "origin": {
+    "engine_units": [
+      0,
+      0
+    ],
+    "lat": 35.453892,
+    "lon": 43.256371
+  },
+  "meters_per_degree_lat": 111320,
+  "meters_per_degree_lon": 90677,
+  "uncertainty_m": 150,
+  "rotation_deg_assumed": 0,
+  "vertical": {
+    "tigris_y": 0.25,
+    "tigris_asl_m": 140,
+    "meters_per_y_unit": 30,
+    "note_ar": "المقياس العمودي في المشهد مضغوط: كل وحدة y تساوي نحو 30م ارتفاعاً، لا 10م كالأفقي"
+  },
+  "benchmarks_dem_vs_record": [
+    {
+      "point_ar": "جرف الحرم الشمالي عند معبد آشور",
+      "dem_m": 178,
+      "record_m": 182
+    },
+    {
+      "point_ar": "سطح المدينة الجديدة عند NT1",
+      "dem_m": 166,
+      "record_m": 162.97
+    },
+    {
+      "point_ar": "مجرى دجلة شرق الجرف",
+      "dem_m": 144,
+      "record_m": 140
+    }
+  ],
+  "dem": {
+    "source": "Terrarium elevation tiles (Tilezen/Mapzen), zoom 13, derived from SRTM/GMTED/ETOPO1",
+    "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/13/{x}/{y}.png",
+    "tiles": [
+      [
+        5079,
+        3231
+      ],
+      [
+        5080,
+        3231
+      ],
+      [
+        5081,
+        3231
+      ],
+      [
+        5079,
+        3232
+      ],
+      [
+        5080,
+        3232
+      ],
+      [
+        5081,
+        3232
+      ],
+      [
+        5079,
+        3233
+      ],
+      [
+        5080,
+        3233
+      ],
+      [
+        5081,
+        3233
+      ]
+    ],
+    "fetched": "2026-12-16",
+    "grid": "02_knowledge_base/dem.json",
+    "extent_engine_units": [
+      -170,
+      170
+    ],
+    "step_units": 2,
+    "resolution_note_ar": "عيّنة كل 20م من بلاطات بدقة أصلية نحو 16م/بكسل؛ الارتفاعات مقربة لمتر صحيح"
+  }
+}

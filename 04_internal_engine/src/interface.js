@@ -1,0 +1,474 @@
+// Construction phases from the record's own chronology (phases.json).
+function phasesHtml(id) {
+  const list = PHASES.monuments[id] || [];
+  if (!list.length) return "";
+  return (
+    '<div class="tex-box"><strong>أطوار البناء:</strong>' +
+    list
+      .map(
+        (ph) =>
+          '<div class="claim' + (eraIndex === ph.era ? " phase-now" : "") + '">' +
+          '<span class="badge">' + esc(CHRONO.eras[ph.era].name_ar) + "</span> " +
+          "<strong>" + esc(ph.event_ar) + ":</strong> " + esc(ph.label_ar) + "</div>",
+      )
+      .join("") +
+    "</div>"
+  );
+}
+// Claim-level provenance: every asserted field with its basis and the
+// registered sources behind it (02_knowledge_base/claims.json).
+const BASIS_AR = { documented: "موثّق", estimated: "تقديري", inferred: "استنتاجي" };
+function claimsHtml(id) {
+  const list = CLAIMS.monuments[id] || [];
+  if (!list.length) return "";
+  return (
+    '<div class="tex-box"><strong>ادعاءات ومصادرها:</strong>' +
+    list
+      .map(
+        (c) =>
+          '<div class="claim"><span class="badge claim-' + c.basis + '">' +
+          BASIS_AR[c.basis] + "</span> <strong>" + esc(c.kind_ar) + ":</strong> " +
+          esc(c.value_ar) +
+          ' <span class="claim-src">[' + c.source_ids.map(esc).join("، ") + "]</span></div>",
+      )
+      .join("") +
+    "</div>"
+  );
+}
+// ===== Mode & Lighting Switchers =====
+let renderMode = "reconstruct"; // 'reconstruct' | 'ruins'
+const btnMode = document.getElementById("btn-mode");
+const hudMode = document.getElementById("hud-mode");
+function updateModeLabel() {
+  hudMode.textContent = isWalkMode
+    ? "جولة راجلة (شخص أول)"
+    : historic
+      ? "آشور المتأخرة"
+      : renderMode === "ruins"
+        ? "أطلال تقريبية"
+        : "إعادة التشكيل (أندريه)";
+}
+function showGeneral(mode) {
+  releaseView();
+  historic = false;
+  renderMode = mode;
+  const isRuins = renderMode === "ruins";
+  modeSwitchers.forEach((m) => {
+    m.reconstruct.visible = !isRuins;
+    m.ruins.visible = isRuins;
+  });
+  wallGroups.forEach((wg) => {
+    wg.scale.y = isRuins ? 0.48 : 1.0;
+    wg.position.y = isRuins ? 0.85 : 0;
+  });
+  btnMode.textContent = isRuins ? "النمط: الأطلال التقريبية" : "النمط: إعادة التشكيل الآشوري";
+  btnMode.classList.toggle("ruins", isRuins);
+  renderDir();
+  updateModeLabel();
+}
+btnMode.addEventListener("click", () =>
+  showGeneral(historic || renderMode === "ruins" ? "reconstruct" : "ruins"),
+);
+
+let sunPreset = "midday"; // 'midday' | 'golden'
+const btnSun = document.getElementById("btn-sun");
+btnSun.addEventListener("click", () => {
+  sunPreset = sunPreset === "midday" ? "golden" : "midday";
+  if (sunPreset === "golden") {
+    sun.position.set(-125, 42, 75);
+    sun.color.setHex(0xffb86b);
+    sun.intensity = 1.38;
+    hemiLight.color.setHex(0xffd7a8);
+    hemiLight.groundColor.setHex(0x523c24);
+    hemiLight.intensity = 0.62;
+    S.background.setHex(0xb88b5a);
+    S.fog.color.setHex(0xb88b5a);
+    btnSun.textContent = "الإضاءة: شمس الغروب";
+    btnSun.classList.add("on");
+  } else {
+    sun.position.set(-78, 112, 52);
+    sun.color.setHex(0xffefc8);
+    sun.intensity = 1.15;
+    hemiLight.color.setHex(0xfff5e0);
+    hemiLight.groundColor.setHex(0x6f5a3a);
+    hemiLight.intensity = 0.78;
+    S.background.setHex(0xcab68f);
+    S.fog.color.setHex(0xcab68f);
+    btnSun.textContent = "الإضاءة: شمس الظهيرة";
+    btnSun.classList.remove("on");
+  }
+});
+
+// ===== Directory UI & Filtering =====
+const dirEl = document.getElementById("dir");
+const dirList = document.getElementById("dir-list");
+let activeCat = "all";
+let selectedId = null;
+let showLabels = false;
+
+function renderDir() {
+  syncHistory();
+  dirList.innerHTML = "";
+  B.forEach((o) => {
+    const visible = activeCat === "all" || activeCat === "تضاريس" || o.cat === activeCat;
+
+    if (activeCat === "تضاريس" || !visible) return;
+    const btn = document.createElement("button");
+    if (historic && omitted.has(o.id)) btn.title = "خارج العرض التاريخي · يفتح إعادة التشكيل العام";
+    btn.className = "dir-item" + (selectedId === o.id ? " active" : "");
+    if (!eraMatch(o.id)) {
+      btn.style.opacity = "0.42";
+      btn.title = "خارج العصر المختار في شريط الزمن";
+    }
+    const confTagMap = {
+      verified_excavation: '<span class="tag-fix" style="color:#7cd4bf">● تنقيب ميداني</span>',
+      verified_satellite_and_field: '<span class="tag-fix" style="color:#89c6dc">● أقمار وميدان</span>',
+      reconstructed_andrae: '<span class="tag-add" style="color:#f5d084">● استعادة أندريه</span>',
+      provisional_needs_review: '<span class="tag-add" style="color:#e07a5f">● قيد التدقيق</span>',
+    };
+    const tag =
+      confTagMap[o.conf] ||
+      (o.status === "fixed"
+        ? '<span class="tag-fix">● موقع/حجم مصحّح</span>'
+        : '<span class="tag-add">+ معلم مضاف</span>');
+    btn.innerHTML =
+      '<div class="d-top"><span class="d-name">' +
+      esc(o.n) +
+      '</span><span class="d-code">' +
+      esc(o.code) +
+      "</span></div>" +
+      '<div class="d-meta">' +
+      esc(o.grid) +
+      " · " +
+      tag +
+      "</div>";
+    btn.addEventListener("click", () => selectMonument(o.id));
+    dirList.appendChild(btn);
+  });
+  if (activeCat === "all" || activeCat === "تضاريس") {
+    G.forEach((g) => {
+      const btn = document.createElement("button");
+      btn.className = "dir-item" + (selectedId === g.id ? " active" : "");
+      btn.innerHTML =
+        '<div class="d-top"><span class="d-name">' +
+        esc(g.n) +
+        '</span><span class="d-code" style="color:#89c6dc">' +
+        esc(g.code) +
+        "</span></div>" +
+        '<div class="d-meta">' +
+        esc(g.k) +
+        ' · <span style="color:#89c6dc">معلم جغرافي ثابت</span></div>';
+      btn.addEventListener("click", () => selectGeo(g.id));
+      dirList.appendChild(btn);
+    });
+  }
+}
+
+document.getElementById("filters").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-cat]");
+  if (!b) return;
+  activeCat = b.dataset.cat;
+  document.querySelectorAll("#filters button").forEach((x) => x.classList.toggle("on", x === b));
+  renderDir();
+});
+
+// ===== Detail Panel & Local Photo Attachment =====
+const photosBySite = {};
+const pnEl = document.getElementById("pn");
+
+function selectMonument(id) {
+  releaseView();
+  const entry = objMap[id];
+  if (!entry) return;
+  const o = entry.o;
+  if (historic && omitted.has(id)) showGeneral("reconstruct");
+  selectedId = id;
+  auto = false;
+  document.getElementById("dr").classList.remove("on");
+
+  targetGoal.set(o.x, 0, o.z);
+  rdGoal = Math.min(rd, 90);
+
+  if (typeof isWalkMode !== "undefined" && isWalkMode) {
+    walkPos.set(o.x - 2, 0, o.z + Math.max(3, o.d * 0.6));
+    walkPos.y = getSurfaceElevation(walkPos.x, walkPos.z) + 0.17;
+    walkYaw = Math.atan2(o.x - walkPos.x, o.z - walkPos.z);
+    walkPitch = 0.08;
+  }
+
+  labels.forEach((l) => l.div.classList.toggle("active", l.o && l.o.id === id));
+  renderDir();
+
+  // Update in-world 3D directional vector indicator
+  const baseY = getSurfaceElevation(o.x, o.z);
+  orientIndicatorGroup.position.set(o.x, baseY + 0.08, o.z);
+  orientIndicatorGroup.rotation.y = -((o.rot || 0) * Math.PI) / 180;
+  orientIndicatorGroup.visible = true;
+
+  // If monument is a gate with an outside-the-wall approach path:
+  if (gatePathsData[o.id]) {
+    gateRouteWorldGroup.clear();
+    gateRouteWorldGroup.add(renderGatePath(gatePathsData[o.id]));
+  } else if (!showingAllGateRoutes) {
+    gateRouteWorldGroup.clear();
+  }
+
+  // Update Compass HUD target needle & info
+  const targetNeedleEl = document.getElementById("compass-target-needle");
+  const targetInfoEl = document.getElementById("compass-target-info");
+  const targetValEl = document.getElementById("compass-target-val");
+  if (targetNeedleEl) targetNeedleEl.style.display = "block";
+  if (targetInfoEl && targetValEl) {
+    targetInfoEl.style.display = "flex";
+    const normRot = Number(((((o.rot || 0) % 360) + 360) % 360).toFixed(2));
+    const cardName = getCardinalArabicName(normRot);
+    if (gatePathsData[o.id]) {
+      targetValEl.innerHTML =
+        '<strong style="color:#58b09c">' +
+        normRot +
+        "° (" +
+        cardName +
+        ')</strong><br><span style="color:#8be2cc">مسار الخروج: ' +
+        esc(gatePathsData[o.id].dest) +
+        "</span>";
+    } else {
+      targetValEl.innerHTML =
+        '<strong style="color:#dfa843">' +
+        normRot +
+        "° (" +
+        cardName +
+        ')</strong><br><span style="color:#d5c29f">' +
+        esc(o.facing || "") +
+        "</span>";
+    }
+  }
+
+  const confBadgeMap = {
+    verified_excavation:
+      '<span class="badge" style="background:rgba(88,176,156,.2);border-color:#58b09c;color:#9ee3d2">● موثّق بالتنقيب الميداني</span>',
+    verified_satellite_and_field:
+      '<span class="badge" style="background:rgba(77,140,163,.2);border-color:#4d8ca3;color:#89c6dc">● موثّق بالأقمار والميدان</span>',
+    reconstructed_andrae:
+      '<span class="badge" style="background:rgba(223,168,67,.2);border-color:#dfa843;color:#f5d084">● استعادة معمارية (أندريه)</span>',
+    provisional_needs_review:
+      '<span class="badge" style="background:rgba(224,122,95,.2);border-color:#e07a5f;color:#f4a38f">● قيد المراجعة</span>',
+  };
+  const confBadge = confBadgeMap[o.conf] || "";
+
+  let urlsHtml = "";
+  if (o.urls && o.urls.length) {
+    urlsHtml =
+      '<div style="margin:8px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center">' +
+      '<strong style="font-size:12px;color:var(--ac)">روابط الأبحاث والتنقيبات المعتمدة:</strong>' +
+      o.urls
+        .map((u) => safeUrl(u))
+        .filter(Boolean)
+        .map(
+          (u, idx) =>
+            '<a href="' +
+            esc(u) +
+            '" target="_blank" rel="noopener" style="font-size:11.5px;color:#8be2cc;background:rgba(22,38,46,.9);border:1px solid #4d8ca3;padding:2px 8px;border-radius:4px;text-decoration:none">بحث [' +
+            (idx + 1) +
+            "] ↗</a>",
+        )
+        .join(" ") +
+      "</div>";
+  }
+
+  const isGate = !!gatePathsData[o.id];
+  const normRot = Number(((((o.rot || 0) % 360) + 360) % 360).toFixed(2));
+  const cardName = getCardinalArabicName(normRot);
+  const compassBoxHtml =
+    '<div class="compass-detail-box" style="margin:8px 0;background:rgba(223,168,67,.09);border:1px solid rgba(223,168,67,.35);border-radius:6px;padding:8px 12px;display:flex;align-items:center;gap:12px">' +
+    '<div style="width:38px;height:38px;border-radius:50%;background:#1d1813;border:1.5px solid #dfa843;display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0">' +
+    '<div style="position:absolute;width:2px;height:26px;background:linear-gradient(to bottom, #dfa843 50%, #756a5c 50%);transform:rotate(' +
+    normRot +
+    'deg);transform-origin:50% 50%"></div>' +
+    '<div style="width:6px;height:6px;border-radius:50%;background:#ffd782;z-index:2"></div>' +
+    "</div>" +
+    "<div>" +
+    '<div style="font-size:12.5px;color:#dfa843;font-weight:700">🧭 سمت التوجيه المعماري: ' +
+    normRot +
+    "° (" +
+    cardName +
+    ")</div>" +
+    '<div style="font-size:11.5px;color:#ded0ba">' +
+    (isGate
+      ? '<strong style="color:#58b09c">مسار الخروج خارج السور:</strong> ' + esc(gatePathsData[o.id].dest)
+      : "<strong>توجيه الواجهة والمحور:</strong> " + esc(o.facing || "")) +
+    "</div>" +
+    "</div>" +
+    "</div>";
+
+  const statusText = o.status === "fixed" ? "سجل عُدّل أثناء المراجعة" : "سجل أُضيف أثناء المراجعة";
+  pnEl.style.display = "block";
+  pnEl.innerHTML =
+    '<div class="pn-hd"><h3>' +
+    esc(o.n) +
+    '</h3><button id="pn-cl">إغلاق</button></div>' +
+    '<div class="pn-badges">' +
+    '<span class="badge mono">' +
+    esc(o.code) +
+    "</span>" +
+    '<span class="badge">' +
+    esc(o.grid) +
+    "</span>" +
+    '<span class="badge mono" title="إسناد تقريبي أولي، عدم يقين ±150م">' +
+    geoLatLon(o.x, o.z).map((v) => v.toFixed(5)).join(", ") +
+    " ±150م</span>" +
+    '<span class="badge">' +
+    esc(o.dim) +
+    "</span>" +
+    '<span class="badge">' +
+    esc(o.era) +
+    "</span>" +
+    confBadge +
+    '<span class="badge corr">' +
+    statusText +
+    "</span>" +
+    "</div>" +
+    (historic && PLAN.plans[o.id]?.source === "nord"
+      ? '<div class="tex-box">المسقط من لوحة آشور الشمالية. الأبعاد والاتجاه أدناه من سجل المعلم، وقد يختلف نطاق البقايا المرسومة. فتحات العبور والارتفاعات والتسقيف تقديرية.<br><button type="button" id="match-building" class="badge corr">طابق المبنى مع لوحة الشمال</button></div>'
+      : "") +
+    compassBoxHtml +
+    "<p>" +
+    esc(o.t) +
+    "</p>" +
+    '<div class="tex-box"><strong>الشكل الهندسي والتوجيه:</strong> ' +
+    esc(o.shape || "") +
+    " · <strong>زاوية التوجيه:</strong> " +
+    (o.rot || 0) +
+    "° عن الشمال · <strong>المساحة:</strong> " +
+    esc(o.areaM2 || "") +
+    " م² · " +
+    esc(o.facing || "") +
+    "</div>" +
+    '<div class="tex-box"><strong>الإكساء والتشكيل المعماري:</strong> ' +
+    esc(o.texNote) +
+    "</div>" +
+    '<div class="corr-box"><strong>ملاحظة التدقيق:</strong> ' +
+    esc(o.corr) +
+    "</div>" +
+    phasesHtml(o.id) +
+    claimsHtml(o.id) +
+    '<p class="nt">المصادر المعتمدة: ' +
+    esc(o.s) +
+    "</p>" +
+    urlsHtml +
+    '<div class="im-row" id="pn-im"></div>' +
+    '<div class="pn-actions">' +
+    '<label class="bt">إرفاق صورة من أرشيف البعثة<input id="pn-file" type="file" accept="image/*" multiple hidden></label>' +
+    '<button id="pn-zoom" class="primary">تقريب الكاميرا على المعلم</button>' +
+    "</div>";
+
+  const imBox = document.getElementById("pn-im");
+  const renderImgs = () => {
+    imBox.innerHTML = "";
+    (photosBySite[o.id] || []).forEach((u) => {
+      const img = document.createElement("img");
+      img.src = u;
+      img.alt = o.n;
+      imBox.appendChild(img);
+    });
+  };
+  renderImgs();
+
+  document.getElementById("pn-file").addEventListener("change", (ev) => {
+    [...ev.target.files].forEach((f) => {
+      const u = URL.createObjectURL(f);
+      (photosBySite[o.id] = photosBySite[o.id] || []).push(u);
+    });
+    renderImgs();
+  });
+  document.getElementById("pn-zoom").addEventListener("click", () => {
+    if (typeof isWalkMode !== "undefined" && isWalkMode) {
+      walkPos.set(o.x - 1, 0, o.z + Math.max(2, o.d * 0.4));
+      walkPos.y = getSurfaceElevation(walkPos.x, walkPos.z) + 0.17;
+      walkYaw = Math.atan2(o.x - walkPos.x, o.z - walkPos.z);
+    } else {
+      targetGoal.set(o.x, 0, o.z);
+      rdGoal = 42;
+    }
+  });
+  const buildingButton = document.getElementById("match-building");
+  if (buildingButton) buildingButton.onclick = () => compareBuilding(o.id);
+  document.getElementById("pn-cl").addEventListener("click", () => {
+    pnEl.style.display = "none";
+    selectedId = null;
+    labels.forEach((l) => l.div.classList.remove("active"));
+    renderDir();
+    orientIndicatorGroup.visible = false;
+    if (!showingAllGateRoutes) gateRouteWorldGroup.clear();
+    const targetNeedleEl = document.getElementById("compass-target-needle");
+    const targetInfoEl = document.getElementById("compass-target-info");
+    if (targetNeedleEl) targetNeedleEl.style.display = "none";
+    if (targetInfoEl) targetInfoEl.style.display = "none";
+  });
+}
+
+// ===== Controls & Modals =====
+const btnDir = document.getElementById("btn-dir");
+btnDir.addEventListener("click", () => {
+  const closed = dirEl.classList.toggle("closed");
+  btnDir.classList.toggle("on", !closed);
+});
+document.getElementById("dir-close").addEventListener("click", () => {
+  dirEl.classList.add("closed");
+  btnDir.classList.remove("on");
+});
+
+const btnGrid = document.getElementById("btn-grid");
+btnGrid.addEventListener("click", () => {
+  gridGroup.visible = !gridGroup.visible;
+  btnGrid.classList.toggle("on", gridGroup.visible);
+});
+
+const btnContour = document.getElementById("btn-contour");
+btnContour.addEventListener("click", () => {
+  contourGroup.visible = !contourGroup.visible;
+  btnContour.classList.toggle("on", contourGroup.visible);
+});
+
+const btnLbl = document.getElementById("btn-lbl");
+btnLbl.addEventListener("click", () => {
+  showLabels = !showLabels;
+  btnLbl.classList.toggle("on", showLabels);
+});
+
+const btnCompass3d = document.getElementById("btn-compass-3d");
+if (btnCompass3d) {
+  btnCompass3d.addEventListener("click", () => {
+    groundCompassGroup.visible = !groundCompassGroup.visible;
+    btnCompass3d.classList.toggle("on", groundCompassGroup.visible);
+  });
+}
+
+const btnRoutes = document.getElementById("btn-routes");
+if (btnRoutes) {
+  btnRoutes.addEventListener("click", () => toggleAllGateRoutes());
+}
+
+const compassBox = document.getElementById("compass-box");
+if (compassBox) {
+  compassBox.addEventListener("click", () => {
+    releaseView();
+    if (isWalkMode) {
+      walkYaw = Math.PI; // Face True North
+      walkPitch = 0.04;
+    } else {
+      th = 0; // Face True North
+      ph = 0.88;
+      targetGoal.set(2, 0, -10);
+      rdGoal = Math.min(rd, 140);
+      auto = false;
+      document.getElementById("dr").classList.remove("on");
+    }
+  });
+}
+
+const modalBg = document.getElementById("modal-bg");
+document.getElementById("btn-audit").addEventListener("click", () => modalBg.classList.add("open"));
+document.getElementById("modal-close").addEventListener("click", () => modalBg.classList.remove("open"));
+modalBg.addEventListener("click", (e) => {
+  if (e.target === modalBg) modalBg.classList.remove("open");
+});

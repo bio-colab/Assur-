@@ -1,0 +1,3724 @@
+{
+  "$schema_version": "1.10.0",
+  "knowledge_base_id": "assur-qalat-sherqat-kb",
+  "title_ar": "قاعدة المعرفة الأثرية والجغرافية الموحّدة لمدينة آشور (قلعة الشرقاط)",
+  "title_en": "Assur (Qal'at Sherqat) Unified Archaeological & Geographical Knowledge Base",
+  "last_updated": "2026-12-16",
+  "governance_and_rules": {
+    "purpose_ar": "تجمع هذه القاعدة تعريفات المعالم وإحداثياتها وأسانيدها ودرجات الثقة. منها يبني المحرك العرض التفسيري. أما هندسة النموذج التفصيلي فتُحفظ في scene.json وترتبط بالسجلات عبر المعرّفات.",
+    "review_rules": [
+      {
+        "rule_id": "REV-01",
+        "title_ar": "إلزامية التوثيق المرجعي الأولي",
+        "rule_ar": "لا يُعتمد أي معلم أو بُعد أو إحداثي أو تصحيح إلا بوجود مرجع أثري أو جيولوجي أو فضائي موثّق (تقارير DOG/WVDOG، WiBiLex، الهيئة العامة للآثار والتراث العراقية، بعثة جامعة ميونخ 2023–2025، أو صور الأقمار الاصطناعية QuickBird-2/Corona)."
+      },
+      {
+        "rule_id": "REV-02",
+        "title_ar": "التمييز الصارم بين الموثّق ميدانياً والمُعاد تشكيله",
+        "rule_ar": "يجب وسم كل سجل بمستوى الثقة (confidence_level) من القيم المسموحة فقط: verified_excavation، verified_satellite_and_field، reconstructed_andrae، أو provisional_needs_review."
+      },
+      {
+        "rule_id": "REV-03",
+        "title_ar": "منع الإضافة التخيلية أو سدّ الفراغات بالتخمين",
+        "rule_ar": "عند غياب القياس سجّل النقص وسببه في ملاحظات البحث. لا تضع صفراً أو قيمة تقديرية بلا سند. لا يدخل المعلم قائمة العرض قبل توافر عرض وعمق وارتفاع موجبة مع توضيح ما هو تقديري في documented_note."
+      },
+      {
+        "rule_id": "REV-04",
+        "title_ar": "إمكانية القراءة للمراجع الأثري غير المبرمج",
+        "rule_ar": "تُكتب كافة الأبعاد بالمتر الحقيقي (dimensions_meters) والمربع الشبكي لوالتر أندريه (andrae_grid) بوضوح تام بجانب إحداثيات المحرك."
+      },
+      {
+        "rule_id": "REV-05",
+        "title_ar": "التحقق الرياضي الآلي لتطابق الإحداثيات مع شبكة أندريه",
+        "rule_ar": "يختبر المحرك مركز المعلم داخل نطاق مربعات أندريه المعلنة مع هامش 3.5 وحدات (35 متراً) من كل جانب. اجتياز الفحص لا يثبت دقة الموضع أثرياً ولا احتواء حدود المبنى كاملة."
+      },
+      {
+        "rule_id": "REV-06",
+        "title_ar": "إلزامية توثيق الشكل الهندسي وزاوية التوجيه (Azimuth)",
+        "rule_ar": "وثّق شكل المخطط والواجهة والزاوية ومساحة المسقط. يتحقق المحرك من وجود وصف المخطط والواجهة ومن وقوع azimuth_deg بين ‎−180 و180 درجة. يطبّق الرسم المولّد سالب الزاوية حول المحور الرأسي. النموذج التفصيلي يحفظ مواضع رؤوسه مسبقاً."
+      },
+      {
+        "rule_id": "REV-07",
+        "title_ar": "فحص عدم التداخل الهندسي (SAT OBB Collision Check)",
+        "rule_ar": "يفحص المحرك المستطيلات الموجّهة للمباني في المستوى الأفقي مقابل بعضها ومقابل مقاطع السور الخارجي والداخلي وسور الجرف الشمالي. يسمح بتلامس الحواف وبالتراكب المباشر المصرّح به في stacked_on. يستثني البوابات الخمس من فحص الأسوار. لا يفحص تقاطع المثلثات في scene.json."
+      }
+    ],
+    "access_and_query_rules": [
+      {
+        "rule_id": "ACC-01",
+        "title_ar": "المقياس الموحّد ونظام الإحداثيات",
+        "rule_ar": "كل 1 وحدة في إحداثيات المحرك تعادل 10 أمتار حقيقية؛ (+x) شرقاً نحو دجلة، (-x) غرباً نحو الجزيرة، (-z) شمالاً نحو معبد آشور، (+z) جنوباً نحو المدينة الجديدة ومكحول."
+      },
+      {
+        "rule_id": "ACC-02",
+        "title_ar": "مرجع المنسوب الرأسي (Datum)",
+        "rule_ar": "القيمة الرأسية y = 0.25 تمثل منسوب سطح نهر دجلة (~140 م فوق سطح البحر)، وكل +1.0 وحدة رأسية تعادل +10 أمتار ارتفاعاً."
+      },
+      {
+        "rule_id": "ACC-03",
+        "title_ar": "الفصل بين البيانات والعرض",
+        "rule_ar": "للاطلاع على البيانات أو تحليلها تُقرأ هذه القاعدة المعرفية مباشرةً دون تعديل كود العرض ثلاثي الأبعاد."
+      }
+    ],
+    "modification_and_evolution_rules": [
+      {
+        "rule_id": "MOD-01",
+        "title_ar": "حظر التعديل المباشر على كود الخريطة ثلاثية الأبعاد",
+        "rule_ar": "عدّل بيانات المعلم هنا أولاً وراجع هندسته المناظرة في scene.json بصورة مستقلة. أعد البناء ثم شغّل فحوص المطابقة والاختبارات. لا تعدّل ملف HTML الناتج يدوياً."
+      },
+      {
+        "rule_id": "MOD-02",
+        "title_ar": "عدم المساس بالقياسات الموثقة دون دليل أحدث",
+        "rule_ar": "لا يجوز تعديل إحداثيات أو أبعاد معلم موسوم بـ verified_excavation إلا عند صدور نتائج تنقيب أو مسح جيوفيزيائي أحدث، مع الاحتفاظ بالقيمة السابقة في سجل التغييرات (changelog)."
+      },
+      {
+        "rule_id": "MOD-03",
+        "title_ar": "التحقق الآلي الإلزامي قبل الاعتماد",
+        "rule_ar": "قبل اعتماد أي إصدار جديد، يجب اجتياز فحص الصلاحية: صحة بنية JSON، عدم تكرار المعرّفات (id)، وجود كافة الأبعاد بالموجب، تطابق مواد البناء مع قاموس materials_and_blocks، ووجود مصدر واحد على الأقل لكل سجل."
+      },
+      {
+        "rule_id": "MOD-04",
+        "title_ar": "الترقيم الدلالي وسجل التغييرات",
+        "rule_ar": "كل تعديل معتمد يرفع رقم الإصدار ($schema_version) ويضيف مدخلاً مؤرَّخاً في مصفوفة changelog يذكر: التاريخ، سبب التعديل، الحقول المتأثرة، والمصدر الجديد."
+      }
+    ]
+  },
+  "site_metadata": {
+    "official_names": {
+      "arabic": "آشور (قلعة الشرقاط)",
+      "akkadian_transliteration": "URU Aššur / libbi āli (المدينة الداخلية) / ālu eššu (المدينة الجديدة)",
+      "english": "Ashur / Assur (Qal'at Sherqat)"
+    },
+    "administrative_location": "قضاء الشرقاط، محافظة صلاح الدين، شمال العراق (~110 كم جنوب الموصل، ~25–30 كم شمال التقاء الزاب الأسفل بدجلة)",
+    "gps_coordinates": {
+      "lat": 35.456389,
+      "lon": 43.259167,
+      "dms": "35°27'23\"N 43°15'33\"E"
+    },
+    "unesco_world_heritage": {
+      "inscribed_year": 2003,
+      "reference_no": 1130,
+      "status": "List of World Heritage in Danger",
+      "primary_danger_reason_ar": "أُدرجت آشور على قائمة التراث العالمي المعرض للخطر عام 2003 بسبب مشروع سد مكحول المقترح على دجلة (بطول حاجز ~3.6 كم)، والذي يهدد بغمر الموقع الأثري وأجزاء من قضاء الشرقاط."
+    },
+    "areas_hectares": {
+      "total_walled_core_ha": 65,
+      "inner_city_libbi_ali_ha": 40,
+      "new_town_alu_essu_approx_ha": 25,
+      "surrounding_alluvial_plain_5km_ha": 2000
+    },
+    "coordinate_and_grid_system": {
+      "scale_meters_per_unit": 10,
+      "andrae_grid_cell_meters": 100,
+      "andrae_columns_west_to_east": [
+        "y",
+        "z",
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g",
+        "h",
+        "i",
+        "k",
+        "l",
+        "m",
+        "n"
+      ],
+      "andrae_rows_north_to_south": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "elevation_benchmarks_asl_m": {
+        "tigris_water_level_approx": 140,
+        "new_town_virgin_soil_2023": 159.08,
+        "new_town_surface_2023": 162.97,
+        "northern_sacred_bluff_approx": 182,
+        "ziggurat_surviving_height_above_bluff": 30
+      }
+    },
+    "primary_master_plan": {
+      "title_de": "ASSUR-NORD (Plan der Ausgrabungen der Deutschen Orient-Gesellschaft)",
+      "director": "Walter Andrae",
+      "publication_source": "Wissenschaftliches Bibellexikon im Internet (WiBiLex) / WVDOG",
+      "source_url": "https://www.die-bibel.de/ressourcen/wibilex/altes-testament/assur-stadt",
+      "grid_spec": "100m x 100m major squares, 20m x 20m sub-squares (A-E, I-V)",
+      "columns_west_to_east": [
+        "y",
+        "z",
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g",
+        "h",
+        "i",
+        "k",
+        "l",
+        "m",
+        "n"
+      ],
+      "rows_north_to_south": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "digitisation": {
+        "date": "2026-11-25",
+        "file": "05_reference_maps_and_reviews/assur-nord-digitized.json",
+        "calibration": "100 m grid lines detected on the scan; piecewise-linear px->m; accuracy ~5 m on clear outlines",
+        "note_ar": "خريطة ASSUR-NORD تغطي الصفوف 2–11 فقط؛ المدينة الجديدة جنوبها مأخوذة من خطة ASSUR 1914 (Abb. 10) على الشبكة نفسها."
+      }
+    }
+  },
+  "materials_and_blocks": {
+    "mudbrick_libn": {
+      "name_ar": "لبن طيني مجفف بالشمس",
+      "color": "#c6a36e",
+      "usage": "الزقورة الكبرى، الأسوار، القصور، وبيوت السكن مثل House N4"
+    },
+    "baked_brick": {
+      "name_ar": "آجر آشوري مفخور",
+      "color": "#b7844d",
+      "usage": "بوابة تابيرا ذات العقود الثلاثة والأدراج والممرات المعرّضة للرطوبة"
+    },
+    "temple_plaster": {
+      "name_ar": "جص معبدي مدعّم بالدعامات (نيشات)",
+      "color": "#d3b27b",
+      "usage": "واجهات معبد آشور، آنو–أدد، سين–شمش، عشتار، ونابو"
+    },
+    "glazed_brick": {
+      "name_ar": "آجر مزجّج أزرق–ذهبي",
+      "color": "#1f4e78",
+      "usage": "إفريز بوابة معبد آشور الرئيسية"
+    },
+    "parthian_stucco": {
+      "name_ar": "جص بارثي–هلنستي منقوش",
+      "color": "#e2dac9",
+      "usage": "القصر البارثي ذو الإيوانات الأربعة في الجنوب الشرقي"
+    },
+    "limestone_ashlar": {
+      "name_ar": "حجر كلسي مهندم",
+      "color": "#9e927d",
+      "usage": "الرصيف الحجري الآشوري على دجلة وصفوف المسلات (Stelenreihen)"
+    },
+    "whitewash_plaster": {
+      "name_ar": "جدران مكلّسة باللون الأبيض",
+      "color": "#f1eadb",
+      "usage": "بيت البعثة الألمانية (بيت والتر أندريه 1903–1914 والترميم 2022–2023)"
+    },
+    "eroded_mudbrick": {
+      "name_ar": "قلب لبني متآكل بفعل الأمطار",
+      "color": "#b99660",
+      "usage": "حالة الأطلال الحالية للزقورة وبقايا الأسوار وفق صور الأقمار الاصطناعية"
+    }
+  },
+  "monuments": [
+    {
+      "id": "ashur",
+      "code": "T1a",
+      "name_ar": "معبد آشور (إيشارا)",
+      "type_ar": "معبد",
+      "category": "معبد",
+      "andrae_grid": "h3–i4 (أقصى الشمال الشرقي)",
+      "coordinates_engine_1u_10m": {
+        "x": 31.57,
+        "z": -33.06
+      },
+      "dimensions_meters": {
+        "width_m": 110,
+        "depth_m": 62,
+        "height_m": 20,
+        "documented_note": "مجمع رئيسي + فناء كبير (~110 × 62 م)"
+      },
+      "architecture_and_materials": {
+        "render_style": "ashur_temple",
+        "primary_block": "temple_plaster",
+        "texture_and_shaping_note": "إكساء جص لبني دافئ مع دعامات عمودية (نيشات) وشرفات آشورية مدرّجة وإفريز آجر مزجّج أزرق–ذهبي عند البوابة، يعلو الرصيف الحجري المطل على دجلة (وفق رسم أندريه 1938 Abb. 14)."
+      },
+      "chronology": "فجر السلالات الثالث (~2500 ق.م) حتى 614 ق.م",
+      "audit_status": "added",
+      "audit_correction_note": "مصحّح في v1.4.0: ضُبط موضع معبد آشور إلى (32,-37) وزاويته إلى +24°، وأُنهي السور الشرقي عند مصطبته الجنوبية (لا يخترق الفناء الشرقي Ostanbau) وفق رسم والتر أندريه 1938.",
+      "archaeological_summary": "أقدس معابد الدولة الآشورية ومقر الإله القومي آشور (إيهورساغكوركورا / إيشارا). ثبّت شمشي-أدد الأول مخططه في القرن 18 ق.م فبقي نموذجاً لنحو 1,200 عام، وفيه كانت تجري مراسم تتويج الملوك وتُقدّم تقارير الحملات العسكرية. وأضاف سنحاريب فناءً شرقياً ذا بوابات ذات رمزية كونية لاحتفالات الربيع.",
+      "references_text": "Haller & Andrae 1955 (WVDOG 67)؛ Andrae 1938 Abb. 14؛ Gries 2017 (WVDOG 149)؛ WiBiLex §4.2.1.",
+      "source_urls": [
+        "https://www.die-bibel.de/ressourcen/wibilex/altes-testament/assur-stadt",
+        "https://itsmoreofacomment.com/2021/04/30/the-reconstruction-of-the-ashur-temple/",
+        "https://www.cambridge.org/core/journals/iraq/article/gates-and-guardians-in-sennacheribs-addition-to-the-temple-of-assur/6F7A57935392B1953DAD83F65C7B48F2"
+      ],
+      "confidence_level": "verified_excavation",
+      "geometry_and_orientation": {
+        "plan_shape_ar": "مجمع مستطيل ممتد مع فناء أمامي رئيسي + الفناء الشرقي المضاف لسنحاريب (Ostanbau)",
+        "azimuth_deg": -52.3,
+        "facing_direction_ar": "المحور الطولي جنوب غرب – شمال شرق، مع إطلالة الفناء الشرقي على دجلة (شمال شرق)",
+        "footprint_area_m2": 6820,
+        "aspect_ratio": 1.77,
+        "orientation_basis": "مخطط والتر أندريه (WVDOG 67) ومنظور DOG البانورامي"
+      },
+      "map_reference": {
+        "source": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)",
+        "label_on_map": "ASSUR-TEMPEL",
+        "digitised_on": "2026-11-25",
+        "position_accuracy_m": 5,
+        "note": "main complex ~140 x 67 m, long axis SW-NE"
+      }
+    },
+    {
+      "id": "zig",
+      "code": "T1b",
+      "name_ar": "الزقورة الكبرى (آشور–إنليل)",
+      "type_ar": "معبد",
+      "category": "معبد",
+      "andrae_grid": "g4–h5 (غرب معبد آشور مباشرة)",
+      "coordinates_engine_1u_10m": {
+        "x": 19.13,
+        "z": -22.54
+      },
+      "dimensions_meters": {
+        "width_m": 61,
+        "depth_m": 62,
+        "height_m": 32,
+        "documented_note": "61 × 62 م | الارتفاع الباقي ~30 م"
+      },
+      "architecture_and_materials": {
+        "render_style": "ziggurat",
+        "primary_block": "mudbrick_libn",
+        "texture_and_shaping_note": "يتبدّل تشكيلها بين نمطين: زقورة مدرّجة بـ4 مصاطب ودرج مركزي ومصلى علوي (إعادة التشكيل)، أو قلب آجري مخروطي متآكل بأخاديد أمطار عمودية كما يظهر في صور قلعة الشرقاط الجوية والأقمار الاصطناعية."
+      },
+      "chronology": "تأسيس شمشي-أدد الأول (1808–1776 ق.م)",
+      "audit_status": "fixed",
+      "audit_correction_note": "فُصلت عن معبد آشور ووُضعت غربه مباشرةً وفق المخطط الميداني، مع الحفاظ على أبعادها الدقيقة (61×62 م).",
+      "archaeological_summary": "البرج المدرّج العظيم في آشور، أُسس غالباً في عهد شمشي-أدد الأول وارتبط بالمعبد الرئيسي للإله آشور (ومظهره كإنليل). ما زالت كتلتها الآجرية الهائلة قائمة بارتفاع يقارب 30 متراً وتُعد أبرز معلم شاخص في الشرقاط.",
+      "references_text": "Miglus 1985 (MDOG 117)؛ Andrae 1938؛ WiBiLex §4.2.1؛ UNESCO.",
+      "source_urls": [
+        "https://www.die-bibel.de/ressourcen/wibilex/altes-testament/assur-stadt",
+        "https://seeartv.com/en/assur_qal_at_sherqat.html"
+      ],
+      "confidence_level": "verified_excavation",
+      "geometry_and_orientation": {
+        "plan_shape_ar": "مربع مدرّج (زقورة آشورية شمالية مربعة القاعدة بـ4 مصاطب ودرج محوري)",
+        "azimuth_deg": -27.5,
+        "facing_direction_ar": "الزوايا الأربع موجّهة نحو الجهات الأصلية (الشمال والجنوب والشرق والغرب) وفق التقليد الرافديني",
+        "footprint_area_m2": 3782,
+        "aspect_ratio": 1.02,
+        "orientation_basis": "توجيه الزوايا نحو الجهات الأربع (Mesopotamia Architecture / Andrae DOG Panorama)"
+      },
+      "map_reference": {
+        "source": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)",
+        "label_on_map": "solid black square (Ziqqurrat)",
+        "digitised_on": "2026-11-25",
+        "position_accuracy_m": 5,
+        "note": "~57 x 62 m measured"
+      }
+    },
+    {
+      "id": "old",
+      "code": "P1",
+      "name_ar": "القصر القديم والمدافن الملكية",
+      "type_ar": "قصر",
+      "category": "قصر",
+      "andrae_grid": "f4–g5 (غرب الزقورة الكبرى)",
+      "coordinates_engine_1u_10m": {
+        "x": 7.46,
+        "z": -15.28
+      },
+      "dimensions_meters": {
+        "width_m": 110,
+        "depth_m": 98,
+        "height_m": 14.5,
+        "documented_note": "110 × 98 م (≥10 أفنية و172 غرفة)"
+      },
+      "architecture_and_materials": {
+        "render_style": "palace",
+        "primary_block": "temple_plaster",
+        "texture_and_shaping_note": "تشكيل قصر آشوري متعدد الأفنية (فناء خارجي «بابانو» وداخلي «بيتانو») بجدران لبنية مدعّمة وشرفات وأبراج ركنية، مع إشارة رمزية لقباب المدافن الملكية أسفله."
+      },
+      "chronology": "العصر الآشوري القديم والأوسط والحديث (حتى 614 ق.م)",
+      "audit_status": "fixed",
+      "audit_correction_note": "مُعاير في v1.1.0: عُدّل الإحداثي من (7,-34) إلى (2,-34) ليقع مركز القصر (110×98 م) بدقة ضمن المربعين e3–f4 غرب الزقورة الكبرى.",
+      "archaeological_summary": "المقر الملكي الرئيس في آشور؛ تعود جذوره إلى العصر الآشوري القديم وجُدّد باستمرار في العصرين الأوسط والحديث. ضمّ إدارات الدولة، واكتشف أندريه عام 1912 أسفل غرفه مجمع المدافن الملكية المقببة لملوك آشور (التي نُهبت عند سقوط المدينة عام 614 ق.م).",
+      "references_text": "Preusser 1955 (WVDOG 66)؛ Pedde & Lundström 2008 (WVDOG 120)؛ Cambridge World History.",
+      "source_urls": [
+        "https://www.cambridge.org/core/books/cambridge-world-history/early-imperial-cities/35B4DF6EF80D9B777C454CFC62C5921F"
+      ],
+      "confidence_level": "verified_excavation",
+      "geometry_and_orientation": {
+        "plan_shape_ar": "مجمع قصري مستطيل متعدد الأفنية (≥10 أفنية و172 غرفة) بجناح بابانو وبيتانو ومدافن ملكية جنوباً",
+        "azimuth_deg": -19,
+        "facing_direction_ar": "موازٍ لحافة الجرف الشمالي مع مدخل رئيسي من الجهة الجنوبية",
+        "footprint_area_m2": 10780,
+        "aspect_ratio": 1.12,
+        "orientation_basis": "Preusser 1955 (WVDOG 66)؛ Pedde & Lundström 2008 (WVDOG 120)"
+      },
+      "map_reference": {
+        "source": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)",
+        "label_on_map": "ALTER PALAST",
+        "digitised_on": "2026-11-25",
+        "position_accuracy_m": 5,
+        "note": ""
+      }
+    },
+    {
+      "id": "aa",
+      "code": "T2",
+      "name_ar": "معبد آنو–أدد المزدوج",
+      "type_ar": "معبد",
+      "category": "معبد",
+      "andrae_grid": "e5–e6 (غرب القصر القديم)",
+      "coordinates_engine_1u_10m": {
+        "x": -5.17,
+        "z": -12.78
+      },
+      "dimensions_meters": {
+        "width_m": 76,
+        "depth_m": 56,
+        "height_m": 19.5,
+        "documented_note": "معبد مزدوج متناظر + زقورتان صغيرتان (~76 × 56 م)"
+      },
+      "architecture_and_materials": {
+        "render_style": "twin_zig",
+        "primary_block": "mudbrick_libn",
+        "texture_and_shaping_note": "فناء مركزي محاط بجدران معبدية مدعّمة وتحفّ به زقورتان متناظرتان مكسوتان باللبن الآشوري، وتتحولان إلى تلتين متآكلتين في نمط الأطلال."
+      },
+      "chronology": "العصر الآشوري الأوسط (تغلات فلاسر الأول 1114–1076 ق.م)",
+      "audit_status": "fixed",
+      "audit_correction_note": "وُضع غرب القصر القديم مباشرةً، ومُثّلت فيه الزقورتان التوأمان اللتان تحفّان الحرمين المتناظرين.",
+      "archaeological_summary": "أحد المعابد المزدوجة المميزة لآشور، مكرّس لإله السماء آنو وإله العاصفة أدد بمخطط متناظر المحور تحفّه زقورتان صغيرتان. نشر والتر أندريه دراسته التأسيسية عنه عام 1909 (WVDOG 10) ثم أُعيدت دراسته في مشروع آشور.",
+      "references_text": "Andrae 1909 (WVDOG 10)؛ Werner 2016 (WVDOG 145)؛ WiBiLex §4.2.2.",
+      "source_urls": [
+        "https://www.die-bibel.de/ressourcen/wibilex/altes-testament/assur-stadt"
+      ],
+      "confidence_level": "verified_excavation",
+      "geometry_and_orientation": {
+        "plan_shape_ar": "معبد مزدوج متناظر المحور: فناء أمامي ببوابة مزدوجة البرجين + حرمان متماثلان + زقورتان مربعتان توأمان",
+        "azimuth_deg": -40.6,
+        "facing_direction_ar": "البوابة الرئيسية نحو الجنوب الشرقي؛ الزقورتان التوأمان تحفّان الحرمين شمالاً وغرباً",
+        "footprint_area_m2": 4256,
+        "aspect_ratio": 1.36,
+        "orientation_basis": "إعادة التشكيل المعماري لوالتر أندريه (Andrae 1909, WVDOG 10)"
+      },
+      "map_reference": {
+        "source": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)",
+        "label_on_map": "ANU-ADAD-TEMPEL",
+        "digitised_on": "2026-11-25",
+        "position_accuracy_m": 5,
+        "note": "~71 x 72 m outer outline"
+      }
+    },
+    {
+      "id": "newp",
+      "code": "P2 / W1",
+      "name_ar": "القصر الجديد (توكولتي نينورتا) وحي بومبيي",
+      "type_ar": "قصر",
+      "category": "قصر",
+      "andrae_grid": "c5–d6 (المصطبة الشمالية الغربية)",
+      "coordinates_engine_1u_10m": {
+        "x": -19.3,
+        "z": -9.58
+      },
+      "dimensions_meters": {
+        "width_m": 165,
+        "depth_m": 155,
+        "height_m": 11,
+        "documented_note": "مساحة المصطبة ~27,000 م² (~165 × 160 م)"
+      },
+      "architecture_and_materials": {
+        "render_style": "terrace",
+        "primary_block": "mudbrick_libn",
+        "texture_and_shaping_note": "مصطبة لبنية ضخمة مكسوة بمداميك الطين المجفف، تعلوها بيوت فناء سكنية آشورية حديثة (حي W1) ذات أسطح طينية مسطّحة وأفنية داخلية غائرة."
+      },
+      "chronology": "توكولتي نينورتا الأول (1233–1197 ق.م) ثم أحياء W1 الحديثة",
+      "audit_status": "added",
+      "audit_correction_note": "مصحّح في v1.4.0: أُزيحت مصطبة القصر الجديد قليلاً إلى (-25,-29) بزاوية -18° لفضّ التداخل الهندسي مع بوابة تابيرا في الزاوية الشمالية الغربية.",
+      "archaeological_summary": "شيّده توكولتي نينورتا الأول على مصطبة ضخمة تقارب 27,000 متر مربع، لكنه هُجر بعد عهده. وفي العصر الآشوري الحديث المتأخر بُنيت فوق أطلاله أحياء سكنية (W1) حفظت بجودة مذهلة جعلت المنقبين يسمّونها «بومبيي آشور».",
+      "references_text": "WiBiLex §4.1.2 & §4.6 (Aaron Schmitt)؛ Miglus 1996 (WVDOG 93).",
+      "source_urls": [
+        "https://www.die-bibel.de/ressourcen/wibilex/altes-testament/assur-stadt"
+      ],
+      "confidence_level": "verified_excavation",
+      "geometry_and_orientation": {
+        "plan_shape_ar": "مصطبة مستطيلة ضخمة (~27,000 م²) تعلوها كتل بيوت فناء سكنية متلاصقة (حي W1)",
+        "azimuth_deg": -27.5,
+        "facing_direction_ar": "ممتدة بمحاذاة الحافة الصخرية الشمالية الغربية",
+        "footprint_area_m2": 25575,
+        "aspect_ratio": 1.06,
+        "orientation_basis": "WiBiLex §4.1.2؛ Miglus 1996 (WVDOG 93)"
+      },
+      "map_reference": {
+        "source": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)",
+        "label_on_map": "...PALAST (stepped enclosure)",
+        "digitised_on": "2026-11-25",
+        "position_accuracy_m": 5,
+        "note": "SE edge set 5 m inside the stepped enclosure wall (390,404)-(480,358); KB size 165 x 155 kept"
+      }
+    },
+    {
+      "id": "tab",
+      "code": "B1",
+      "name_ar": "بوابة تابيرا (بوابة عمال النحاس)",
+      "type_ar": "تحصين وبوابة",
+      "category": "معلم",
+      "andrae_grid": "a6–b7 (Gurgurri-Tor)",
+      "coordinates_engine_1u_10m": {
+        "x": -38.45,
+        "z": -0.7
+      },
+      "dimensions_meters": {
+        "width_m": 34,
+        "depth_m": 32,
+        "height_m": 16,
+        "documented_note": "بوابة مزدوجة محصّنة (~34 × 32 م) | ممر بعرض ~4.5 م وثلاثة عقود متتابعة بارتفاع ~8 م (أطلال) و~16 م (إعادة التشكيل)"
+      },
+      "architecture_and_materials": {
+        "render_style": "gate",
+        "primary_block": "baked_brick",
+        "texture_and_shaping_note": "مطابقة للصور الميدانية (ASOR وSmithsonian): عقود آجرية نصف دائرية بارزة التاج فوق جدران جانبية طويلة، وغرفتا حراسة داخليتان، وأساس حجري كلسي، مع نمط إعادة تشكيل كامل بـ4 أبراج وشرفات.",
+        "secondary_blocks": [
+          "limestone_ashlar",
+          "mudbrick_libn"
+        ],
+        "structural_components": [
+          "أساس سفلي من كتل الحجر الكلسي الخشن أسفل الجدران الآجرية",
+          "ثلاثة عقود نصف دائرية متتابعة من الآجر الآشوري المفخور بعقدين شعاعيين مزدوجين (القوس الخارجي هو الأعلى والأبرز)",
+          "غرفتا حراسة عرضيتان داخليتان بين القوس الأول والثاني، وبين الثاني والثالث",
+          "جدران جانبية طويلة من الآجر المفخور بارتفاع ~6 م (أخفض من تاج القوس الخارجي بنحو 1.5–2 م في حالة الأطلال)",
+          "أربعة أبراج مراقبة بارزة مع شرفات آشورية مدرّجة في نمط إعادة التشكيل"
+        ]
+      },
+      "chronology": "نحو القرن 14 ق.م وجددها آشور-دان الثاني وشلمنصر الثالث",
+      "audit_status": "added",
+      "audit_correction_note": "مصحّح وفق خريطة البعثة الألمانية الأصلية ASSUR-NORD وWiBiLex: بوابة تابيرا (Gurgurri-Tor B1) تقع في المربع b6–b7 متصلة بالساحة الخارجية Platz، وليس a3–b3 (التي تمثل الزاوية الصخرية الشمالية).",
+      "archaeological_summary": "أكبر وأهم مداخل آشور («مدخل جميع الأراضي» / بوابة عمال النحاس) والرابط الرئيس بين الحرم المقدس وبساتين عشتار وبيت أكيتو، والوحيدة بين بوابات آشور الـ13 المحددة بيقين أثري كامل بفضل النقوش الملكية. تتألف من ثلاثة عقود برميلية متتابعة من الآجر المفخور تحصر بينها غرفتي حراسة عرضيتين. تعرضت عام 2015 لتفجير ألحق بها دماراً بنسبة 70%، وخضعت في 2020–2021 لمشروع تثبيت طارئ نفذته الجامعة الأمريكية في السليمانية والهيئة العامة للآثار والتراث العراقية بتمويل مؤسسة ALIPH باستخدام آجر مصنّع على الطراز الآشوري.",
+      "references_text": "Andrae 1913 (WVDOG 23)؛ ASOR 2020؛ ALIPH Foundation؛ Miglus 2010؛ WiBiLex §4.4.",
+      "source_urls": [
+        "https://www.asor.org/news/2020/12/shepard-grant",
+        "https://www.aliph-foundation.org/en/projects/emergency-stabilization-of-the-outer-arch-of-the-tabira-gate-at-the-world-heritage-site-of-ashur",
+        "https://www.smithsonianmag.com/history/iraqi-site-assur-ancient-history-stands-risk-disappearing-180979241/"
+      ],
+      "confidence_level": "verified_excavation",
+      "geometry_and_orientation": {
+        "plan_shape_ar": "بوابة دفاعية مزدوجة الجدران: برجان أماميان وخلفيان + جدران جانبية طويلة تحيط بغرفتي حراسة عرضيتين + 3 عقود برميلية نصف دائرية متتابعة تعلو الجدران الجانبية",
+        "azimuth_deg": -63,
+        "facing_direction_ar": "شمال غرب نحو الخندق، ثم ينعطف الطريق نحو بيت أكيتو",
+        "footprint_area_m2": 1088,
+        "aspect_ratio": 1.06,
+        "orientation_basis": "Andrae 1913 (WVDOG 23)؛ صور ASOR 2020 وSmithsonian 2022 ومشروع ALIPH 2020–2021",
+        "portals": [
+          {
+            "wall": "junction",
+            "x": -39.3,
+            "z": -0.19,
+            "nord": [
+              266,
+              397
+            ]
+          }
+        ],
+        "passage_width_m": 4.5,
+        "passage_basis_ar": "عرض تقريبي من وصف المعلم"
+      },
+      "map_reference": {
+        "source": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)",
+        "label_on_map": "gate at PLATZ (wall junction)",
+        "digitised_on": "2026-11-25",
+        "position_accuracy_m": 5,
+        "note": ""
+      }
+    },
+    {
+      "id": "sin",
+      "code": "T3",
+      "name_ar": "معبد سين–شمش المزدوج",
+      "type_ar": "معبد",
+      "category": "معبد",
+      "andrae_grid": "f6 (جنوب القصر القديم)",
+      "coordinates_engine_1u_10m": {
+        "x": 5.49,
+        "z": -4.51
+      },
+      "dimensions_meters": {
+        "width_m": 62,
+        "depth_m": 48,
+        "height_m": 14.5,
+        "documented_note": "معبد مزدوج متناظر (~62 × 48 م)"
+      },
+      "architecture_and_materials": {
+        "render_style": "temple_court",
+        "primary_block": "temple_plaster",
+        "texture_and_shaping_note": "إكساء جص معبدي بدعامات عمودية متناظرة حول فناء مركزي مفتوح مع مدخل برجي متقابل."
+      },
+      "chronology": "العصر الآشوري الأوسط المبكر (القرن 15 ق.م وما بعده)",
+      "audit_status": "added",
+      "audit_correction_note": "مُعاير في v1.1.0: ضُبط الإحداثي إلى (-1,-21) ليتمركز بدقة ضمن المربعين e4–f5 جنوب القصر القديم.",
+      "archaeological_summary": "معبد مزدوج مكرّس لإله القمر سين وإله الشمس شمش بمخطط متقابل متناظر حول فناء مركزي، يمثل إلى جانب معبد آنو–أدد الطراز المعماري الخاص بالمعابد المزدوجة في آشور.",
+      "references_text": "Haller & Andrae 1955 (WVDOG 67)؛ Werner 2009 (WVDOG 122)؛ WiBiLex §4.2.3.",
+      "source_urls": [
+        "https://www.die-bibel.de/ressourcen/wibilex/altes-testament/assur-stadt"
+      ],
+      "confidence_level": "verified_excavation",
+      "geometry_and_orientation": {
+        "plan_shape_ar": "معبد مزدوج متقابل المحور حول فناء مركزي مفتوح (حرم سين مقابل حرم شمش)",
+        "azimuth_deg": 24,
+        "facing_direction_ar": "موازٍ للواجهة الجنوبية للقصر القديم مع مدخل محوري شرقي–غربي",
+        "footprint_area_m2": 2976,
+        "aspect_ratio": 1.29,
+        "orientation_basis": "Werner 2009 (WVDOG 122)؛ DOG Panorama"
+      },
+      "map_reference": {
+        "source": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)",
+        "label_on_map": "SIN-SCHAMASCH-TEMPEL",
+        "digitised_on": "2026-11-25",
+        "position_accuracy_m": 5,
+        "note": ""
+      }
+    },
+    {
+      "id": "ish",
+      "code": "T4",
+      "name_ar": "معبد عشتار (الطبقات العتيقة والحديثة)",
+      "type_ar": "معبد",
+      "category": "معبد",
+      "andrae_grid": "d6–e7 (جنوب غرب القصر القديم)",
+      "coordinates_engine_1u_10m": {
+        "x": -7.57,
+        "z": 2.08
+      },
+      "dimensions_meters": {
+        "width_m": 56,
+        "depth_m": 44,
+        "height_m": 13.5,
+        "documented_note": "حرم متعاقب الطبقات (~56 × 44 م)"
+      },
+      "architecture_and_materials": {
+        "render_style": "temple_court",
+        "primary_block": "temple_plaster",
+        "texture_and_shaping_note": "إكساء لبن محمرّ دافئ يميّز طبقاته الأثرية المتعاقبة مع واجهة مدعّمة وفناء حرم داخلي."
+      },
+      "chronology": "فجر السلالات الثالث (~2500 ق.م)؛ فحم 2024: 2896–2702 ق.م",
+      "audit_status": "fixed",
+      "audit_correction_note": "صُحّح موقعه من جوار الزقورة شرقاً إلى موضعه الحقيقي جنوب غرب القصر القديم وجنوب معبد آنو–أدد، مع إضافة نتائج تنقيبات 2024.",
+      "archaeological_summary": "أقدم معابد آشور والمرجع الرئيس لتتابع العمارة الدينية (الطبقات H–D ثم معابد توكولتي نينورتا الأول وآشور-ريشا-إيشي). حفظت طبقته G التي دمّرها حريق تماثيل نذرية مبكرة؛ وأثبتت عينات اللُب عام 2024 أنه بُني فوق طبقة رمل نقي مع عينة فحم تؤرخ بـ2896–2702 ق.م.",
+      "references_text": "Andrae 1922؛ Bär 2003 (WVDOG 105)؛ Schmitt 2012 (WVDOG 137)؛ Assur Project 2024.",
+      "source_urls": [
+        "https://www.en.ag.geschichte.uni-muenchen.de/research/assur1/index.html",
+        "https://www.die-bibel.de/ressourcen/wibilex/altes-testament/assur-stadt"
+      ],
+      "confidence_level": "verified_excavation",
+      "geometry_and_orientation": {
+        "plan_shape_ar": "معبد فناء وحرم داخلي (Broad-room / Bent-axis في الطبقات العتيقة ثم مستقيم المحور)",
+        "azimuth_deg": -72,
+        "facing_direction_ar": "موازٍ لشبكة شوارع الحي المقدس (شمال غرب – جنوب شرق)",
+        "footprint_area_m2": 2464,
+        "aspect_ratio": 1.27,
+        "orientation_basis": "Andrae 1922؛ Bär 2003 (WVDOG 105)؛ Schmitt 2012"
+      },
+      "map_reference": {
+        "source": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)",
+        "label_on_map": "ISCHTAR-TEMPEL (west part of the complex)",
+        "digitised_on": "2026-11-25",
+        "position_accuracy_m": 5,
+        "note": "long axis ~NNE as drawn; the east long building of the complex is the Nabu temple (labelled on ashur-map@2x / image5 / Assur_site)"
+      }
+    },
+    {
+      "id": "nabu",
+      "code": "T5",
+      "name_ar": "معبد نابو وتشميتو المزدوج",
+      "type_ar": "معبد",
+      "category": "معبد",
+      "andrae_grid": "e7 (ملاصق لمعبد عشتار جنوباً غربياً)",
+      "coordinates_engine_1u_10m": {
+        "x": -3.39,
+        "z": 3.44
+      },
+      "dimensions_meters": {
+        "width_m": 50,
+        "depth_m": 42,
+        "height_m": 13.5,
+        "documented_note": "معبد مزدوج (~50 × 42 م)"
+      },
+      "architecture_and_materials": {
+        "render_style": "temple_court",
+        "primary_block": "temple_plaster",
+        "texture_and_shaping_note": "إكساء لبن وجص آشوري حديث متأخر مع فناء مزدوج ومدخل محوري بارز."
+      },
+      "chronology": "العصر الآشوري الحديث المتأخر (سين-شر-إيشكون 627–612 ق.م)",
+      "audit_status": "added",
+      "audit_correction_note": "معلم رئيسي مفقود أُضيف بجوار معبد عشتار ومعبد سين–شمش.",
+      "archaeological_summary": "معبد مزدوج لإله الكتابة والحكمة نابو وزوجته تشميتو، شيّده الملك سين-شر-إيشكون قبيل سقوط الإمبراطورية، وتشبه هندسته معابد نابو في كالح ونينوى.",
+      "references_text": "Schmitt 2012 (WVDOG 137)؛ WiBiLex §4.2.5.",
+      "source_urls": [
+        "https://www.die-bibel.de/ressourcen/wibilex/altes-testament/assur-stadt"
+      ],
+      "confidence_level": "verified_excavation",
+      "geometry_and_orientation": {
+        "plan_shape_ar": "معبد مزدوج مستطيل بفناءين وحرمين متجاورين لنابو وتشميتو",
+        "azimuth_deg": -72,
+        "facing_direction_ar": "محاذٍ لمعبد عشتار نحو الشمال الشرقي",
+        "footprint_area_m2": 2100,
+        "aspect_ratio": 1.19,
+        "orientation_basis": "Schmitt 2012 (WVDOG 137)؛ WiBiLex §4.2.5"
+      },
+      "map_reference": {
+        "source": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)",
+        "label_on_map": "east long building of the Ishtar complex = Temple of Nabu (labels: SRC-35..37)",
+        "digitised_on": "2026-11-25",
+        "position_accuracy_m": 5,
+        "note": "adjoins the Ishtar temple on its ESE side (44 m centre offset)"
+      }
+    },
+    {
+      "id": "eastp",
+      "code": "P3",
+      "name_ar": "القصر الشرقي (شلمنصر الثالث)",
+      "type_ar": "قصر",
+      "category": "قصر",
+      "andrae_grid": "h6 (~100 م جنوب شرق القصر القديم)",
+      "coordinates_engine_1u_10m": {
+        "x": 24.46,
+        "z": -3.28
+      },
+      "dimensions_meters": {
+        "width_m": 58,
+        "depth_m": 48,
+        "height_m": 12,
+        "documented_note": "مجمع قصري آشوري حديث (~58 × 48 م)"
+      },
+      "architecture_and_materials": {
+        "render_style": "palace",
+        "primary_block": "temple_plaster",
+        "texture_and_shaping_note": "مجمع قصري بفناء داخلي مبلّط وجدران لبن مسقوفة بالطين وفق عمارة القرن التاسع ق.م."
+      },
+      "chronology": "العصر الآشوري الحديث (شلمنصر الثالث 858–824 ق.م)",
+      "audit_status": "added",
+      "audit_correction_note": "أُضيف استناداً إلى تنقيبات الهيئة العراقية للآثار (1999–2002) ودراسات ميغلوس وكامبريدج.",
+      "archaeological_summary": "قصر آشوري حديث كشفت الهيئة العامة للآثار والتراث العراقية عن أجزاء منه بين عامي 1999 و2002 على بُعد نحو 100 متر جنوب شرق القصر القديم، ويُنسب غالباً إلى الملك شلمنصر الثالث.",
+      "references_text": "Duri 2002؛ Miglus 2013؛ WiBiLex §4.1.3؛ Cambridge World History.",
+      "source_urls": [
+        "https://www.cambridge.org/core/books/cambridge-world-history/early-imperial-cities/35B4DF6EF80D9B777C454CFC62C5921F"
+      ],
+      "confidence_level": "provisional_needs_review",
+      "geometry_and_orientation": {
+        "plan_shape_ar": "مجمع قصري مستطيل بفناء مركزي مبلّط وجناح استقبال",
+        "azimuth_deg": 10,
+        "facing_direction_ar": "موازٍ لانحناء الجرف الشرقي جنوب شرق القصر القديم",
+        "footprint_area_m2": 2784,
+        "aspect_ratio": 1.21,
+        "orientation_basis": "تنقيبات الهيئة العراقية 1999–2002؛ Miglus 2013"
+      },
+      "review_flag": {
+        "previous_confidence_level": "verified_excavation",
+        "flagged_on": "2026-11-25",
+        "status": "open",
+        "issue_ar": "غير ظاهر/غير معنون في خريطة ASSUR-NORD.",
+        "issue_en": "not labelled on ASSUR-NORD; placed by the KB offset from the Old Palace (inferred)",
+        "scene_marker": "Review_Marker_P3_East_Palace"
+      }
+    },
+    {
+      "id": "n4",
+      "code": "W2",
+      "name_ar": "البيت N4 ومكتبة كاهن التعويذات (القطاع W2)",
+      "type_ar": "بيت ومكتبة",
+      "category": "سكن",
+      "andrae_grid": "h7–i8 (W2 - Wohnstadt)",
+      "coordinates_engine_1u_10m": {
+        "x": 26,
+        "z": 8
+      },
+      "dimensions_meters": {
+        "width_m": 22,
+        "depth_m": 18,
+        "height_m": 9,
+        "documented_note": "بيت فناء آشوري حديث (~22 × 18 م، ~400 م²) بنظام (بابانو/بيتانو) + مدفن مقبب"
+      },
+      "architecture_and_materials": {
+        "render_style": "house_n4",
+        "primary_block": "mudbrick_libn",
+        "texture_and_shaping_note": "تشكيل بيت فناء آشوري حديث من اللبن المجفف يضم فناءً مركزياً وغرفة المكتبة الأرشيفية، محاطاً بحلقة تمييز زمردية لسهولة رصده في المربع h8."
+      },
+      "chronology": "العصر الآشوري الحديث (نحو 725–614 ق.م – 4 أجيال)",
+      "audit_status": "fixed",
+      "audit_correction_note": "يشير W2 إلى القطاع السكني وN4 إلى المكتبة المرتبطة بالبيت. يستند موضع العرض التقريبي إلى المقارنة بالمخططات الثانوية المذكورة في map_reference. لا يمثّل مجسّم البيت رفعاً تفصيلياً للغرف.",
+      "archaeological_summary": "ارتبط البيت بأسرة Bāba-šuma-ibni ومن أفرادها Kiṣir-Aššur. أحصى أربول في دراسته 1,242 لوحاً وكسرة مسمارية منسوبة إلى البيت. تساعد حواشي النسّاخ في تتبّع التلمذة والممارسة العلاجية والطقسية. يشمل رصيد المكتبة نصوصاً طبية وطقسية، منها دليل المعزّم KAR 44 ووصفات BAM 77–78.",
+      "references_text": "Pedersén (1986), N4 · Arbøll (2021), §2.3.1, p. 20 · May (2018), pp. 63–80.",
+      "source_urls": [
+        "https://ccp.yale.edu/introduction/cities-and-libraries",
+        "https://www.die-bibel.de/ressourcen/wibilex/altes-testament/assur-stadt",
+        "https://brill.com/display/book/edcoll/9789004390751/BP000033.xml",
+        "https://www.researchgate.net/publication/233241109_Dedicating_magic_Neo-Assyrian_apotropaic_figurines_and_the_protection_of_Assur",
+        "https://tile.loc.gov/storage-services/master/gdc/gdcebookspublic/20/20/02/93/99/2020029399/2020029399.pdf#page=37",
+        "https://www.degruyterbrill.com/document/doi/10.1515/za-2018-0005/html"
+      ],
+      "confidence_level": "verified_excavation",
+      "geometry_and_orientation": {
+        "plan_shape_ar": "بيت فناء آشوري حديث مستطيل (~22×18 م) مقسّم إلى جناح عام (بابانو) وخاص ومكتبة (بيتانو)",
+        "azimuth_deg": 8,
+        "facing_direction_ar": "موازٍ لشبكة الحي السكني الشرقي قرب ضفة دجلة (المربع h8)",
+        "footprint_area_m2": 396,
+        "aspect_ratio": 1.22,
+        "orientation_basis": "Preusser 1954؛ Pedersén 1986؛ Maul 2010"
+      },
+      "map_reference": {
+        "source": "secondary labelled plans SRC-34..37 (after Andrae)",
+        "label_on_map": "house of the incantation priest / Maison de l'exorciste",
+        "digitised_on": "2026-11-25",
+        "note": "KB position kept: both labelled plans put it 20–25 m from it (ashur-map@2x ~ (253,-87), image5 ~ (228,-97))"
+      }
+    },
+    {
+      "id": "stela",
+      "code": "SP",
+      "name_ar": "ساحة وصفوف المسلات (Stelenreihen)",
+      "type_ar": "معلم تذكاري",
+      "category": "معلم",
+      "andrae_grid": "h11–i11 (Stelenreihen)",
+      "coordinates_engine_1u_10m": {
+        "x": 25.5,
+        "z": 42.05
+      },
+      "dimensions_meters": {
+        "width_m": 110,
+        "depth_m": 5,
+        "height_m": 8.5,
+        "documented_note": "ساحة ممتدة (~110 × 22 م) تضم ~140 مسلة"
+      },
+      "architecture_and_materials": {
+        "render_style": "stelae",
+        "primary_block": "limestone_ashlar",
+        "texture_and_shaping_note": "مسلات حجرية جيرية مستديرة القمة مصفوفة في صف شمالي للملوك وتجمعات جنوبية لكبار موظفي الإيبونيم فوق ساحة مرصوفة بين السورين."
+      },
+      "chronology": "العصران الآشوري الأوسط والحديث",
+      "audit_status": "added",
+      "audit_correction_note": "مصحّح وفق خريطة ASSUR-NORD وWiBiLex: صف الصفائح التذكارية (Stelenreihen SP) يقع في المربع h10–i10 في الممر الجنوبي بين السورين بجوار القصر الفرثي.",
+      "archaeological_summary": "ساحة تذكارية فريدة في بلاد الرافدين ضمت نحو 140 مسلة حجرية: صف شمالي مرتب زمنياً لملوك وملكات آشور (مثل مسلة ليبالي-شرت VA 8847)، وتجمعات جنوبية لمسلات كبار موظفي الإيبونيم (limmu). يُرجح أنها نُقلت تباعاً من معبد آشور.",
+      "references_text": "Andrae 1913b (WVDOG 24)؛ Miglus 1984؛ Oracc؛ WiBiLex §4.5.",
+      "source_urls": [
+        "https://oracc.museum.upenn.edu/nimrud/ancientkalhu/thepeople/ashur/",
+        "https://www.die-bibel.de/ressourcen/wibilex/altes-testament/assur-stadt"
+      ],
+      "confidence_level": "verified_excavation",
+      "geometry_and_orientation": {
+        "plan_shape_ar": "ممر وساحة مستطيلة ممدودة تضم صفّاً شمالياً خطياً لمسلات الملوك وتجمعات جنوبية لمسلات الموظفين",
+        "azimuth_deg": -3.5,
+        "facing_direction_ar": "يمتد شرقاً–غرباً بمحاذاة السور الداخلي (dūru rabiu)",
+        "footprint_area_m2": 2420,
+        "aspect_ratio": 5,
+        "orientation_basis": "Andrae 1913b (WVDOG 24)؛ Miglus 1984"
+      },
+      "map_reference": {
+        "source": "secondary labelled plans SRC-34..37 (after Andrae)",
+        "label_on_map": "royal stelae / stelae of officials / Rangées de stèles / Estela reial",
+        "digitised_on": "2026-11-25",
+        "note": "placed between the traced BINNENWALL and AUSSENWALL; the labelled plans put the rows ~30 m further east near the outer-wall corner"
+      }
+    },
+    {
+      "id": "par",
+      "code": "PAR",
+      "name_ar": "القصر البارثي",
+      "type_ar": "قصر",
+      "category": "قصر",
+      "andrae_grid": "h9–h10 (Parthischer Palast)",
+      "coordinates_engine_1u_10m": {
+        "x": 24,
+        "z": 20
+      },
+      "dimensions_meters": {
+        "width_m": 85,
+        "depth_m": 66,
+        "height_m": 14.5,
+        "documented_note": "مجمع قصري بأربعة إيوانات (~85 × 66 م)"
+      },
+      "architecture_and_materials": {
+        "render_style": "parthian",
+        "primary_block": "parthian_stucco",
+        "texture_and_shaping_note": "مشكّل وفق مخطط الإيوانات الأربعة (Four-Iwan Palace) حول فناء مركزي مفتوح مع أقبية برميلية وإكساء جصّي هلنستي–بارثي عاجي مزخرف بزخارف هندسية (وفق الموسوعة الإيرانية وAndrae & Lenzen 1933)."
+      },
+      "chronology": "العصر البارثي (القرن 1–3 الميلادي)",
+      "audit_status": "fixed",
+      "audit_correction_note": "مصحّح وفق خريطة ASSUR-NORD: يقع شمال صف الصفائح التذكارية مباشرة في h9–h10.",
+      "archaeological_summary": "مقر الحاكم البارثي لآشور في آخر ازدهار كبير للمدينة قبل سقوطها بيد الساسانيين في القرن الثالث الميلادي، ويُعد من أقدم القصور ذات الإيوانات الأربعة المقببة بالآجر والمكسوة بالجص المنقوش. وقد بلغت آشور البارثية نحو ثلثي مساحتها الآشورية الحديثة قبل أن يدمرها الملك الساساني أردشير الأول نحو عام 240م.",
+      "references_text": "Andrae & Lenzen 1933 (WVDOG 57)؛ Encyclopaedia Iranica؛ Hauser 2011؛ UNESCO.",
+      "source_urls": [
+        "https://www.iranicaonline.org/articles/assyria-iii/",
+        "https://www.iranicaonline.org/articles/stucco-decoration-in-iranian-architecture/",
+        "https://en.wikipedia.org/wiki/Post-imperial_Assyria"
+      ],
+      "confidence_level": "provisional_needs_review",
+      "geometry_and_orientation": {
+        "plan_shape_ar": "قصر رباعي الإيوانات (Four-Iwan Palace) حول فناء مركزي مفتوح مع عقود برميلية وغرف ركنية",
+        "azimuth_deg": 12,
+        "facing_direction_ar": "الإيوانات الأربعة مفتوحة نحو الفناء المركزي؛ المحور العام موازٍ للضفة الجنوبية الشرقية",
+        "footprint_area_m2": 5610,
+        "aspect_ratio": 1.29,
+        "orientation_basis": "Andrae & Lenzen 1933 (WVDOG 57)؛ Encyclopaedia Iranica"
+      },
+      "review_flag": {
+        "previous_confidence_level": "verified_excavation",
+        "flagged_on": "2026-11-25",
+        "status": "open",
+        "issue_ar": "غير ظاهر/غير معنون في خريطة ASSUR-NORD.",
+        "issue_en": "Parthian palace not labelled on ASSUR-NORD; KB position kept",
+        "scene_marker": "Review_Marker_PAR_Parthian_Palace"
+      }
+    },
+    {
+      "id": "aki",
+      "code": "F",
+      "name_ar": "بيت الاحتفال برأس السنة (بيت أكيتو)",
+      "type_ar": "معبد احتفالي",
+      "category": "معبد",
+      "andrae_grid": "z3–a3 (Assur-Festhaus F)",
+      "coordinates_engine_1u_10m": {
+        "x": -51.38,
+        "z": -36.13
+      },
+      "dimensions_meters": {
+        "width_m": 66,
+        "depth_m": 56,
+        "height_m": 11.5,
+        "documented_note": "معبد فناء احتفالي (~66 × 56 م)"
+      },
+      "architecture_and_materials": {
+        "render_style": "temple_court",
+        "primary_block": "temple_plaster",
+        "texture_and_shaping_note": "فناء احتفالي مفتوح محاط بأروقة لبنية وبوابة حجرية موجهة نحو طريق الموكب من بوابة تابيرا، تحيط به بساتين قديمة."
+      },
+      "chronology": "عهد الملك سنحاريب (704–681 ق.م)",
+      "audit_status": "fixed",
+      "audit_correction_note": "مصحّح وموثّق وفق خريطة ASSUR-NORD: بيت أكيتو F في مجرى النهر القديم Altes Flussbett في المربع z3–a3.",
+      "archaeological_summary": "بناه سنحاريب خارج أسوار آشور في الجهة الشمالية الغربية لإقامة طقوس عيد رأس السنة (أكيتو) للإله آشور ضمن إصلاحاته الدينية التي أعادت صياغة ملحمة الخلق إينوما إليش لتجعل آشور بطلها بدلاً من مردوخ.",
+      "references_text": "Andrae & Haller 1955؛ Miglus 1993؛ Frahm 1997؛ WiBiLex §4.3؛ Oracc.",
+      "source_urls": [
+        "https://www.die-bibel.de/ressourcen/wibilex/altes-testament/assur-stadt",
+        "https://oracc.museum.upenn.edu/nimrud/ancientkalhu/thepeople/ashur/"
+      ],
+      "confidence_level": "verified_excavation",
+      "geometry_and_orientation": {
+        "plan_shape_ar": "معبد فناء احتفالي مستطيل محاط بأروقة معمدة وقاعة قدس أقداس عريضة (Breitraum) وبوابة برونزية",
+        "azimuth_deg": -68.4,
+        "facing_direction_ar": "بوابة الموكب مفتوحة نحو الجنوب الشرقي باتجاه بوابة تابيرا (~200 م)",
+        "footprint_area_m2": 3696,
+        "aspect_ratio": 1.18,
+        "orientation_basis": "Andrae & Haller 1955؛ Miglus 1993؛ WiBiLex §4.3"
+      },
+      "map_reference": {
+        "source": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)",
+        "label_on_map": "ASSUR-FESTHAUS",
+        "digitised_on": "2026-11-25",
+        "position_accuracy_m": 5,
+        "note": "outer enclosure ~64 x 57 m measured"
+      }
+    },
+    {
+      "id": "and",
+      "code": "GH",
+      "name_ar": "بيت أندريه (مقر البعثة الألمانية)",
+      "type_ar": "مقر بعثة",
+      "category": "سكن",
+      "andrae_grid": "i1–i2 (الشمال الشرقي على ضفة دجلة أسفل معبد آشور)",
+      "coordinates_engine_1u_10m": {
+        "x": 38.5,
+        "z": -52
+      },
+      "dimensions_meters": {
+        "width_m": 38,
+        "depth_m": 28,
+        "height_m": 11.5,
+        "documented_note": "مجمع البعثة والقاعة الكبرى (~38 × 28 م)"
+      },
+      "architecture_and_materials": {
+        "render_style": "andrae_house",
+        "primary_block": "whitewash_plaster",
+        "texture_and_shaping_note": "جدران مطليّة بالكلس الأبيض مع رواق فناء ونخيل باسق على ضفة دجلة، وألواح طاقة شمسية على السطح وفق صور ترميم بعثة جامعة ميونخ (2022–2023)."
+      },
+      "chronology": "1903–1914 | رُمّم أيلول 2022 – كانون الثاني 2023",
+      "audit_status": "fixed",
+      "audit_correction_note": "مصحّح في v1.4.0: أُزيح بيت أندريه إلى (38.5,-52) ليجلس بالكامل على مصطبة ضفة دجلة خارج حافة انحدار الجرف الصخري دون تداخل.",
+      "archaeological_summary": "مقر إقامة وعمل والتر أندريه وفريقه (1903–1914)؛ بُني بدءاً من 14 آب 1903 ويطل مباشرةً على نهر دجلة شمال شرق المعبد. تضرر بشدة أواخر 2016، ثم أعادت بعثة كارين رادنر (جامعة ميونخ) والهيئة العراقية للآثار ترميمه وتزويده بالطاقة الشمسية (2022–2023).",
+      "references_text": "LMU Munich (Assur Project 2023–2025)؛ Maul 1998.",
+      "source_urls": [
+        "https://www.en.ag.geschichte.uni-muenchen.de/research/assur1/index.html"
+      ],
+      "confidence_level": "provisional_needs_review",
+      "geometry_and_orientation": {
+        "plan_shape_ar": "مجمع فناء على شكل حرف U مطلي بالكلس الأبيض مع رواق وقاعة كبرى ونخيل فناء",
+        "azimuth_deg": 22,
+        "facing_direction_ar": "مفتوح ومطل مباشرةً على مجرى نهر دجلة شمال شرق معبد آشور",
+        "footprint_area_m2": 1064,
+        "aspect_ratio": 1.36,
+        "orientation_basis": "LMU Munich 2022–2023 Restoration Plans"
+      },
+      "review_flag": {
+        "previous_confidence_level": "verified_excavation",
+        "flagged_on": "2026-11-25",
+        "status": "open",
+        "issue_ar": "غير ظاهر/غير معنون في خريطة ASSUR-NORD.",
+        "issue_en": "expedition house not on ASSUR-NORD; KB position kept",
+        "scene_marker": "Review_Marker_GH_Andrae_House"
+      }
+    },
+    {
+      "id": "newtown",
+      "code": "MAG / ERT",
+      "name_ar": "نطاق المسح المغناطيسي والكهربائي للمدينة الجديدة (2023–2024)",
+      "type_ar": "حي ومنطقة تنقيب",
+      "category": "سكن",
+      "andrae_grid": "e11–g12 (وسط المدينة الجديدة – ālu eššu)",
+      "coordinates_engine_1u_10m": {
+        "x": 5,
+        "z": 48
+      },
+      "dimensions_meters": {
+        "width_m": 72,
+        "depth_m": 14,
+        "height_m": 5,
+        "documented_note": "مسح مغناطيسي ومقاومة كهربائية لكامل المدينة الجديدة (~250 × 500 م)"
+      },
+      "architecture_and_materials": {
+        "render_style": "excavation",
+        "primary_block": "mudbrick_libn",
+        "texture_and_shaping_note": "خندق تنقيب طبقي مربّع الحواف يُظهر أساسات جدران لبنية منكشفة ومسارات المسح المغناطيسي لبعثة 2023–2025."
+      },
+      "chronology": "توسعة بوزور-آشور الثالث (~1540 ق.م) حتى العصر البارثي",
+      "audit_status": "added",
+      "audit_correction_note": "محدّث في v1.2.0: خُصص لتمثيل نطاق المسح الجيوفيزيائي (فاسبيندر 2023–2024) بعد فصل قطاعات التنقيب NT1 وNT2 والمدفن البارثي كمعالم مستقلة.",
+      "archaeological_summary": "الامتداد الجنوبي الذي ضمّه بوزور-آشور الثالث إلى أسوار آشور منتصف الألف الثاني ق.م. شهد منذ 2023 مسحاً مغناطيسياً وكهربائياً وتنقيبات طبقية حتى التربة البكر (159.08 م فوق سطح البحر) بقيادة كارين رادنر وجانوشا كريبنر والهيئة العراقية للآثار.",
+      "references_text": "Radner & Squitieri 2024 (Exploring Assur 1)؛ LMU Munich 2023–2025.",
+      "source_urls": [
+        "https://www.en.ag.geschichte.uni-muenchen.de/research/assur1/index.html"
+      ],
+      "confidence_level": "provisional_needs_review",
+      "geometry_and_orientation": {
+        "plan_shape_ar": "نطاق مسح جيوفيزيائي مستطيل (~250 × 500 م) يغطي تخطيط الشوارع والمباني المدفونة",
+        "azimuth_deg": 4,
+        "facing_direction_ar": "ممتد شرقاً–غرباً عبر قلب المدينة الجديدة",
+        "footprint_area_m2": 3744,
+        "aspect_ratio": 1.38,
+        "orientation_basis": "Fassbinder / LMU Munich Magnetometer & ERT Survey 2023–2024"
+      },
+      "review_flag": {
+        "previous_confidence_level": "verified_excavation",
+        "flagged_on": "2026-11-25",
+        "status": "open",
+        "issue_ar": "غير ظاهر/غير معنون في خريطة ASSUR-NORD.",
+        "issue_en": "New Town lies at X 310..670, Y -450..-990 on ASSUR 1914; the KB position is outside the walls (south of the AUSSENWALL)",
+        "scene_marker": "Review_Marker_MAG_New_Town"
+      }
+    },
+    {
+      "id": "nt1_buildings",
+      "code": "NT1 (A/B/C)",
+      "name_ar": "مجمع التنقيب NT1: المباني A وB وC وصومعة الحبوب",
+      "type_ar": "مجمع سكني طبقي وصومعة (2023–2025)",
+      "category": "سكن",
+      "andrae_grid": "g11 (تلّة شرق المدينة الجديدة قرب دجلة)",
+      "coordinates_engine_1u_10m": {
+        "x": 17,
+        "z": 45
+      },
+      "dimensions_meters": {
+        "width_m": 20,
+        "depth_m": 16,
+        "height_m": 9.5,
+        "documented_note": "المبنى الآشوري الحديث B (~260 م²) + المبنى الهلنستي A (~200 م²) وصومعة حبوب + المبنى C"
+      },
+      "architecture_and_materials": {
+        "render_style": "nt1_complex",
+        "primary_block": "mudbrick_libn",
+        "texture_and_shaping_note": "تشكيل طبقي يجمع أساسات المبنى الآشوري الحديث B (~260 م²) وفناء المبنى السلوقي A (~200 م²) مع الصومعة الأسطوانية الغائرة والمبنى ما بعد الآشوري C (وفق تقارير LMU 2023–2025)."
+      },
+      "chronology": "العصر الآشوري الأوسط والحديث حتى السلوقي (تابوت مؤرخ 159/158 ق.م)",
+      "audit_status": "added",
+      "audit_correction_note": "مضاف في v1.2.0 من تقارير بعثة جامعة ميونخ والهيئة العراقية للآثار (مواسم 2023 و2024 و2025) بمحاذاة منطقة SBAH 2002 (New Town 4).",
+      "archaeological_summary": "أبرز اكتشافات بعثة جامعة ميونخ ومونستر والهيئة العراقية (2023–2025) على تلّة شرق المدينة الجديدة: كشفت عن تسلسل طبقي متصل من التربة البكر (159.08 م) حتى السطح (162.97 م)، يضم المبنى الآشوري الحديث الضخم B (~260 م² مكشوفة)، وفوقه المبنى C من فترة ما بعد سقوط آشور (القرن 6–5 ق.م)، ثم المبنى الهلنستي/السلوقي A (~200 م²) المزوّد بصومعة حبوب عميقة وتابوت فخاري يحمل نقشاً أبجدياً مؤرخاً بدقة عام 159/158 ق.م.",
+      "references_text": "Radner, Kreppner, Richter & Squitieri – Exploring Assur Vols. 1–3 (LMU Munich 2023–2025).",
+      "source_urls": [
+        "https://www.en.ag.geschichte.uni-muenchen.de/research/assur1/2023_excavation/index.html",
+        "https://www.en.ag.geschichte.uni-muenchen.de/research/assur1/2024_excavation/index.html",
+        "https://www.en.ag.geschichte.uni-muenchen.de/research/assur1/excavation_2025/index.html"
+      ],
+      "confidence_level": "provisional_needs_review",
+      "geometry_and_orientation": {
+        "plan_shape_ar": "مجمع سكني طبقي متراكب: مستطيل المبنى الآشوري B (~260 م²) + فناء السلوقي A (~200 م²) + صومعة أسطوانية",
+        "azimuth_deg": 6,
+        "facing_direction_ar": "متمركز على التلّة الجنوبية الشرقية موازياً للسور الجنوبي",
+        "footprint_area_m2": 320,
+        "aspect_ratio": 1.25,
+        "orientation_basis": "LMU Munich Preliminary Reports 2023–2025 (Squares 261433 / 262433)"
+      },
+      "review_flag": {
+        "previous_confidence_level": "verified_excavation",
+        "flagged_on": "2026-11-25",
+        "status": "open",
+        "issue_ar": "غير ظاهر/غير معنون في خريطة ASSUR-NORD.",
+        "issue_en": "New Town lies at X 310..670, Y -450..-990 on ASSUR 1914; the KB position is outside the walls (south of the AUSSENWALL)",
+        "scene_marker": "Review_Marker_NT1_Complex"
+      }
+    },
+    {
+      "id": "nt1_tomb",
+      "code": "NT1-T",
+      "name_ar": "المدفن البارثي المقبب الكبير (تنقيب 2023)",
+      "type_ar": "مدفن مقبب بالآجر (2023)",
+      "category": "معلم",
+      "andrae_grid": "h11 (جنوب شرق المدينة الجديدة قرب NT1)",
+      "coordinates_engine_1u_10m": {
+        "x": 19,
+        "z": 48
+      },
+      "dimensions_meters": {
+        "width_m": 8,
+        "depth_m": 6,
+        "height_m": 6.5,
+        "documented_note": "مدفن غرفة مقبب بمساحة 46 م² (~8 × 6 م) مبني بالآجر"
+      },
+      "architecture_and_materials": {
+        "render_style": "parthian_tomb",
+        "primary_block": "baked_brick",
+        "texture_and_shaping_note": "تشكيل غرفة دفن مقببة بعقود برميلية من الآجر المفخور بمساحة 46 م²، أُعيد في جدرانها استخدام آجرات مختومة بنقش رصيف دجلة للملك أدد-نيراري الأول (1305–1274 ق.م)."
+      },
+      "chronology": "العصر البارثي (يقطع طبقات المبنى السلوقي A)",
+      "audit_status": "added",
+      "audit_correction_note": "مضاف في v1.2.0 استناداً إلى تقرير موسم 2023 لبعثة جامعة ميونخ والهيئة العراقية للآثار.",
+      "archaeological_summary": "مدفن بارثي كبير مقبب بمساحة 46 متراً مربعاً اكتُشف شرق قطاع NT1 عام 2023، عُثر داخله على أكثر من اثني عشر هيكلاً عظمياً وأمفورات بارثية، وتضمّنت جدرانه ثلاث كسر آجر معاد استخدامها للملك أدد-نيراري الأول تخلّد بناءه للرصيف النهري في آشور.",
+      "references_text": "LMU Munich Preliminary Report 2023 (Radner & Squitieri 2024).",
+      "source_urls": [
+        "https://www.en.ag.geschichte.uni-muenchen.de/research/assur1/2023_excavation/index.html",
+        "https://www.en.ag.geschichte.uni-muenchen.de/research/assur1/2024_excavation/index.html"
+      ],
+      "confidence_level": "provisional_needs_review",
+      "geometry_and_orientation": {
+        "plan_shape_ar": "غرفة دفن مستطيلة مقببة بعقد برميلي آجري (46 م²)",
+        "azimuth_deg": 8,
+        "facing_direction_ar": "المحور الطولي شرق–غرب بمحاذاة قطاع NT1",
+        "footprint_area_m2": 48,
+        "aspect_ratio": 1.33,
+        "orientation_basis": "LMU Munich 2023 Campaign Report"
+      },
+      "review_flag": {
+        "previous_confidence_level": "verified_excavation",
+        "flagged_on": "2026-11-25",
+        "status": "open",
+        "issue_ar": "غير ظاهر/غير معنون في خريطة ASSUR-NORD.",
+        "issue_en": "New Town lies at X 310..670, Y -450..-990 on ASSUR 1914; the KB position is outside the walls (south of the AUSSENWALL)",
+        "scene_marker": "Review_Marker_NT1_Tomb"
+      }
+    },
+    {
+      "id": "nt2_shaft",
+      "code": "NT2",
+      "name_ar": "بئر التصريف الصخري وطريق المدينة الجديدة (NT2 – 2024)",
+      "type_ar": "منشأة هيدروليكية وطريق (2024)",
+      "category": "معلم",
+      "andrae_grid": "e11 (أخفض نقطة أمام السور الجنوبي)",
+      "coordinates_engine_1u_10m": {
+        "x": -4,
+        "z": 48
+      },
+      "dimensions_meters": {
+        "width_m": 10,
+        "depth_m": 4,
+        "height_m": 4,
+        "documented_note": "خندق 10×2 م بعمق 6 م + بئر تصريف دائري محفور بالصخر بقطر 3 م"
+      },
+      "architecture_and_materials": {
+        "render_style": "drainage_shaft",
+        "primary_block": "limestone_ashlar",
+        "texture_and_shaping_note": "خندق تنقيب مستطيل (10×2 م) يتوسطه بئر تصريف عمودي دائري بقطر 3 أمتار محفور في طبقة الحصى الصخرية ومملوء بالحصى وكسر الفخار لتصريف مياه الأمطار عن السور الجنوبي."
+      },
+      "chronology": "النصف الثاني من القرن 14 ق.م حتى العصر البارثي",
+      "audit_status": "added",
+      "audit_correction_note": "مضاف في v1.2.0 استناداً إلى تقرير موسم 2024 لبعثة جامعة ميونخ والهيئة العراقية للآثار.",
+      "archaeological_summary": "فُتح خندق NT2 عام 2024 لفحص طريق قديم رصدته المسوحات المغناطيسية أمام السور الجنوبي؛ وعند عمق 3 أمتار اكتُشف بئر تصريف عمودي دائري بقطر 3 أمتار محفور في الصخر الطبيعي عند أخفض نقطة في المدينة الجديدة لتسريب مياه الأمطار والصرف ومنع تضرر أساسات السور التحصيني.",
+      "references_text": "LMU Munich Preliminary Report 2024 (Operation NT2).",
+      "source_urls": [
+        "https://www.en.ag.geschichte.uni-muenchen.de/research/assur1/2024_excavation/index.html"
+      ],
+      "confidence_level": "provisional_needs_review",
+      "geometry_and_orientation": {
+        "plan_shape_ar": "خندق مستطيل (10×2 م شرق–غرب) يتوسطه بئر تصريف أسطواني عمودي بقطر 3 م وعمق 6 م",
+        "azimuth_deg": 0,
+        "facing_direction_ar": "محور الخندق شرق–غرب تماماً أمام السور الجنوبي",
+        "footprint_area_m2": 40,
+        "aspect_ratio": 2.5,
+        "orientation_basis": "LMU Munich 2024 Campaign Report (Operation NT2)"
+      },
+      "review_flag": {
+        "previous_confidence_level": "verified_excavation",
+        "flagged_on": "2026-11-25",
+        "status": "open",
+        "issue_ar": "غير ظاهر/غير معنون في خريطة ASSUR-NORD.",
+        "issue_en": "New Town lies at X 310..670, Y -450..-990 on ASSUR 1914; the KB position is outside the walls (south of the AUSSENWALL)",
+        "scene_marker": "Review_Marker_NT2_Shaft"
+      }
+    },
+    {
+      "id": "west_residential_terrace",
+      "code": "W1",
+      "name_ar": "حي مصطبة القصر الغربي (بيوت ميغلوس وهراودا)",
+      "type_ar": "حي سكني وتنقيب حديث (1989–2001)",
+      "category": "سكن",
+      "andrae_grid": "c6–d6 (W1 - Palastterrasse)",
+      "coordinates_engine_1u_10m": {
+        "x": -21,
+        "z": -4.08
+      },
+      "dimensions_meters": {
+        "width_m": 32,
+        "depth_m": 24,
+        "height_m": 7,
+        "documented_note": "عمليتا Ostabschnitt وWestabschnitt + أول مسح مغناطيسي بالعراق (2 هكتار)"
+      },
+      "architecture_and_materials": {
+        "render_style": "west_ops",
+        "primary_block": "mudbrick_libn",
+        "texture_and_shaping_note": "مربعان تنقيبيان متجاوران يظهران جدران بيوت فناء من اللبن وأرضيات مرصوفة بالآجر من العصرين الآشوري الأوسط والحديث ضمن القطاع السكني الغربي."
+      },
+      "chronology": "العصران الآشوري الأوسط والحديث حتى البارثي",
+      "audit_status": "added",
+      "audit_correction_note": "مصحّح وموثّق وفق خريطة ASSUR-NORD ومخططات ميغلوس وهراودا 1989-2001: القطاع السكني W1 في مصطبة القصر (dB 5IV وdA 6III-IV) ويشمل البيوت ذات القبور المقببة.",
+      "archaeological_summary": "عمليتا تنقيب رئيسيتان في القطاع الغربي من آشور (Ostabschnitt وWestabschnitt) بدأهما بارتل هراودا (1989–1990) برفقة أول مسح مغناطيسي أثري في العراق (هكتاران)، واستأنفهما بيتر ميغلوس والهيئة العراقية (2000–2001) لدراسة تطور النسيج الحضري والمساكن والمدافن المنزلية.",
+      "references_text": "Miglus et al. 2000 (MDOG 132) & 2002 (MDOG 134)؛ Hrouda 1991؛ Assur.de.",
+      "source_urls": [
+        "https://www.assur.de/Themen/new_excavations/Ashur2000/ashur2000.html",
+        "https://www.en.ag.geschichte.uni-muenchen.de/research/assur1/index.html"
+      ],
+      "confidence_level": "verified_excavation",
+      "geometry_and_orientation": {
+        "plan_shape_ar": "قطاعان تنقيبيان متجاوران (Ostabschnitt وWestabschnitt) يضمان بيوت فناء مرصوفة وشوارع سكنية",
+        "azimuth_deg": -18,
+        "facing_direction_ar": "موازٍ لانحدار السور الغربي والشبكة السكنية الداخلية",
+        "footprint_area_m2": 768,
+        "aspect_ratio": 1.33,
+        "orientation_basis": "Hrouda 1989–1990؛ Miglus 2000–2001 (MDOG 132 & 134)"
+      },
+      "stacked_on": "newp",
+      "map_reference": {
+        "source": "ASSUR-NORD",
+        "label_on_map": "house blocks inside the palace enclosure",
+        "digitised_on": "2026-11-25"
+      }
+    },
+    {
+      "id": "dittmann_sounding",
+      "code": "DS-88",
+      "name_ar": "خندق السبر العميق شرق معبد عشتار (ديتمان 1988–1989)",
+      "type_ar": "سبر طبقي عميق (1988–1989)",
+      "category": "معلم",
+      "andrae_grid": "e7 (شرق معبد عشتار مباشرة)",
+      "coordinates_engine_1u_10m": {
+        "x": -1.57,
+        "z": 8.08
+      },
+      "dimensions_meters": {
+        "width_m": 16,
+        "depth_m": 12,
+        "height_m": 4,
+        "documented_note": "خندق سبر طبقي عميق شرق معبد عشتار لدراسة طبقات الألف الثالث ق.م"
+      },
+      "architecture_and_materials": {
+        "render_style": "deep_sounding",
+        "primary_block": "eroded_mudbrick",
+        "texture_and_shaping_note": "حفرة سبر طبقي متدرجة الحواف توثّق أقدم طبقات الاستيطان الحضري شرق معبد عشتار (تتكامل مع عينات لبّ 2024 المؤرّخة 2896–2702 ق.م)."
+      },
+      "chronology": "الألف الثالث ق.م (فجر السلالات) حتى العصر الآشوري",
+      "audit_status": "added",
+      "audit_correction_note": "مضاف في v1.2.0 لتوثيق بعثة جامعة برلين الحرة بقيادة راينهارد ديتمان (1988–1989).",
+      "archaeological_summary": "خندق سبر طبقي عميق فتحته بعثة جامعة برلين الحرة بقيادة راينهارد ديتمان (1988–1989) مباشرةً شرق معبد عشتار لفحص أقدم طبقات التأسيس المبكر لمدينة آشور في الألف الثالث ق.م.",
+      "references_text": "Dittmann 1990 (MDOG 122)؛ Assur.de Excavation History.",
+      "source_urls": [
+        "https://www.assur.de/Themen/Grabungsgeschichte_Engl/grabungsgeschichte_engl.html"
+      ],
+      "confidence_level": "provisional_needs_review",
+      "geometry_and_orientation": {
+        "plan_shape_ar": "خندق سبر طبقي عميق متدرّج الجدران (Tiefschnitt)",
+        "azimuth_deg": -20,
+        "facing_direction_ar": "موازٍ للواجهة الشرقية لمعبد عشتار",
+        "footprint_area_m2": 192,
+        "aspect_ratio": 1.33,
+        "orientation_basis": "Dittmann 1988–1989 (MDOG 122)"
+      },
+      "review_flag": {
+        "previous_confidence_level": "verified_excavation",
+        "flagged_on": "2026-11-25",
+        "status": "open",
+        "issue_ar": "غير ظاهر/غير معنون في خريطة ASSUR-NORD.",
+        "issue_en": "1988 sounding, post-dates the map; placed by the KB offset from the Ishtar temple (inferred)",
+        "scene_marker": "Review_Marker_DS88_Dittmann"
+      }
+    },
+    {
+      "id": "west_gate",
+      "code": "B2",
+      "name_ar": "البوابة الغربية (بوابة السور الغربي / بوابة الجبل؟)",
+      "type_ar": "بوابة دفاعية في السور الغربي",
+      "category": "معلم",
+      "andrae_grid": "d10 (Westtor)",
+      "coordinates_engine_1u_10m": {
+        "x": -11.51,
+        "z": 31.53
+      },
+      "dimensions_meters": {
+        "width_m": 24,
+        "depth_m": 22,
+        "height_m": 13,
+        "documented_note": "24 × 22 م تقدير لكتلة كل مدخل. المسافة بين مركزي الفتحتين نحو 41 م من لوحة الشمال."
+      },
+      "architecture_and_materials": {
+        "render_style": "city_gate",
+        "primary_block": "baked_brick",
+        "texture_and_shaping_note": "بوابة محصّنة ببرجين جانبيين بارزين وممر معقود يخترق السورين الغربيين نحو هضبة الجزيرة والوادي الغربي."
+      },
+      "geometry_and_orientation": {
+        "plan_shape_ar": "مدخلان متعاقبان، لكل منهما برجان. محور العبور يصل بين فتحتي السورين.",
+        "azimuth_deg": -128.23,
+        "facing_direction_ar": "جنوب غرب عبر فتحتين متزاحتين في السورين",
+        "footprint_area_m2": 528,
+        "aspect_ratio": 1.09,
+        "orientation_basis": "QuickBird-2 Satellite Feature 10؛ Andrae 1913 (WVDOG 23)",
+        "portals": [
+          {
+            "wall": "inner",
+            "x": -10.31,
+            "z": 29.48,
+            "nord": [
+              470.5,
+              610
+            ]
+          },
+          {
+            "wall": "outer",
+            "x": -13.56,
+            "z": 32.04,
+            "nord": [
+              447.5,
+              628.5
+            ]
+          }
+        ],
+        "passage_width_m": 5,
+        "passage_basis_ar": "عرض تقديري لأغراض العرض"
+      },
+      "chronology": "العصران الآشوري الأوسط والحديث",
+      "audit_status": "added",
+      "audit_correction_note": "مصحّح وفق خريطة ASSUR-NORD وWiBiLex: البوابة الغربية (Westtor B) تقع في المربع d9–e9 وتخترق كلاً من السور الداخلي Binnenwall والسور الخارجي Aussenwall.",
+      "archaeological_summary": "المدخل الغربي الرئيس على الجبهة البرية لآشور بين بوابة تابيرا شمالاً وبوابة دجلة جنوباً، يخترق السور المزدوج باتجاه الوادي الغربي وطرق بادية الجزيرة (وربما توافق «بوابة الجبل» abul šadî في النصوص).",
+      "references_text": "Andrae 1913 (WVDOG 23)؛ QuickBird-2 Satellite Study (Feature 10)؛ Miglus 1982.",
+      "source_urls": [
+        "https://www.researchgate.net/publication/234507720_Multitemporal_Satellite_Images_for_Knowledge_of_the_Assyrian_Capital_Cities_and_for_Monitoring_Landscape_Transformations_in_the_Upper_Course_of_Tigris_River"
+      ],
+      "confidence_level": "verified_satellite_and_field",
+      "map_reference": {
+        "source": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)",
+        "label_on_map": "paired gate through BINNENWALL + AUSSENWALL",
+        "digitised_on": "2026-11-25",
+        "position_accuracy_m": 5,
+        "note": ""
+      }
+    },
+    {
+      "id": "tigris_gate",
+      "code": "B3",
+      "name_ar": "بوابة دجلة والبرج الجنوبي الغربي الكبير",
+      "type_ar": "بوابة وبرج زاوية تحصيني",
+      "category": "معلم",
+      "andrae_grid": "c8–c9 (الزاوية الجنوبية الغربية للسور الداخلي)",
+      "coordinates_engine_1u_10m": {
+        "x": -26.76,
+        "z": 19.83
+      },
+      "dimensions_meters": {
+        "width_m": 26,
+        "depth_m": 22,
+        "height_m": 15,
+        "documented_note": "بوابة زاوية مع البرج الكبير لبوابة دجلة (~26 × 22 م) عند التقاء السور الداخلي بسور المدينة الجديدة"
+      },
+      "architecture_and_materials": {
+        "render_style": "city_gate",
+        "primary_block": "mudbrick_libn",
+        "texture_and_shaping_note": "بوابة محصّنة يلاصقها «البرج الكبير لبوابة دجلة» الذي جدّده تغلات فلاسر الأول وآشور-بيل-كالا عند النهاية الجنوبية للخندق الدفاعي الغربي."
+      },
+      "geometry_and_orientation": {
+        "plan_shape_ar": "بوابة زاوية دفاعية مرفقة ببرج ركني ضخم (asa'ittu)",
+        "azimuth_deg": -136.1,
+        "facing_direction_ar": "جنوب غرب في العرض التفسيري العام فقط، الموضع غير محسوم",
+        "footprint_area_m2": 572,
+        "aspect_ratio": 1.18,
+        "orientation_basis": "Miglus 1982 (pp. 269–270)؛ نقوش تغلات فلاسر الأول وآشور-بيل-كالا (RIMA 2)",
+        "portals": [
+          {
+            "wall": "inner",
+            "x": -26.76,
+            "z": 19.83
+          }
+        ],
+        "passage_width_m": 5,
+        "passage_basis_ar": "عرض تقديري لأغراض العرض"
+      },
+      "chronology": "العصر الآشوري الأوسط والحديث (تغلات فلاسر الأول وآشور-بيل-كالا)",
+      "audit_status": "added",
+      "audit_correction_note": "أُضيفت في v1.6.0 استناداً إلى نقوش حفر الخندق بين بوابة تابيرا وبوابة دجلة (Miglus 1982).",
+      "archaeological_summary": "معلم تحصيني مفصلي في الزاوية الجنوبية الغربية للمدينة الداخلية؛ تذكر نقوش تغلات فلاسر الأول وآشور-بيل-كالا ترميم «البرج الكبير لبوابة دجلة» وحفر الخندق الدفاعي الممتد من بوابة تابيرا شمال غرب حتى بوابة دجلة جنوب غرب.",
+      "references_text": "Miglus 1982 (269–270)؛ Grayson RIMA 2 (A.0.87.3 & A.0.89.7)؛ UCM Fortifications Study.",
+      "source_urls": [
+        "https://docta.ucm.es/bitstreams/40a54f28-99ff-49fd-847b-73943d053fa3/download"
+      ],
+      "confidence_level": "provisional_needs_review",
+      "review_flag": {
+        "previous_confidence_level": "verified_excavation",
+        "flagged_on": "2026-11-25",
+        "status": "open",
+        "issue_ar": "غير ظاهر/غير معنون في خريطة ASSUR-NORD.",
+        "issue_en": "no gate drawn here on ASSUR-NORD; snapped onto the traced Binnenwall",
+        "scene_marker": "Review_Marker_B3_Tigris_Gate"
+      }
+    },
+    {
+      "id": "south_inner_gate",
+      "code": "B4",
+      "name_ar": "البوابة الجنوبية للسور الداخلي (رابطة المدينة الجديدة)",
+      "type_ar": "بوابة داخلية بين قطاعي المدينة",
+      "category": "معلم",
+      "andrae_grid": "k10 (Südtor)",
+      "coordinates_engine_1u_10m": {
+        "x": 47.61,
+        "z": 34.31
+      },
+      "dimensions_meters": {
+        "width_m": 22,
+        "depth_m": 18,
+        "height_m": 12.5,
+        "documented_note": "بوابة وصل داخلية (~22 × 18 م) موثّقة بالأقمار الاصطناعية (QuickBird-2 المعلم 11)"
+      },
+      "architecture_and_materials": {
+        "render_style": "city_gate",
+        "primary_block": "mudbrick_libn",
+        "texture_and_shaping_note": "بوابة ببرجين جانبيين تخترق السور الداخلي (dūru rabiu) لربط المدينة الداخلية (libbi āli) بالمدينة الجديدة (ālu eššu) شرق ساحة المسلات."
+      },
+      "geometry_and_orientation": {
+        "plan_shape_ar": "مدخل ببرجين على انعطاف السور الداخلي",
+        "azimuth_deg": 146.4,
+        "facing_direction_ar": "جنوب شرق من المدينة الداخلية إلى المدينة الجديدة",
+        "footprint_area_m2": 396,
+        "aspect_ratio": 1.22,
+        "orientation_basis": "QuickBird-2 Satellite Feature 11؛ Andrae 1913 (WVDOG 23)",
+        "portals": [
+          {
+            "wall": "inner",
+            "x": 47.32,
+            "z": 34.47,
+            "nord": [
+              878,
+              645
+            ]
+          }
+        ],
+        "passage_width_m": 5,
+        "passage_basis_ar": "عرض تقديري لأغراض العرض"
+      },
+      "chronology": "العصر الآشوري الأوسط (توسعة بوزور-آشور الثالث) والحديث",
+      "audit_status": "added",
+      "audit_correction_note": "مصحّح وفق خريطة ASSUR-NORD: البوابة الجنوبية Südtor تقع في المربع l10 في السور الداخلي المطل على المدينة الجديدة.",
+      "archaeological_summary": "البوابة المحورية في السور الداخلي الجنوبي التي تربط بين قلب آشور القديم (libbi āli) والتوسعة الجنوبية (المدينة الجديدة ālu eššu) التي ضمّها بوزور-آشور الثالث منتصف الألف الثاني ق.م.",
+      "references_text": "QuickBird-2 Satellite Study (Feature 11)؛ Andrae 1913 (WVDOG 23)؛ Miglus 2010.",
+      "source_urls": [
+        "https://www.researchgate.net/publication/234507720_Multitemporal_Satellite_Images_for_Knowledge_of_the_Assyrian_Capital_Cities_and_for_Monitoring_Landscape_Transformations_in_the_Upper_Course_of_Tigris_River"
+      ],
+      "confidence_level": "verified_satellite_and_field",
+      "review_flag": {
+        "flagged_on": "2026-11-23",
+        "previous_confidence_level": "verified_satellite_and_field",
+        "issue_ar": "يقع داخل مجرى نهر دجلة شرق الرصيف الحجري (stone_quay_wall عند x≈385–435 م) وخارج مضلع النتوء الصخري (promontory_polygon_meters، الحد الشرقي x≈380–420 م)، بينما يحدد المعلم الجغرافي geo_tigris مركز النهر عند x≈640 م. التعارض داخلي في القاعدة ونشأ مع تعديلات الشبكة في v1.7.0؛ لم تُغيَّر الإحداثيات لغياب مصدر يحدد الموضع الصحيح (REV-03 / MOD-02). كما يبعد موضع البوابة (52,37) نحو 20 م عن رأس السور الداخلي (52,35) المفترض أنها مدمجة فيه.",
+        "affected_fields": [
+          "coordinates_engine_1u_10m",
+          "andrae_grid"
+        ],
+        "status": "resolved",
+        "resolved_on": "2026-11-25",
+        "resolution_ar": "حُلّ بمطابقة خريطة ASSUR-NORD: المعلم يقع على السور الشرقي/الداخلي داخل المدينة، والخطأ كان في مضلع النتوء وموضع النهر في القاعدة لا في موضع المعلم."
+      },
+      "map_reference": {
+        "source": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)",
+        "label_on_map": "SÜDTOR",
+        "digitised_on": "2026-11-25",
+        "position_accuracy_m": 5,
+        "note": ""
+      }
+    },
+    {
+      "id": "mushlalu_gate",
+      "code": "B5",
+      "name_ar": "بوابة موشلالو الملكية (بوابة الجرف الشمالي)",
+      "type_ar": "بوابة ملكية ودرج تحصيني شمالي",
+      "category": "معلم",
+      "andrae_grid": "g3–g4 (حافة الجرف الشمالي بين القصر القديم والزقورة)",
+      "coordinates_engine_1u_10m": {
+        "x": 17.54,
+        "z": -29.58
+      },
+      "dimensions_meters": {
+        "width_m": 22,
+        "depth_m": 18,
+        "height_m": 13,
+        "documented_note": "بوابة ملكية محصنة (~22 × 18 م) على الجرف الشمالي (abul nērab šarri / mušlālu)"
+      },
+      "architecture_and_materials": {
+        "render_style": "city_gate",
+        "primary_block": "baked_brick",
+        "texture_and_shaping_note": "بوابة حجرية–آجرية مهيبة تتخلل سور الجرف الشمالي وتنحدر نحو المجرى الشمالي القديم لدجلة بين القصر القديم والزقورة الكبرى."
+      },
+      "geometry_and_orientation": {
+        "plan_shape_ar": "بوابة ملكية ببرجين ودرج صاعد من سفح الجرف الشمالي",
+        "azimuth_deg": -15.6,
+        "facing_direction_ar": "نحو الشمال مع انحراف غرباً عند حافة الجرف",
+        "footprint_area_m2": 396,
+        "aspect_ratio": 1.22,
+        "orientation_basis": "Götteradressbuch (GAB Gate 2: mušlālu)؛ Andrae 1913 (WVDOG 23)؛ DOG Panorama",
+        "portals": [
+          {
+            "wall": "north",
+            "x": 17.57,
+            "z": -29.73
+          }
+        ],
+        "passage_width_m": 5,
+        "passage_basis_ar": "عرض تقديري لأغراض العرض"
+      },
+      "chronology": "العصر الآشوري القديم (إيريشوم الأول / شمشي-أدد الأول) حتى الحديث",
+      "audit_status": "added",
+      "audit_correction_note": "أُضيفت في v1.6.0 كجزء من منظومة سور الجرف الشمالي والبوابات الموثّقة في نصوص GAB.",
+      "archaeological_summary": "البوابة الملكية الشهيرة على الجرف الشمالي لآشور («بوابة دخول الملك» / موشلالو)، ورد ذكرها منذ نقوش آشور القديمة بوصفها موضعاً للقضاء الملكي ومدخلاً صاعداً من ضفة الفرع الشمالي لدجلة إلى الحي المقدس بين القصر القديم والزقورة الكبرى.",
+      "references_text": "Götteradressbuch (Gate 2)؛ Andrae 1913 (WVDOG 23)؛ ResearchGate Names of Assyrian Gates.",
+      "source_urls": [
+        "https://www.researchgate.net/publication/347777354_Names_of_Walls_Gates_and_Palatial_Structures_of_Assyrian_Royal_Cities_Contents_Styles_and_Ideology"
+      ],
+      "confidence_level": "verified_excavation",
+      "map_reference": {
+        "source": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)",
+        "label_on_map": "black structure on the north rim",
+        "digitised_on": "2026-11-25",
+        "position_accuracy_m": 5,
+        "note": "Mušlālu"
+      }
+    },
+    {
+      "id": "prinzen_palast",
+      "code": "P4",
+      "name_ar": "قصر ولي العهد (مبنى سنحاريب على دجلة)",
+      "type_ar": "قصر ملكي",
+      "category": "قصر",
+      "andrae_grid": "k8–l9 (P4 - Prinzen-Palast / Sanherib-Bau)",
+      "coordinates_engine_1u_10m": {
+        "x": 51.83,
+        "z": 20.14
+      },
+      "dimensions_meters": {
+        "width_m": 45,
+        "depth_m": 70,
+        "height_m": 12,
+        "documented_note": "قصر ولي العهد المشيد على رصيف دجلة الحجري في عهد سنحاريب"
+      },
+      "architecture_and_materials": {
+        "render_style": "assyrian_palace",
+        "primary_block": "baked_brick",
+        "texture_and_shaping_note": "طابوق مفخور وقواعد حجرية مطلة على مياه دجلة مباشرة عند السور الشرقي."
+      },
+      "chronology": "عصر سنحاريب (~704-681 ق.م)",
+      "audit_status": "added",
+      "audit_correction_note": "أُضيف وفق خريطة البعثة الألمانية الأصلية ASSUR-NORD (P4) وموقع WiBiLex الأكاديمي.",
+      "archaeological_summary": "مجمع قصر ولي العهد (Prinzen-Palast) الذي بناه سنحاريب لابنه آشور-إيلي-موباليصو على ضفة دجلة عند تقاطع السور الداخلي مع رصيف الميناء.",
+      "references_text": "Andrae WVDOG / WiBiLex §4.3",
+      "source_urls": [
+        "https://www.die-bibel.de/ressourcen/wibilex/altes-testament/assur-stadt"
+      ],
+      "confidence_level": "verified_excavation",
+      "geometry_and_orientation": {
+        "plan_shape_ar": "مجمع قصري مضلع ممتد محاذٍ للسور النهري",
+        "azimuth_deg": 10,
+        "facing_direction_ar": "واجهة شرقية نحو دجلة",
+        "footprint_area_m2": 3150,
+        "aspect_ratio": 1.55,
+        "orientation_basis": "خريطة ASSUR-NORD (DOG)"
+      },
+      "review_flag": {
+        "flagged_on": "2026-11-23",
+        "previous_confidence_level": "verified_excavation",
+        "issue_ar": "يقع داخل مجرى نهر دجلة شرق الرصيف الحجري (stone_quay_wall عند x≈385–435 م) وخارج مضلع النتوء الصخري (promontory_polygon_meters، الحد الشرقي x≈380–420 م)، بينما يحدد المعلم الجغرافي geo_tigris مركز النهر عند x≈640 م. التعارض داخلي في القاعدة ونشأ مع تعديلات الشبكة في v1.7.0؛ لم تُغيَّر الإحداثيات لغياب مصدر يحدد الموضع الصحيح (REV-03 / MOD-02). كما يصف السجل القصرَ بأنه «مشيد على رصيف دجلة الحجري» بينما يبعد موضعه ~100 م شرق الرصيف.",
+        "affected_fields": [
+          "coordinates_engine_1u_10m",
+          "andrae_grid"
+        ],
+        "status": "resolved",
+        "resolved_on": "2026-11-25",
+        "resolution_ar": "حُلّ بمطابقة خريطة ASSUR-NORD: المعلم يقع على السور الشرقي/الداخلي داخل المدينة، والخطأ كان في مضلع النتوء وموضع النهر في القاعدة لا في موضع المعلم."
+      },
+      "map_reference": {
+        "source": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)",
+        "label_on_map": "PRINZEN-PALAST",
+        "digitised_on": "2026-11-25",
+        "position_accuracy_m": 5,
+        "note": "on the east wall, not in the river"
+      }
+    }
+  ],
+  "fortifications_and_infrastructure": {
+    "promontory_polygon_meters": [
+      {
+        "x_m": -398.6,
+        "z_m": -26.8,
+        "landmark": ""
+      },
+      {
+        "x_m": -378.9,
+        "z_m": -113.9,
+        "landmark": ""
+      },
+      {
+        "x_m": -314.1,
+        "z_m": -214.1,
+        "landmark": ""
+      },
+      {
+        "x_m": -268.6,
+        "z_m": -169.4,
+        "landmark": ""
+      },
+      {
+        "x_m": -220,
+        "z_m": -211.3,
+        "landmark": ""
+      },
+      {
+        "x_m": -92.9,
+        "z_m": -208.5,
+        "landmark": ""
+      },
+      {
+        "x_m": -7.1,
+        "z_m": -231,
+        "landmark": ""
+      },
+      {
+        "x_m": 42.3,
+        "z_m": -259.2,
+        "landmark": ""
+      },
+      {
+        "x_m": 251.4,
+        "z_m": -325.4,
+        "landmark": ""
+      },
+      {
+        "x_m": 369.6,
+        "z_m": -447.9,
+        "landmark": ""
+      },
+      {
+        "x_m": 394.2,
+        "z_m": -456.3,
+        "landmark": ""
+      },
+      {
+        "x_m": 409.9,
+        "z_m": -205.6,
+        "landmark": ""
+      },
+      {
+        "x_m": 426.8,
+        "z_m": -136.1,
+        "landmark": ""
+      },
+      {
+        "x_m": 529.6,
+        "z_m": 142.5,
+        "landmark": ""
+      },
+      {
+        "x_m": 600,
+        "z_m": 360,
+        "landmark": ""
+      },
+      {
+        "x_m": 635,
+        "z_m": 510,
+        "landmark": ""
+      },
+      {
+        "x_m": 657,
+        "z_m": 750,
+        "landmark": ""
+      },
+      {
+        "x_m": 686,
+        "z_m": 1025,
+        "landmark": ""
+      },
+      {
+        "x_m": 660,
+        "z_m": 1025,
+        "landmark": ""
+      },
+      {
+        "x_m": 310,
+        "z_m": 800,
+        "landmark": ""
+      },
+      {
+        "x_m": 298,
+        "z_m": 770,
+        "landmark": ""
+      },
+      {
+        "x_m": 280,
+        "z_m": 480,
+        "landmark": ""
+      },
+      {
+        "x_m": 126.4,
+        "z_m": 464.6,
+        "landmark": ""
+      },
+      {
+        "x_m": -26.8,
+        "z_m": 431.7,
+        "landmark": ""
+      },
+      {
+        "x_m": -246.9,
+        "z_m": 293.3,
+        "landmark": ""
+      },
+      {
+        "x_m": -345.6,
+        "z_m": 211.3,
+        "landmark": ""
+      },
+      {
+        "x_m": -394.4,
+        "z_m": 151,
+        "landmark": ""
+      },
+      {
+        "x_m": -414.3,
+        "z_m": 43.1,
+        "landmark": ""
+      },
+      {
+        "x_m": -431.2,
+        "z_m": 16.9,
+        "landmark": ""
+      }
+    ],
+    "outer_wall_salhu": {
+      "id": "wall_outer",
+      "name_ar": "السور الخارجي (شَلحو)",
+      "akkadian_name": "šalhû (munarriṭi kibrāte – الذي يرجّ الأقاليم الأربعة)",
+      "material_block": "mudbrick_libn",
+      "foundation": "أساسات حجرية مع ممر دفاعي (Zwinger) بعرض 15–20 م بينه وبين السور الداخلي",
+      "thickness_m": 4.2,
+      "height_reconstructed_m": 11.5,
+      "bastion_spacing_m": 28,
+      "start_point_ar": "الجناح الجنوبي الغربي لبوابة تابيرا عند الساحة",
+      "end_point_ar": "يلتف حول المدينة الجديدة ويصل الطرف الجنوبي عند دجلة (ASSUR 1914)",
+      "enclosed_zone": "يحيط بالمدينة الداخلية والمدينة الجديدة (ālu eššu) معاً بمساحة ~65 هكتاراً ومحيط ~3.9 كم",
+      "gates_integrated": [
+        "B1 (بوابة تابيرا الخارجية)",
+        "بوابة السور الغربي الخارجي",
+        "مدخل المدينة الجديدة الجنوبي (غير محدد على المسار، لم تُنشأ فتحة)"
+      ],
+      "vertices_engine_1u_10m": [
+        [
+          -40.36,
+          0.85
+        ],
+        [
+          -39.54,
+          1.24
+        ],
+        [
+          -38.28,
+          2.79
+        ],
+        [
+          -38.03,
+          4.36
+        ],
+        [
+          -37.54,
+          7.49
+        ],
+        [
+          -37.03,
+          10.6
+        ],
+        [
+          -36.27,
+          13.63
+        ],
+        [
+          -34.39,
+          16.29
+        ],
+        [
+          -32.11,
+          18.63
+        ],
+        [
+          -29.79,
+          20.79
+        ],
+        [
+          -27.47,
+          22.86
+        ],
+        [
+          -24.97,
+          24.64
+        ],
+        [
+          -22.69,
+          26.46
+        ],
+        [
+          -20.2,
+          27.97
+        ],
+        [
+          -17.95,
+          29.53
+        ],
+        [
+          -15.7,
+          30.97
+        ],
+        [
+          -13.56,
+          32.04
+        ],
+        [
+          -11.18,
+          33.75
+        ],
+        [
+          -8.86,
+          35.11
+        ],
+        [
+          -6.59,
+          36.88
+        ],
+        [
+          -4.19,
+          38.6
+        ],
+        [
+          -1.54,
+          39.86
+        ],
+        [
+          1.28,
+          40.49
+        ],
+        [
+          4.11,
+          41.18
+        ],
+        [
+          7.01,
+          41.74
+        ],
+        [
+          9.99,
+          42.37
+        ],
+        [
+          13.16,
+          43
+        ],
+        [
+          16.42,
+          43.34
+        ],
+        [
+          19.81,
+          43.63
+        ],
+        [
+          23.17,
+          43.7
+        ],
+        [
+          26.76,
+          43.97
+        ],
+        [
+          31.18,
+          44.38
+        ],
+        [
+          31.51,
+          56.32
+        ],
+        [
+          32.16,
+          71.17
+        ],
+        [
+          32.81,
+          76.98
+        ],
+        [
+          33.54,
+          78.92
+        ],
+        [
+          35.05,
+          80.21
+        ],
+        [
+          45.59,
+          85.68
+        ],
+        [
+          53.58,
+          90.51
+        ],
+        [
+          60.78,
+          95.34
+        ],
+        [
+          66.85,
+          99.85
+        ],
+        [
+          67.33,
+          100.82
+        ]
+      ],
+      "source_url": "https://www.researchgate.net/publication/347777354_Names_of_Walls_Gates_and_Palatial_Structures_of_Assyrian_Royal_Cities_Contents_Styles_and_Ideology",
+      "review_flag": {
+        "flagged_on": "2026-11-23",
+        "affected_vertex_indices": [
+          7,
+          8
+        ],
+        "affected_vertices_engine": [
+          [
+            55,
+            55
+          ],
+          [
+            65,
+            35
+          ]
+        ],
+        "issue_ar": "الرأسان الأخيران (55,55) و(65,35) والمقطعان 6–7 يمتدان شرق الرصيف الحجري داخل مجرى دجلة، فلا يرتكز السور على النتوء الصخري. لم تُغيَّر الإحداثيات لغياب مصدر (REV-03).",
+        "status": "resolved",
+        "resolved_on": "2026-11-25",
+        "resolution_ar": "أعيد رسم السور على خط خريطة ASSUR-NORD؛ لم يعد يدخل مجرى دجلة."
+      },
+      "geometry_source": "ASSUR-NORD + SRC-33, southern trace from grid fit and dark-stroke sections, registration.json"
+    },
+    "inner_wall_duru_rabiu": {
+      "id": "wall_inner",
+      "name_ar": "السور الداخلي العظيم (دورو رابيو)",
+      "akkadian_name": "dūru rabiu (ša melammūšu mātam katmū – الذي يغطّي بهاؤه البلاد)",
+      "material_block": "mudbrick_libn",
+      "foundation": "أساسات من كتل الحجر الكلسي",
+      "thickness_m": 7,
+      "height_reconstructed_m": 14.5,
+      "bastion_spacing_m": 30,
+      "start_point_ar": "الزاوية الشمالية الغربية للحرم، ثم ينحدر الخط إلى بوابة تابيرا عند الساحة",
+      "end_point_ar": "يلتقي السور الشرقي النهري جنوب قصر ولي العهد (ASSUR-NORD l9)",
+      "enclosed_zone": "المدينة الداخلية (libbi āli، ~40 هكتاراً)",
+      "gates_integrated": [
+        "B1 (بوابة تابيرا)",
+        "B2 (البوابة الغربية)",
+        "B3 (بوابة دجلة)",
+        "B4 (البوابة الجنوبية الداخلية)"
+      ],
+      "vertices_engine_1u_10m": [
+        [
+          -31.41,
+          -21.41
+        ],
+        [
+          -32.39,
+          -19.86
+        ],
+        [
+          -34.51,
+          -17.08
+        ],
+        [
+          -36.13,
+          -14.63
+        ],
+        [
+          -37.07,
+          -13.24
+        ],
+        [
+          -37.9,
+          -11.78
+        ],
+        [
+          -38.61,
+          -10.28
+        ],
+        [
+          -39.3,
+          -8.72
+        ],
+        [
+          -39.72,
+          -7.1
+        ],
+        [
+          -40.24,
+          -5.46
+        ],
+        [
+          -40.19,
+          -3.77
+        ],
+        [
+          -40.32,
+          -2.1
+        ],
+        [
+          -38.65,
+          -1.46
+        ],
+        [
+          -39.37,
+          0.11
+        ],
+        [
+          -38.95,
+          1.53
+        ],
+        [
+          -35.92,
+          2.84
+        ],
+        [
+          -35.93,
+          4.18
+        ],
+        [
+          -35.9,
+          7.24
+        ],
+        [
+          -35.14,
+          10.18
+        ],
+        [
+          -33.8,
+          12.9
+        ],
+        [
+          -31.83,
+          15.33
+        ],
+        [
+          -29.59,
+          17.48
+        ],
+        [
+          -27.2,
+          19.41
+        ],
+        [
+          -25.14,
+          21.39
+        ],
+        [
+          -22.83,
+          23.07
+        ],
+        [
+          -20.41,
+          24.54
+        ],
+        [
+          -18.16,
+          25.92
+        ],
+        [
+          -15.7,
+          26.9
+        ],
+        [
+          -13.62,
+          28.18
+        ],
+        [
+          -11.51,
+          28.86
+        ],
+        [
+          -10.31,
+          29.48
+        ],
+        [
+          -9.43,
+          30.58
+        ],
+        [
+          -7.43,
+          32.15
+        ],
+        [
+          -5.24,
+          33.47
+        ],
+        [
+          -3.07,
+          35.01
+        ],
+        [
+          -0.74,
+          36.51
+        ],
+        [
+          1.76,
+          37.56
+        ],
+        [
+          4.38,
+          38.29
+        ],
+        [
+          7.06,
+          38.99
+        ],
+        [
+          9.85,
+          39.71
+        ],
+        [
+          12.81,
+          40.36
+        ],
+        [
+          15.93,
+          40.89
+        ],
+        [
+          19.12,
+          41.15
+        ],
+        [
+          22.14,
+          40.78
+        ],
+        [
+          25.18,
+          40.29
+        ],
+        [
+          28.26,
+          39.67
+        ],
+        [
+          40.68,
+          37.15
+        ],
+        [
+          42.56,
+          36.64
+        ],
+        [
+          44.35,
+          35.96
+        ],
+        [
+          46.34,
+          35.38
+        ],
+        [
+          47.32,
+          34.47
+        ],
+        [
+          48.18,
+          34.58
+        ],
+        [
+          49.24,
+          33.08
+        ],
+        [
+          50.3,
+          31.58
+        ],
+        [
+          51.06,
+          29.89
+        ],
+        [
+          52.25,
+          28.51
+        ],
+        [
+          53.14,
+          26.93
+        ],
+        [
+          54.55,
+          25.62
+        ],
+        [
+          56.1,
+          24.58
+        ]
+      ],
+      "source_url": "https://www.researchgate.net/publication/347777354_Names_of_Walls_Gates_and_Palatial_Structures_of_Assyrian_Royal_Cities_Contents_Styles_and_Ideology",
+      "review_flag": {
+        "flagged_on": "2026-11-23",
+        "affected_vertex_indices": [
+          7,
+          8
+        ],
+        "affected_vertices_engine": [
+          [
+            52,
+            35
+          ],
+          [
+            62,
+            22
+          ]
+        ],
+        "issue_ar": "الرأسان الأخيران (52,35) و(62,22) والمقطعان 6–7 يمتدان شرق الرصيف الحجري داخل مجرى دجلة (منسوب القاع ~ −5 م)، فلا يرتكز السور على النتوء الصخري. لم تُغيَّر الإحداثيات لغياب مصدر (REV-03).",
+        "status": "resolved",
+        "resolved_on": "2026-11-25",
+        "resolution_ar": "أعيد رسم السور على خط خريطة ASSUR-NORD؛ لم يعد يدخل مجرى دجلة."
+      },
+      "geometry_source": "ASSUR-NORD. Gate approaches revised against the northern plate. At Tabira the junction polyline is replaced by the gatehouse.",
+      "gate_links": {
+        "tab": [
+          12,
+          13
+        ]
+      }
+    },
+    "stone_quay_wall": {
+      "id": "wall_quay",
+      "name_ar": "الرصيف الحجري الآشوري على دجلة (Kaimauer)",
+      "akkadian_name": "kāru / kisirtu (رصيف أدد-نيراري الأول وشلمنصر)",
+      "material_block": "limestone_ashlar",
+      "thickness_m": 6.5,
+      "height_m": 16,
+      "start_point_ar": "الرأس الصخري الشمالي الشرقي أسفل معبد آشور (i3)",
+      "end_point_ar": "الضفة الجنوبية الشرقية للمدينة الجديدة قرب NT1 (h11)",
+      "vertices_engine_1u_10m": [
+        [
+          39.57,
+          -45.21
+        ],
+        [
+          40.28,
+          -38.87
+        ],
+        [
+          40.85,
+          -30.42
+        ],
+        [
+          41.27,
+          -20.56
+        ],
+        [
+          42.68,
+          -13.61
+        ],
+        [
+          44.51,
+          -8.03
+        ],
+        [
+          46.2,
+          -3.1
+        ],
+        [
+          48.31,
+          1.81
+        ],
+        [
+          50.42,
+          7.36
+        ],
+        [
+          52.96,
+          14.25
+        ],
+        [
+          54.65,
+          20.42
+        ],
+        [
+          56.34,
+          25.28
+        ],
+        [
+          58.87,
+          35
+        ],
+        [
+          61.53,
+          50.13
+        ],
+        [
+          62.81,
+          60.46
+        ],
+        [
+          64.1,
+          71.12
+        ],
+        [
+          64.75,
+          79.51
+        ],
+        [
+          66.04,
+          90.16
+        ],
+        [
+          66.69,
+          96.3
+        ],
+        [
+          67.33,
+          100.82
+        ]
+      ],
+      "source_url": "https://itsmoreofacomment.com/2021/04/30/the-reconstruction-of-the-ashur-temple/",
+      "geometry_source": "ASSUR-NORD + SRC-33, eastern edge of the southern extension follows the 1914 bank. Stonework continuity is inferred."
+    },
+    "outer_rock_cut_moat": {
+      "id": "wall_moat",
+      "name_ar": "الخندق الدفاعي الخارجي المحفور بالصخر (hīrīṣu)",
+      "akkadian_name": "hīrīṣu / harīṣa (خندق آشور-بيل-كالا)",
+      "width_m": 22,
+      "start_point_ar": "خارج مدخل تابيرا عند الساحة",
+      "end_point_ar": "بوابة دجلة في الجنوب الغربي (c9) مع امتداد حول السور الجنوبي للمدينة الجديدة",
+      "vertices_engine_1u_10m": [
+        [
+          -41.91,
+          1.22
+        ],
+        [
+          -41.37,
+          2.46
+        ],
+        [
+          -40.26,
+          3.75
+        ],
+        [
+          -40.2,
+          4.7
+        ],
+        [
+          -39.71,
+          7.84
+        ],
+        [
+          -39.18,
+          11.05
+        ],
+        [
+          -38.27,
+          14.56
+        ],
+        [
+          -36.08,
+          17.7
+        ],
+        [
+          -33.65,
+          20.2
+        ],
+        [
+          -31.27,
+          22.42
+        ],
+        [
+          -28.84,
+          24.58
+        ],
+        [
+          -26.29,
+          26.4
+        ],
+        [
+          -23.95,
+          28.26
+        ],
+        [
+          -21.4,
+          29.82
+        ],
+        [
+          -19.17,
+          31.36
+        ],
+        [
+          -16.91,
+          32.81
+        ],
+        [
+          -14.64,
+          34.33
+        ],
+        [
+          -12.27,
+          35.66
+        ],
+        [
+          -10.1,
+          36.93
+        ],
+        [
+          -7.91,
+          38.64
+        ],
+        [
+          -5.31,
+          40.49
+        ],
+        [
+          -2.26,
+          41.94
+        ],
+        [
+          0.78,
+          42.63
+        ],
+        [
+          3.64,
+          43.33
+        ],
+        [
+          6.57,
+          43.9
+        ],
+        [
+          9.55,
+          44.53
+        ],
+        [
+          12.83,
+          45.18
+        ],
+        [
+          16.21,
+          45.53
+        ],
+        [
+          19.69,
+          45.83
+        ],
+        [
+          23.06,
+          45.9
+        ],
+        [
+          26.47,
+          46.15
+        ],
+        [
+          28.98,
+          45.78
+        ],
+        [
+          29.31,
+          56.32
+        ],
+        [
+          30,
+          66
+        ]
+      ],
+      "source_url": "https://docta.ucm.es/bitstreams/40a54f28-99ff-49fd-847b-73943d053fa3/download",
+      "geometry_source": "Offset from outer wall, width per KB. Southern end approximate."
+    },
+    "northern_cliff_wall": {
+      "id": "wall_north",
+      "name_ar": "سور الجرف الشمالي (التحصين الصخري الشمالي)",
+      "akkadian_name": "التحصين الشمالي المطل على المجرى القديم لدجلة",
+      "material_block": "mudbrick_libn",
+      "thickness_m": 4.5,
+      "height_reconstructed_m": 10.5,
+      "start_point_ar": "الطرف الشرقي لسور الحرم الشمالي الغربي",
+      "end_point_ar": "الجدار الغربي لمصطبة معبد آشور (h3)",
+      "gates_integrated": [
+        "B5 (بوابة موشلالو الملكية / mušlālu)"
+      ],
+      "vertices_engine_1u_10m": [
+        [
+          -26.86,
+          -16.94
+        ],
+        [
+          -22,
+          -21.13
+        ],
+        [
+          -17.53,
+          -20.56
+        ],
+        [
+          -9.29,
+          -20.85
+        ],
+        [
+          -0.71,
+          -23.1
+        ],
+        [
+          4.23,
+          -25.92
+        ],
+        [
+          12.9,
+          -28.73
+        ],
+        [
+          22.08,
+          -30.7
+        ],
+        [
+          24.72,
+          -29.15
+        ]
+      ],
+      "source_url": "https://www.orient-gesellschaft.de/dog2_en.html",
+      "geometry_source": "ASSUR-NORD (ray-traced centreline), digitised 2026-11-25"
+    },
+    "textual_13_gates_registry": {
+      "source_note_ar": "قائمة البوابات الـ13 لآشور كما وردت في نص (Götteradressbuch) وتمثال (Kidudu)، مع وسم كل بوابة هل حُدد موقعها أثرياً أم نصياً فقط (وفق القاعدة REV-02).",
+      "source_url": "https://www.researchgate.net/publication/347777354_Names_of_Walls_Gates_and_Palatial_Structures_of_Assyrian_Royal_Cities_Contents_Styles_and_Ideology",
+      "gates": [
+        {
+          "num": 1,
+          "akkadian": "abul tabira (nērab kal mātāti / sāniqat malkē)",
+          "arabic": "بوابة تابيرا (عمال النحاس – مدخل جميع الأراضي)",
+          "status": "verified_in_situ_B1"
+        },
+        {
+          "num": 2,
+          "akkadian": "mušlālu (abul nērab šarri)",
+          "arabic": "بوابة موشلالو (بوابة دخول الملك الشمالية)",
+          "status": "verified_excavation_B5"
+        },
+        {
+          "num": 3,
+          "akkadian": "abul siqurrāte",
+          "arabic": "بوابة الزقورة",
+          "status": "textual_only_unlocated"
+        },
+        {
+          "num": 4,
+          "akkadian": "Aššur mukanniš šapṣūte",
+          "arabic": "بوابة آشور مُخضِع العصاة",
+          "status": "textual_only_unlocated"
+        },
+        {
+          "num": 5,
+          "akkadian": "abul ṣalme",
+          "arabic": "بوابة التمثال",
+          "status": "textual_only_unlocated"
+        },
+        {
+          "num": 6,
+          "akkadian": "abul Šamaš",
+          "arabic": "بوابة شمش",
+          "status": "textual_only_unlocated"
+        },
+        {
+          "num": 7,
+          "akkadian": "abul magarat (إقبال النهر)",
+          "arabic": "بوابة النهر المواتي (بوابة دجلة؟)",
+          "status": "correlates_with_B3_Tigris_Gate"
+        },
+        {
+          "num": 8,
+          "akkadian": "abul tiserri / tisarri",
+          "arabic": "بوابة تيساري",
+          "status": "textual_only_unlocated"
+        },
+        {
+          "num": 9,
+          "akkadian": "abul Šērūʾa",
+          "arabic": "بوابة الإلهة شيروآ",
+          "status": "textual_only_unlocated"
+        },
+        {
+          "num": 10,
+          "akkadian": "abul šadî",
+          "arabic": "بوابة الجبل (نحو جبل مكحول غرباً/جنوباً)",
+          "status": "correlates_with_B2_West_Gate"
+        },
+        {
+          "num": 11,
+          "akkadian": "abul ṣēni",
+          "arabic": "بوابة القطيع / الأغنام",
+          "status": "textual_only_unlocated"
+        },
+        {
+          "num": 12,
+          "akkadian": "abul Illat",
+          "arabic": "بوابة إيلات (بوابة الناس)",
+          "status": "textual_only_unlocated"
+        },
+        {
+          "num": 13,
+          "akkadian": "abul tašīmtišunu",
+          "arabic": "بوابة حكمتهم",
+          "status": "textual_only_unlocated"
+        }
+      ]
+    },
+    "promontory_polygon_source": "ASSUR-NORD outline (north/east) + AUSSENWALL offset 35 m + ASSUR 1914 (New Town to the southern tip), digitised 2026-11-25",
+    "northern_terrace_polygon_meters": [
+      {
+        "x_m": -220,
+        "z_m": -211.3
+      },
+      {
+        "x_m": -175.3,
+        "z_m": -205.6
+      },
+      {
+        "x_m": -92.9,
+        "z_m": -208.5
+      },
+      {
+        "x_m": -7.1,
+        "z_m": -231
+      },
+      {
+        "x_m": 42.3,
+        "z_m": -259.2
+      },
+      {
+        "x_m": 129,
+        "z_m": -290.1
+      },
+      {
+        "x_m": 220.8,
+        "z_m": -309.9
+      },
+      {
+        "x_m": 251.4,
+        "z_m": -325.4
+      },
+      {
+        "x_m": 290.3,
+        "z_m": -367.6
+      },
+      {
+        "x_m": 330.4,
+        "z_m": -409.9
+      },
+      {
+        "x_m": 369.6,
+        "z_m": -447.9
+      },
+      {
+        "x_m": 394.2,
+        "z_m": -456.3
+      },
+      {
+        "x_m": 400,
+        "z_m": -416.9
+      },
+      {
+        "x_m": 405.6,
+        "z_m": -325.4
+      },
+      {
+        "x_m": 409.9,
+        "z_m": -205.6
+      },
+      {
+        "x_m": 33.6,
+        "z_m": -78.4
+      },
+      {
+        "x_m": -63.2,
+        "z_m": -70.5
+      }
+    ],
+    "northern_terrace_polygon_source": "reconstructed: north edge = ASSUR-NORD rim (part of promontory_polygon_meters), south edge = convex hull of T1a/T1b/P1/T2/B5 footprints +8 m (map_align.py, 2026-11-25); top +6.5 m above the city plateau"
+  },
+  "geography_and_topography": {
+    "dem_parameters": {
+      "grid_extent_meters": 6800,
+      "contour_interval_meters": 10,
+      "tigris_floodplain_width_km": 2,
+      "distance_to_kar_tukulti_ninurta_upstream_m": 3400,
+      "distance_to_rainfed_agriculture_line_north_km": 20
+    },
+    "fixed_features": [
+      {
+        "id": "geo_makhul",
+        "code": "GEO-1",
+        "name_ar": "سلسلة مرتفعات جبل مكحول / خانوقة",
+        "feature_type_ar": "سلسلة جبلية كلسية–جبسية",
+        "coordinates_engine_1u_10m": {
+          "x": -65,
+          "z": 128
+        },
+        "elevation_asl": "~205–265 م فوق سطح البحر (+65 إلى +125 م فوق دجلة)",
+        "extent_and_dimensions": "امتداد تكتوني باتجاه شمال غرب–جنوب شرق (امتداد حمرين غرب دجلة)",
+        "geological_formation": "طية محدبة كلسية وجبسية (تكوين الفتحة – الميوسين الأوسط)",
+        "geomorphological_summary": "تُعدّ قلعة الشرقاط (آشور) النتوء الصخري الشمالي الأقصى لسلسلة جبل مكحول–خانوقة التي تواصل امتداد جبل حمرين غرب نهر دجلة. تشكّل هذه المرتفعات الحاجز الطبوغرافي الطبيعي جنوب وجنوب غرب المدينة، وتوفر إشرافاً استراتيجياً وكتلاً صخرية كلسية استُخدمت في أساسات الأسوار والرصيف النهري.",
+        "references_text": "WiBiLex §1 (Aaron Schmitt 2017)؛ Iraqi Geological Journal (Makhul Anticline 2023)؛ Sissakian et al.",
+        "source_urls": [
+          "https://www.die-bibel.de/ressourcen/wibilex/altes-testament/assur-stadt",
+          "https://igj-iraq.org/igj/index.php/igj/article/download/1533/1386"
+        ],
+        "confidence_level": "verified_satellite_and_field"
+      },
+      {
+        "id": "geo_bluff",
+        "code": "GEO-2",
+        "name_ar": "النتوء الصخري لآشور (جرف الشرقاط)",
+        "feature_type_ar": "جرف صخري طبقي",
+        "coordinates_engine_1u_10m": {
+          "x": 38,
+          "z": -42
+        },
+        "elevation_asl": "~162–182 م فوق سطح البحر (+22 إلى +40 م فوق مجرى دجلة)",
+        "extent_and_dimensions": "هضبة مثلثة طبيعية مساحتها المسوّرة ~65 هكتاراً",
+        "geological_formation": "حجر رملي وكلسي طبقي شديد الانحدار شرقاً وشمالاً",
+        "geomorphological_summary": "جرف صخري طبيعي يرتفع بشدة مباشرةً فوق الضفة الغربية لدجلة عند الرأس الشمالي الشرقي حيث شُيّد معبد آشور والزقورة الكبرى، ما منح المدينة تحصيناً طبيعياً من جهتين (الشرق والشمال) وأحاطت به الأسوار المزدوجة غرباً وجنوباً.",
+        "references_text": "UNESCO World Heritage (Ashur 1130)؛ Maul 2017 (Heidelberg)؛ LMU Munich 2023–2025.",
+        "source_urls": [
+          "https://archiv.ub.uni-heidelberg.de/propylaeumdok/5014/1/Maul_Assyrian_Religion_2017.pdf",
+          "https://www.en.ag.geschichte.uni-muenchen.de/research/assur1/index.html"
+        ],
+        "confidence_level": "verified_satellite_and_field"
+      },
+      {
+        "id": "geo_tigris",
+        "code": "GEO-3",
+        "name_ar": "مجرى نهر دجلة والجزر الرملية",
+        "feature_type_ar": "مجرى نهري محفور",
+        "coordinates_engine_1u_10m": {
+          "x": 64,
+          "z": 14
+        },
+        "elevation_asl": "~140 م فوق سطح البحر (منسوب النهر)",
+        "extent_and_dimensions": "وادي دجلة المحفور مع جزر وشطوط رملية رسوبية",
+        "geological_formation": "مجرى نهري متعرّج محفور بعمق بين هضبة الجزيرة وسهل مخمور",
+        "geomorphological_summary": "يجري نهر دجلة شرق آشور مباشرةً ملاصقاً للجرف الشمالي الشرقي والرصيف الحجري، ثم ينعطف تدريجياً نحو الجنوب الشرقي تاركاً مصاطب رسوبية خصبة وجزراً رملية؛ وقد استندت المدينة في إمداداتها الغذائية إلى نحو 2,000 هكتار من الأراضي الفيضية المحيطة به.",
+        "references_text": "Cambridge University Press (Imperialisation of Assyria 2020)؛ QuickBird-2 Satellite Study.",
+        "source_urls": [
+          "https://www.cambridge.org/core/books/imperialisation-of-assyria/city-at-the-fringe/D9E240E3CB28917FC565D85237E01D8F"
+        ],
+        "confidence_level": "verified_satellite_and_field"
+      },
+      {
+        "id": "geo_north_arm",
+        "code": "GEO-4",
+        "name_ar": "المجرى النهري الشمالي القديم لدجلة",
+        "feature_type_ar": "ذراع نهري قديم (Paleochannel)",
+        "coordinates_engine_1u_10m": {
+          "x": -24,
+          "z": -60
+        },
+        "elevation_asl": "~141 م فوق سطح البحر",
+        "extent_and_dimensions": "ذراع نهري قديم يطوّق الجرف الشمالي لآشور باتجاه الشمال الغربي",
+        "geological_formation": "مجرى نهري مهجور / انعطاف قديم لدجلة موثّق بالأقمار الاصطناعية",
+        "geomorphological_summary": "أظهرت صور الأقمار الاصطناعية (Corona 1967 وQuickBird-2 2005) ومخططات أندريه وجود فرع نهري قديم لدجلة كان يجري بمحاذاة سفح الجرف الشمالي لآشور فاصلاً بين المدينة الداخلية وبيت الاحتفال برأس السنة (بيت أكيتو) في الشمال الغربي.",
+        "references_text": "Multitemporal Satellite Images (ResearchGate / IJG)؛ Andrae 1938.",
+        "source_urls": [
+          "https://www.researchgate.net/publication/234507720_Multitemporal_Satellite_Images_for_Knowledge_of_the_Assyrian_Capital_Cities_and_for_Monitoring_Landscape_Transformations_in_the_Upper_Course_of_Tigris_River"
+        ],
+        "confidence_level": "verified_satellite_and_field"
+      },
+      {
+        "id": "geo_west_wadi",
+        "code": "GEO-5",
+        "name_ar": "الوادي الغربي والخندق الدفاعي الصخري",
+        "feature_type_ar": "وادي حتّي وخندق دفاعي",
+        "coordinates_engine_1u_10m": {
+          "x": -58,
+          "z": -8
+        },
+        "elevation_asl": "~145–148 م فوق سطح البحر",
+        "extent_and_dimensions": "منخفض وادي طبيعي بعرض ~120–160 م موازٍ للسور الغربي",
+        "geological_formation": "وادي تصريف موسمي عمّقه الآشوريون كخندق دفاعي خارجي",
+        "geomorphological_summary": "يفصل هذا المنخفض الطبيعي بين النتوء الصخري لآشور وسفوح هضبة الجزيرة وجبل مكحول غرباً؛ وقد استغلّه المهندسون الآشوريون لحفر الخندق الدفاعي الخارجي (الظاهر بوضوح في صور الأقمار الاصطناعية كالمعلم رقم 1) لحماية الجهة البرية الوحيدة المكشوفة من المدينة.",
+        "references_text": "QuickBird-2 Satellite Analysis (Feature 1)؛ Andrae 1913 (WVDOG 23)؛ Miglus 2010.",
+        "source_urls": [
+          "https://www.researchgate.net/publication/234507720_Multitemporal_Satellite_Images_for_Knowledge_of_the_Assyrian_Capital_Cities_and_for_Monitoring_Landscape_Transformations_in_the_Upper_Course_of_Tigris_River"
+        ],
+        "confidence_level": "verified_satellite_and_field"
+      },
+      {
+        "id": "geo_south_wadi",
+        "code": "GEO-6",
+        "name_ar": "الوادي الجنوبي (فاصل مرتفعات مكحول)",
+        "feature_type_ar": "وادي موسمي جاف",
+        "coordinates_engine_1u_10m": {
+          "x": -8,
+          "z": 68
+        },
+        "elevation_asl": "~144–147 م فوق سطح البحر",
+        "extent_and_dimensions": "وادي عرضي يمتد من الغرب إلى الشرق ليصبّ في سهل دجلة",
+        "geological_formation": "مجرى سيل موسمي فاصل بين نتوء المدينة الجديدة وجبل مكحول",
+        "geomorphological_summary": "يقطع هذا الوادي السفح الجنوبي لآشور مباشرةً جنوب سور المدينة الجديدة (ālu eššu)، فاصلاً التل الأثري عن منحدرات جبل مكحول الصخرية جنوباً ومصرّفاً مياه الأمطار الموسمية شرقاً نحو السهل الفيضي لدجلة.",
+        "references_text": "Topographic Survey of Qal’at Sherqat؛ WiBiLex §1؛ Satellite DEM.",
+        "source_urls": [
+          "https://www.die-bibel.de/ressourcen/wibilex/altes-testament/assur-stadt"
+        ],
+        "confidence_level": "verified_satellite_and_field"
+      },
+      {
+        "id": "geo_jazira",
+        "code": "GEO-7",
+        "name_ar": "هضبة الجزيرة الحصوية والشعاب الموسمية",
+        "feature_type_ar": "هضبة شبه جافة وشعاب",
+        "coordinates_engine_1u_10m": {
+          "x": -125,
+          "z": -95
+        },
+        "elevation_asl": "~155–175 م فوق سطح البحر",
+        "extent_and_dimensions": "بادية حصوية متموجة تتخللها شعاب موسمية تصبّ نحو دجلة",
+        "geological_formation": "سهوب حصوية–جبسية تمتد غرباً نحو وادي الثرثار",
+        "geomorphological_summary": "تحيط هضبة الجزيرة بآشور من الغرب والشمال الغربي بأراضٍ شبه جافة (معدل مطر دون 300 ملم سنوياً) تقطعها شعاب ووديان موسمية تنحدر نحو المجرى الشمالي لدجلة، بينما يقع خط الزراعة الديمية على بُعد نحو 20 كم فقط شمال آشور قرب الحضر.",
+        "references_text": "Cambridge (Imperialisation of Assyria 2020)؛ Kühne 2012 (7ICAANE).",
+        "source_urls": [
+          "https://www.cambridge.org/core/books/imperialisation-of-assyria/city-at-the-fringe/D9E240E3CB28917FC565D85237E01D8F"
+        ],
+        "confidence_level": "verified_satellite_and_field"
+      },
+      {
+        "id": "geo_east_plain",
+        "code": "GEO-8",
+        "name_ar": "السهل الفيضي الشرقي والمصطبة النهرية (سهل مخمور)",
+        "feature_type_ar": "سهل فيضي ومصطبة نهرية",
+        "coordinates_engine_1u_10m": {
+          "x": 135,
+          "z": -12
+        },
+        "elevation_asl": "~146–170 م فوق سطح البحر",
+        "extent_and_dimensions": "سهل فيضي بعرض ~2 كم تعلوه مصطبة نهرية وقناة ري آشورية قديمة",
+        "geological_formation": "ترسبات نهرية خصبة ومصاطب دجلة العليا باتجاه كار–توكولتي نينورتا",
+        "geomorphological_summary": "يمتد شرق دجلة سهل فيضي خصب بعرض يقارب كيلومترين كان يؤمّن القوت الأساسي لسكان آشور (بنحو 1,200–1,600 طن شعير سنوياً)، وتعلوه شرقاً المصطبة النهرية العليا التي تخترقها بقايا شبكة قنوات الري الآشورية الوسطى والحديثة والطريق إلى مخاضة سديرة وكار–توكولتي نينورتا (3.4 كم شمالاً).",
+        "references_text": "Cambridge (Imperialisation of Assyria 2020)؛ ArchAtlas (Simone Mühl)؛ Mühl 2015.",
+        "source_urls": [
+          "https://www.cambridge.org/core/books/imperialisation-of-assyria/city-at-the-fringe/D9E240E3CB28917FC565D85237E01D8F",
+          "https://www.archatlas.org/journal/smuehl/landofashur/"
+        ],
+        "confidence_level": "verified_satellite_and_field"
+      }
+    ]
+  },
+  "excavations_and_epigraphy_data": {
+    "german_dog_expedition_1903_1914": {
+      "organization": "الجمعية الشرقية الألمانية (Deutsche Orient-Gesellschaft – DOG)",
+      "director": "والتر أندريه (Walter Andrae)",
+      "years": "1903–1914",
+      "method": "خنادق بحث شرقية–غربية منتظمة كل 100 متر + شبكة مربعات 100×100 م",
+      "publication_series": "WVDOG (Wissenschaftliche Veröffentlichungen der Deutschen Orient-Gesellschaft)",
+      "finds_note_ar": "نحو 11 ألف لوح وكسرة طينية وأكثر من 5 آلاف قطعة أخرى تحمل كتابات، بحسب مقدمة KAL 1، المصدر SRC-38."
+    },
+    "house_n4_archive_metrics": {
+      "grid_square": "h8 (hC/D/E8I)",
+      "family": "عائلة Bāba-šuma-ibni وKiṣir-Aššur (4 أجيال من كهنة الرقى āšipu)",
+      "pedersen_1986_count": 600,
+      "maul_heidelberg_updated_count": 1242,
+      "key_texts": [
+        "KAR 44 (دليل المعزّم)",
+        "BAM 77–78 (وصفات طبية)",
+        "Maqlû",
+        "Šurpu",
+        "Tummu bītu"
+      ],
+      "source_url": "https://ccp.yale.edu/introduction/cities-and-libraries",
+      "count_note_ar": "يشمل الرقم 1242 الألواح والكِسر المنسوبة إلى البيت، وفق SRC-39، ص 20. لا يُجمع مع تقديرات الفهارس السابقة."
+    },
+    "cuneiform_classification_tiers": [
+      {
+        "tier": 1,
+        "category_ar": "النقوش الملكية والتاريخية والإنشائية",
+        "examples": [
+          "حوليات الملوك",
+          "نقوش الأساسات",
+          "مسلات Stelenreihen"
+        ]
+      },
+      {
+        "tier": 2,
+        "category_ar": "النصوص الدينية والطقوسية والسحرية والطبية",
+        "examples": [
+          "KAR 44",
+          "BAM 77–78",
+          "طقوس عيد أكيتو",
+          "نصوص Maqlû وŠurpu"
+        ]
+      },
+      {
+        "tier": 3,
+        "category_ar": "النصوص القانونية والإدارية والاقتصادية",
+        "examples": [
+          "شرائع آشور الوسطى (MAL)",
+          "عقود البيع والقروض",
+          "سجلات الإيبونيم limmu"
+        ]
+      },
+      {
+        "tier": 4,
+        "category_ar": "النصوص المعجمية والمدرسية والأدبية",
+        "examples": [
+          "قوائم العلامات المسمارية",
+          "الشروح اللغوية",
+          "النسخ المدرسية في House N4"
+        ]
+      }
+    ],
+    "recent_expeditions_2022_2025": {
+      "partners": "جامعة لودفيغ ماكسيميليان في ميونخ (كارين رادنر) والهيئة العامة للآثار والتراث العراقية",
+      "milestones": [
+        "ترميم بيت أندريه وتزويده بالطاقة الشمسية (أيلول 2022 – كانون الثاني 2023)",
+        "مسح مغناطيسي وكهربائي وتنقيبات طبقية في المدينة الجديدة حتى التربة البكر (159.08 م فوق سطح البحر)",
+        "عينات لبّ معبد عشتار 2024: تأريخ كربوني للفحم بين 2896–2702 ق.م"
+      ],
+      "source_url": "https://www.en.ag.geschichte.uni-muenchen.de/research/assur1/index.html"
+    },
+    "additional_verified_findings": {
+      "graves_and_tombs_count": ">1300 قبر ومدفن مقبب (العصران الآشوري الأوسط والحديث – WVDOG 65 ومشروع آشور)",
+      "stone_orthostats": "~700 شظية لوح حجري (أورثوستات) لآشور ناصربال الثاني في برلين + 74 شظية لتغلات فلاسر الأول",
+      "lead_objects_catalog": "~880 قطعة رصاص موثقة في سجل اللقى (منها 14 لوحة من حي W1)",
+      "neo_assyrian_urban_expansion": "تضاعفت المساحة المأهولة في القرنين 8–7 ق.م بفعل توطين السكان المرحّلين في المدينة الخارجية/الجديدة (JNES 2025)"
+    }
+  },
+  "sources_registry": [
+    {
+      "id": "SRC-01",
+      "title": "WiBiLex – Assur (Stadt) by Aaron Schmitt (2017)",
+      "url": "https://www.die-bibel.de/ressourcen/wibilex/altes-testament/assur-stadt"
+    },
+    {
+      "id": "SRC-02",
+      "title": "LMU Munich – Assur Project (2023–2025)",
+      "url": "https://www.en.ag.geschichte.uni-muenchen.de/research/assur1/index.html"
+    },
+    {
+      "id": "SRC-03",
+      "title": "Yale Cuneiform Commentaries Project – Cities and Libraries (House N4)",
+      "url": "https://ccp.yale.edu/introduction/cities-and-libraries"
+    },
+    {
+      "id": "SRC-04",
+      "title": "Cambridge World History – Early Imperial Cities (Old & East Palaces)",
+      "url": "https://www.cambridge.org/core/books/cambridge-world-history/early-imperial-cities/35B4DF6EF80D9B777C454CFC62C5921F"
+    },
+    {
+      "id": "SRC-05",
+      "title": "Cambridge – The Imperialisation of Assyria (Ecology & Tigris Valley 2020)",
+      "url": "https://www.cambridge.org/core/books/imperialisation-of-assyria/city-at-the-fringe/D9E240E3CB28917FC565D85237E01D8F"
+    },
+    {
+      "id": "SRC-06",
+      "title": "Multitemporal Satellite Images of Assyrian Capitals (QuickBird-2 & Corona)",
+      "url": "https://www.researchgate.net/publication/234507720_Multitemporal_Satellite_Images_for_Knowledge_of_the_Assyrian_Capital_Cities_and_for_Monitoring_Landscape_Transformations_in_the_Upper_Course_of_Tigris_River"
+    },
+    {
+      "id": "SRC-07",
+      "title": "ArchAtlas – Land of Ashur by Simone Mühl (Canals & Sudairah Ford)",
+      "url": "https://www.archatlas.org/journal/smuehl/landofashur/"
+    },
+    {
+      "id": "SRC-08",
+      "title": "ASOR Shepard Grant (2020) – Tabira Gate Arches",
+      "url": "https://www.asor.org/news/2020/12/shepard-grant"
+    },
+    {
+      "id": "SRC-09",
+      "title": "ALIPH Foundation – Emergency Stabilization of the Tabira Gate",
+      "url": "https://www.aliph-foundation.org/en/projects/emergency-stabilization-of-the-outer-arch-of-the-tabira-gate-at-the-world-heritage-site-of-ashur"
+    },
+    {
+      "id": "SRC-10",
+      "title": "Encyclopaedia Iranica – Assyria iii (Parthian 4-Iwan Palace)",
+      "url": "https://www.iranicaonline.org/articles/assyria-iii/"
+    },
+    {
+      "id": "SRC-11",
+      "title": "Andrae 1938 Abb. 14 – Reconstruction of the Ashur Temple Riverside",
+      "url": "https://itsmoreofacomment.com/2021/04/30/the-reconstruction-of-the-ashur-temple/"
+    },
+    {
+      "id": "SRC-12",
+      "title": "Stefan Maul (2017) – Assyrian Religion (Heidelberg)",
+      "url": "https://archiv.ub.uni-heidelberg.de/propylaeumdok/5014/1/Maul_Assyrian_Religion_2017.pdf"
+    },
+    {
+      "id": "SRC-13",
+      "title": "Iraqi Geological Journal (2023) – Makhul Anticline & Ashur Castle",
+      "url": "https://igj-iraq.org/igj/index.php/igj/article/download/1533/1386"
+    },
+    {
+      "id": "SRC-14",
+      "title": "Oracc – Ashur Overview (Inner City & Stelenreihen)",
+      "url": "https://oracc.museum.upenn.edu/nimrud/ancientkalhu/thepeople/ashur/"
+    },
+    {
+      "id": "SRC-15",
+      "title": "FU Berlin – Das Assur-Projekt (Orthostats, Lead Objects & É-šaḫūru)",
+      "url": "https://www.geschkult.fu-berlin.de/e/altorient/forschungsprojekte/forschung/abgeschlossen_Assur/index.html"
+    },
+    {
+      "id": "SRC-16",
+      "title": "Brill (2019) – Guide to the Study of Ancient Magic (House N4: 49 Figurines / 16 Brick Boxes)",
+      "url": "https://brill.com/display/book/edcoll/9789004390751/BP000033.xml"
+    },
+    {
+      "id": "SRC-17",
+      "title": "Cambridge Iraq (2014) – Gates and Guardians in Sennacherib's Addition to the Temple of Assur",
+      "url": "https://www.cambridge.org/core/journals/iraq/article/gates-and-guardians-in-sennacheribs-addition-to-the-temple-of-assur/6F7A57935392B1953DAD83F65C7B48F2"
+    },
+    {
+      "id": "SRC-18",
+      "title": "University of Chicago JNES (2025) – Aššur's Newcomers & Neo-Assyrian Urban Growth",
+      "url": "https://www.journals.uchicago.edu/doi/10.1086/736687"
+    },
+    {
+      "id": "SRC-19",
+      "title": "Wikipedia (AR) – سد مكحول وتهديده لقلعة الشرقاط وآشور",
+      "url": "https://ar.wikipedia.org/wiki/%D8%B3%D8%AF_%D9%85%D9%83%D8%AD%D9%88%D9%84"
+    },
+    {
+      "id": "SRC-20",
+      "title": "Wikipedia (EN) – Post-imperial Assyria (Parthian Assur & Sasanian Sack c. AD 240)",
+      "url": "https://en.wikipedia.org/wiki/Post-imperial_Assyria"
+    },
+    {
+      "id": "SRC-21",
+      "title": "LMU Munich – The 2023 Excavation Campaign in the New Town of Assur (NT1 & Parthian Tomb)",
+      "url": "https://www.en.ag.geschichte.uni-muenchen.de/research/assur1/2023_excavation/index.html"
+    },
+    {
+      "id": "SRC-22",
+      "title": "LMU Munich – The 2024 Excavation Campaign (Building A, B & NT2 3m Drainage Shaft)",
+      "url": "https://www.en.ag.geschichte.uni-muenchen.de/research/assur1/2024_excavation/index.html"
+    },
+    {
+      "id": "SRC-23",
+      "title": "LMU Munich – The 2025 Excavation Campaign (Building B 260m², Building C & Silo)",
+      "url": "https://www.en.ag.geschichte.uni-muenchen.de/research/assur1/excavation_2025/index.html"
+    },
+    {
+      "id": "SRC-24",
+      "title": "Assur.de – Ashur 2000 Excavation Report by Peter A. Miglus (Operations 1 & 2)",
+      "url": "https://www.assur.de/Themen/new_excavations/Ashur2000/ashur2000.html"
+    },
+    {
+      "id": "SRC-25",
+      "title": "Assur.de – History of Excavations (Dittmann 1988–89 & Hrouda 1989–90)",
+      "url": "https://www.assur.de/Themen/Grabungsgeschichte_Engl/grabungsgeschichte_engl.html"
+    },
+    {
+      "id": "SRC-26",
+      "title": "Deutsche Orient-Gesellschaft (DOG) – Walter Andrae Panoramic Reconstruction of Assur",
+      "url": "https://www.orient-gesellschaft.de/dog2_en.html"
+    },
+    {
+      "id": "SRC-27",
+      "title": "Walter Andrae (1909) – Reconstruction of the Anu-Adad Double Temple in Ashur (pl. / ResearchGate)",
+      "url": "https://www.researchgate.net/figure/Reconstruction-of-the-Anu-Adad-temple-in-Ashur-by-Walter-Andrae-1909-Andrae-1909-pl_fig3_351139691"
+    },
+    {
+      "id": "SRC-28",
+      "title": "History of Mesopotamian Architecture – Ziggurat Cardinal Corner Orientation & Square Northern Style",
+      "url": "https://engineering.tiu.edu.iq/architecture/wp-content/uploads/2019/06/lecture-3-Mesopotamia-2.pdf"
+    },
+    {
+      "id": "SRC-29",
+      "title": "Smithsonian Magazine (2022) – Side Profile & Conservation of Tabira Gate at Assur",
+      "url": "https://www.smithsonianmag.com/history/iraqi-site-assur-ancient-history-stands-risk-disappearing-180979241/"
+    },
+    {
+      "id": "SRC-30",
+      "title": "Names of Walls, Gates, and Palatial Structures of Assyrian Royal Cities (GAB & Kidudu Statue, 13 Gates)",
+      "url": "https://www.researchgate.net/publication/347777354_Names_of_Walls_Gates_and_Palatial_Structures_of_Assyrian_Royal_Cities_Contents_Styles_and_Ideology"
+    },
+    {
+      "id": "SRC-31",
+      "title": "Structural Elements of Fortification in Middle Assyrian Texts (UCM Madrid – Tabira/Tigris Gates & Moat)",
+      "url": "https://docta.ucm.es/bitstreams/40a54f28-99ff-49fd-847b-73943d053fa3/download"
+    },
+    {
+      "id": "SRC-32",
+      "title": "W. Andrae, ASSUR-NORD — plan of the DOG excavations 1903–1914 (scan supplied by the project, maps/assur-nord.png)",
+      "url": "local:05_reference_maps_and_reviews/maps/assur-nord.png"
+    },
+    {
+      "id": "SRC-33",
+      "title": "W. Andrae, ASSUR 1914 (Abb. 10) — plan of the whole city incl. the New Town (maps/abb-10_big.png)",
+      "url": "local:05_reference_maps_and_reviews/maps/abb-10_big.png"
+    },
+    {
+      "id": "SRC-34",
+      "title": "Schematic plan of Assur, Catalan labels, after Andrae — secondary (maps/Assur.png)",
+      "url": "local:05_reference_maps_and_reviews/maps/Assur.png"
+    },
+    {
+      "id": "SRC-35",
+      "title": "Assur site plan, French labels (Wikimedia 'Assur site.svg'), after Andrae — secondary (maps/Assur_site.png)",
+      "url": "local:05_reference_maps_and_reviews/maps/Assur_site.png"
+    },
+    {
+      "id": "SRC-36",
+      "title": "Map of Ashur with period colours and English labels — secondary (maps/ashur-map@2x.jpg)",
+      "url": "local:05_reference_maps_and_reviews/maps/ashur-map@2x.jpg"
+    },
+    {
+      "id": "SRC-37",
+      "title": "Map of Ashur, English labels, period colours (muhadharaty scan) — secondary (maps/image5.jpeg.jpg)",
+      "url": "local:05_reference_maps_and_reviews/maps/image5.jpeg.jpg"
+    },
+    {
+      "id": "SRC-38",
+      "title": "Stefan M. Maul, Vorwort des Herausgebers, KAL 1 (2007), Heidelberg Academy of Sciences",
+      "url": "https://digi.hadw-bw.de/view/kal1/0010?navmode=struct"
+    },
+    {
+      "id": "SRC-39",
+      "title": "Troels Pank Arbøll, Medicine in Ancient Assur (2021), §2.3.1, p. 20",
+      "url": "https://tile.loc.gov/storage-services/master/gdc/gdcebookspublic/20/20/02/93/99/2020029399/2020029399.pdf#page=37"
+    },
+    {
+      "id": "SRC-40",
+      "title": "Natalie Naomi May, Exorcists and Physicians at Assur, Zeitschrift für Assyriologie 108 (2018), 63–80",
+      "url": "https://www.degruyterbrill.com/document/doi/10.1515/za-2018-0005/html"
+    },
+    {
+      "id": "SRC-41",
+      "title": "SeeArtV – Assur (Qal'at Sherqat)",
+      "url": "https://seeartv.com/en/assur_qal_at_sherqat.html"
+    },
+    {
+      "id": "SRC-42",
+      "title": "ResearchGate – Dedicating magic: Neo-Assyrian apotropaic figurines and the protection of Assur",
+      "url": "https://www.researchgate.net/publication/233241109_Dedicating_magic_Neo-Assyrian_apotropaic_figurines_and_the_protection_of_Assur"
+    },
+    {
+      "id": "SRC-43",
+      "title": "Encyclopaedia Iranica – Stucco decoration in Iranian architecture",
+      "url": "https://www.iranicaonline.org/articles/stucco-decoration-in-iranian-architecture/"
+    }
+  ],
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-11-20",
+      "summary_ar": "تأسيس قاعدة المعرفة الموحدة بصيغة JSON متضمنةً قوانين المراجعة والتعديل، والمقياس الموحد، و16 معلماً أثرياً مدققاً، و8 معالم جغرافية ثابتة، والتحصينات، وبيانات التنقيب والمكتبات، و14 مصدراً موثقاً."
+    },
+    {
+      "version": "1.1.0",
+      "date": "2026-11-20",
+      "summary_ar": "مراجعة تصحيحية وتقويمية شاملة: ربط المحرك مباشرةً بقاعدة المعرفة كمصدر حقيقة وحيد، إضافة قاعدة التحقق الشبكي الرياضي (REV-05)، معايرة إحداثيات بوابة تابيرا (b3) والقصر القديم (e3–f4) ومعبد سين–شمش (e4–f5) وبيت أندريه (i2) ومربع صفوف المسلات (d9–e9)، ضبط أبعاد House N4 إلى 22×18 م وتوثيق 49 تمثالاً واقياً (KAR 298)، وتوثيق >1,300 قبر وتهديد سد مكحول وسقوط آشور البارثية عام 240م."
+    },
+    {
+      "version": "1.2.0",
+      "date": "2026-11-20",
+      "summary_ar": "إضافة 5 معالم موثقة من أحدث البعثات التنقيبية (1988–2025) بمواقعها وأبعادها الدقيقة: مجمع NT1 (المباني A وB وC وصومعة الحبوب الهلنستية)، المدفن البارثي المقبب (46 م²)، بئر التصريف الصخري في NT2 (قطر 3 م)، القطاع السكني الغربي لتنقيبات هراودا وميغلوس (1989–2001)، وخندق السبر العميق لديتمان (1988–1989) شرق معبد عشتار."
+    },
+    {
+      "version": "1.3.0",
+      "date": "2026-11-20",
+      "summary_ar": "تعزيز قاعدة المعرفة والـ21 معلماً بحقول الأبعاد والأشكال الهندسية الدقيقة وزوايا التوجيه (azimuth_deg) واتجاهات المداخل والمساحات المترية (REV-06)، وتطبيق الدوران الهندسي الحقيقي على جميع مباني العالم ثلاثي الأبعاد مع ترقية تشكيل معبد آنو–أدد (بوابة مزدوجة البرجين وحرمين متناظرين وزقورتين) والفناء الشرقي لسنحاريب (Ostanbau) في معبد آشور."
+    },
+    {
+      "version": "1.4.0",
+      "date": "2026-11-20",
+      "summary_ar": "إصلاح كافة التداخلات الهندسية المكتشفة (REV-07): إنهاء السور الشرقي (šalhû) عند مصطبة معبد آشور دون اختراق الفناء الشرقي Ostanbau، فضّ التداخل بين القصر الجديد (P2) وبوابة تابيرا (B1)، إبعاد بيت أندريه (GH) عن حافة انحدار الجرف الصخري، وربط مسارات الأسوار مباشرةً بقاعدة المعرفة."
+    },
+    {
+      "version": "1.5.0",
+      "date": "2026-11-20",
+      "summary_ar": "مراجعة تفصيلية لبوابة تابيرا (B1) وفق الصور الميدانية (ASOR وSmithsonian وALIPH): تحديث أبعادها وبنيتها (3 عقود بارزة التاج + غرفتا حراسة + جدران جانبية طويلة + أساس حجري كلسي + ترميم 2020–2021) وإعادة بناء نموذجها ثلاثي الأبعاد بدقة عالية في نمطي إعادة التشكيل والأطلال."
+    },
+    {
+      "version": "1.6.0",
+      "date": "2026-11-20",
+      "summary_ar": "مراجعة وتحديث شامل لمنظومة أسوار وبوابات آشور: توثيق وبناء الأسوار الخمسة بسماكاتها وبداياتها ونهاياتها الحقيقية (الداخلي 7م، الخارجي 4.2م، سور الجرف الشمالي 4.5م، الرصيف الحجري حتى الجنوب الشرقي، والخندق الصخري)، وإضافة 4 بوابات موثّقة موضعياً (الغربية B2، دجلة وبرجها B3، الجنوبية الداخلية B4، وموشلالو B5) وتوثيق قائمة البوابات الـ13 النصية."
+    },
+    {
+      "version": "1.7.0",
+      "date": "2026-11-20",
+      "summary_ar": "ترقية محرك العرض ثلاثي الأبعاد Three.js: دمج نسخة محلية من Three.js (r128 UMD) للعمل دون إنترنت (Offline-first) مع تراجع ذكي للشبكة (CDN Fallback)، إضافة نمط الجولة الراجلة (First-Person Walk Mode) للتجول الأرضي في شوارع آشور بمعايرة تضاريس دقيقة (getTerrainY + 1.7م) وتحكم كامل بالحركة (WASD/الأسهم)، وتفعيل فحص مستويات الثقة (REV-02 confidence_level) آلياً في المحرك."
+    },
+    {
+      "version": "1.7.1",
+      "date": "2026-11-20",
+      "summary_ar": "مراجعة وتثبيت تدقيقي أثري شامل لكافة المعالم الـ25 وتوظيفها في المحرك: تحقيق التطابق الشبكي الرياضي الصارم (Strict Grid Alignment 100%) بضبط نطاقات شبكة أندريه الميدانية لبوابة تابيرا (a3–b3) ومعبد عشتار (d4–e5) والقصر الشرقي (g4–h5)، وتوظيف مستويات الثقة (REV-02) وروابط الأبحاث المباشرة وسجل البوابات الـ13 كاملاً في بطاقات العرض وقائمة الدليل بالمحرك ثلاثي الأبعاد."
+    },
+    {
+      "version": "v1.7.0",
+      "date": "2026-11-20",
+      "author": "Antigravity Archaeological Agent",
+      "title_ar": "المطابقة الحرفية الشاملة مع خريطة البعثة الألمانية الأصلية (ASSUR-NORD) وموسوعة WiBiLex",
+      "changes": [
+        "اعتماد خريطة ASSUR-NORD الأثرية الأصلية لبعثة DOG كمرجع أصلي رئيسي للمشروع.",
+        "تصحيح موضع بوابة تابيرا (Gurgurri-Tor B1) من المربع a3-b3 إلى موضعها الحقيقي في b6-b7 مع الساحة الخارجية Platz.",
+        "تصحيح موضع البوابة الغربية (Westtor B) إلى موضعها الحقيقي في d9-e9 كبوابة مزدوجة تخترق السورين.",
+        "تصحيح موضع صف الصفائح التذكارية (Stelenreihen SP) إلى h10-i10 بين السورين بجوار القصر الفرثي.",
+        "إضافة قصر ولي العهد سنحاريب (Prinzen-Palast P4) في المربع l8 على حافة رصيف دجلة.",
+        "تحديث وتثبيت إحداثيات الأحياء السكنية W1 (مصطبة القصر الغربي) وW2 (حي بومبيي وخنادق أندريه).",
+        "توسيع نطاق شبكة أندريه الحسابية لتشمل كامل الأعمدة الأصلية (y, z, a..n) والصفوف (2..11)."
+      ]
+    },
+    {
+      "version": "1.7.2",
+      "date": "2026-11-23",
+      "summary_ar": "وسم مراجعة (دون تغيير أي إحداثي أو بُعد): خفض مستوى الثقة لقصر ولي العهد P4 والبوابة الجنوبية الداخلية B4 إلى provisional_needs_review، وإضافة review_flag للسورين الداخلي والخارجي (الرأسان 7 و8 لكل منهما)، لوقوعها جميعاً داخل مجرى دجلة شرق الرصيف الحجري خلافاً لمضلع النتوء الصخري وموضع geo_tigris في القاعدة نفسها.",
+      "fields_affected": [
+        "monuments[prinzen_palast].confidence_level",
+        "monuments[prinzen_palast].review_flag",
+        "monuments[south_inner_gate].confidence_level",
+        "monuments[south_inner_gate].review_flag",
+        "fortifications_and_infrastructure.inner_wall_duru_rabiu.review_flag",
+        "fortifications_and_infrastructure.outer_wall_salhu.review_flag"
+      ],
+      "previous_values": {
+        "prinzen_palast.confidence_level": "verified_excavation",
+        "south_inner_gate.confidence_level": "verified_satellite_and_field"
+      },
+      "source": "تدقيق هندسي داخلي للقاعدة أثناء مراجعة مشهد Blender (promontory_polygon_meters، stone_quay_wall، geo_tigris)؛ لا مصدر أثري جديد."
+    },
+    {
+      "version": "1.8.0",
+      "date": "2026-11-25",
+      "summary_ar": "مطابقة شاملة مع خريطة ASSUR-NORD الأصلية لوالتر أندريه (مع خطة ASSUR 1914 للمدينة الجديدة): نُقل 14 معلماً معنوناً على الخريطة (منها معبد نابو المميَّز داخل مجمّع عشتار بمقاطعة الخرائط المعنونة) إلى مواضعها وزواياها المقيسة (إزاحات بين 45 و237 م؛ أكبرها معبد آنو–أدد والقصر القديم ومعبد عشتار)، وأعيد رسم السورين الداخلي والخارجي وسور الجرف الشمالي والسور النهري والخندق ومضلع النتوء على خطوط الخريطة، ووُسمت المعالم غير الظاهرة على الخريطة بمستوى provisional_needs_review مع علامات مراجعة في Blender. حُلّت أعلام v1.7.2 (P4 وB4 والسوران) لأن الخطأ كان في مضلع النتوء لا في المعالم.",
+      "fields_affected": [
+        "monuments[*].coordinates_engine_1u_10m",
+        "monuments[*].geometry_and_orientation.azimuth_deg",
+        "monuments[*].andrae_grid",
+        "monuments[*].map_reference",
+        "monuments[*].review_flag",
+        "monuments[*].confidence_level",
+        "fortifications_and_infrastructure.*.vertices_engine_1u_10m",
+        "fortifications_and_infrastructure.promontory_polygon_meters",
+        "sources_registry (SRC-32..34)",
+        "site_metadata.primary_master_plan.digitisation"
+      ],
+      "monuments_moved": [
+        "aki",
+        "ashur",
+        "zig",
+        "old",
+        "aa",
+        "sin",
+        "ish",
+        "newp",
+        "prinzen_palast",
+        "mushlalu_gate",
+        "tab",
+        "west_gate",
+        "south_inner_gate",
+        "nabu",
+        "eastp",
+        "dittmann_sounding",
+        "stela",
+        "tigris_gate",
+        "west_residential_terrace"
+      ],
+      "previous_values": {
+        "aki": {
+          "coordinates_engine_1u_10m": {
+            "x": -53,
+            "z": -42
+          },
+          "azimuth_deg": -30,
+          "andrae_grid": "z3–a3 (Assur-Festhaus F)",
+          "confidence_level": "verified_excavation"
+        },
+        "ashur": {
+          "coordinates_engine_1u_10m": {
+            "x": 33,
+            "z": -37.5
+          },
+          "azimuth_deg": 22,
+          "andrae_grid": "h3–i4 (أقصى الشمال الشرقي)",
+          "confidence_level": "verified_excavation"
+        },
+        "zig": {
+          "coordinates_engine_1u_10m": {
+            "x": 19.5,
+            "z": -36
+          },
+          "azimuth_deg": 26,
+          "andrae_grid": "g3–h4 (غرب معبد آشور مباشرة)",
+          "confidence_level": "verified_excavation"
+        },
+        "old": {
+          "coordinates_engine_1u_10m": {
+            "x": 2,
+            "z": -34
+          },
+          "azimuth_deg": -12,
+          "andrae_grid": "e3–f4 (غرب الزقورة الكبرى)",
+          "confidence_level": "verified_excavation"
+        },
+        "aa": {
+          "coordinates_engine_1u_10m": {
+            "x": -10,
+            "z": -36
+          },
+          "azimuth_deg": -26,
+          "andrae_grid": "d3–e4 (غرب القصر القديم)",
+          "confidence_level": "verified_excavation"
+        },
+        "sin": {
+          "coordinates_engine_1u_10m": {
+            "x": -1,
+            "z": -21
+          },
+          "azimuth_deg": -14,
+          "andrae_grid": "e4–f5 (جنوب القصر القديم)",
+          "confidence_level": "verified_excavation"
+        },
+        "ish": {
+          "coordinates_engine_1u_10m": {
+            "x": -10,
+            "z": -21
+          },
+          "azimuth_deg": -24,
+          "andrae_grid": "d4–e5 (جنوب غرب القصر القديم)",
+          "confidence_level": "verified_excavation"
+        },
+        "newp": {
+          "coordinates_engine_1u_10m": {
+            "x": -25,
+            "z": -29
+          },
+          "azimuth_deg": -18,
+          "andrae_grid": "b3–d4 (المصطبة الشمالية الغربية)",
+          "confidence_level": "verified_excavation"
+        },
+        "prinzen_palast": {
+          "coordinates_engine_1u_10m": {
+            "x": 53,
+            "z": 15
+          },
+          "azimuth_deg": 18,
+          "andrae_grid": "l8 (P4 - Prinzen-Palast / Sanherib-Bau)",
+          "confidence_level": "provisional_needs_review"
+        },
+        "mushlalu_gate": {
+          "coordinates_engine_1u_10m": {
+            "x": 12,
+            "z": -45
+          },
+          "azimuth_deg": 4,
+          "andrae_grid": "f2–g2 (حافة الجرف الشمالي بين القصر القديم والزقورة)",
+          "confidence_level": "verified_excavation"
+        },
+        "tab": {
+          "coordinates_engine_1u_10m": {
+            "x": -34,
+            "z": -4
+          },
+          "azimuth_deg": -34,
+          "andrae_grid": "b6–b7 (Gurgurri-Tor)",
+          "confidence_level": "verified_excavation"
+        },
+        "west_gate": {
+          "coordinates_engine_1u_10m": {
+            "x": -13,
+            "z": 24
+          },
+          "azimuth_deg": -78,
+          "andrae_grid": "d9–e9 (Westtor)",
+          "confidence_level": "verified_satellite_and_field"
+        },
+        "south_inner_gate": {
+          "coordinates_engine_1u_10m": {
+            "x": 52,
+            "z": 37
+          },
+          "azimuth_deg": 4,
+          "andrae_grid": "l10 (Südtor)",
+          "confidence_level": "provisional_needs_review"
+        },
+        "nabu": {
+          "coordinates_engine_1u_10m": {
+            "x": -16,
+            "z": -13
+          },
+          "azimuth_deg": -24,
+          "andrae_grid": "d5–e5 (ملاصق لمعبد عشتار جنوباً غربياً)",
+          "confidence_level": "verified_excavation"
+        },
+        "eastp": {
+          "coordinates_engine_1u_10m": {
+            "x": 19,
+            "z": -22
+          },
+          "azimuth_deg": 10,
+          "andrae_grid": "g4–h5 (~100 م جنوب شرق القصر القديم)",
+          "confidence_level": "verified_excavation"
+        },
+        "dittmann_sounding": {
+          "coordinates_engine_1u_10m": {
+            "x": -4,
+            "z": -15
+          },
+          "azimuth_deg": -20,
+          "andrae_grid": "e5 (شرق معبد عشتار مباشرة)",
+          "confidence_level": "verified_excavation"
+        },
+        "stela": {
+          "coordinates_engine_1u_10m": {
+            "x": 22,
+            "z": 36
+          },
+          "azimuth_deg": -3,
+          "andrae_grid": "h10–i10 (Stelenreihen)",
+          "confidence_level": "verified_excavation"
+        },
+        "tigris_gate": {
+          "coordinates_engine_1u_10m": {
+            "x": -26,
+            "z": 19
+          },
+          "azimuth_deg": -52,
+          "andrae_grid": "c8–c9 (الزاوية الجنوبية الغربية للسور الداخلي)",
+          "confidence_level": "verified_excavation"
+        },
+        "west_residential_terrace": {
+          "coordinates_engine_1u_10m": {
+            "x": -20,
+            "z": -7
+          },
+          "andrae_grid": "c5–d6 (W1 - Palastterrasse)"
+        },
+        "inner_wall_duru_rabiu": {
+          "vertices_engine_1u_10m": [
+            [
+              -35,
+              -25
+            ],
+            [
+              -34,
+              -4
+            ],
+            [
+              -25,
+              12
+            ],
+            [
+              -13,
+              24
+            ],
+            [
+              5,
+              31
+            ],
+            [
+              22,
+              32
+            ],
+            [
+              38,
+              33
+            ],
+            [
+              52,
+              35
+            ],
+            [
+              62,
+              22
+            ]
+          ]
+        },
+        "outer_wall_salhu": {
+          "vertices_engine_1u_10m": [
+            [
+              -35,
+              2
+            ],
+            [
+              -28,
+              15
+            ],
+            [
+              -14,
+              27
+            ],
+            [
+              5,
+              38
+            ],
+            [
+              22,
+              40
+            ],
+            [
+              24,
+              52
+            ],
+            [
+              35,
+              55
+            ],
+            [
+              55,
+              55
+            ],
+            [
+              65,
+              35
+            ]
+          ]
+        },
+        "northern_cliff_wall": {
+          "vertices_engine_1u_10m": [
+            [
+              -41,
+              -39
+            ],
+            [
+              -20,
+              -45.5
+            ],
+            [
+              12,
+              -45
+            ],
+            [
+              26,
+              -43.5
+            ]
+          ]
+        },
+        "stone_quay_wall": {
+          "vertices_engine_1u_10m": [
+            [
+              43.5,
+              -44
+            ],
+            [
+              43.2,
+              -18
+            ],
+            [
+              40.2,
+              18
+            ],
+            [
+              38.5,
+              48
+            ]
+          ]
+        },
+        "outer_rock_cut_moat": {
+          "vertices_engine_1u_10m": [
+            [
+              -51,
+              -41
+            ],
+            [
+              -45,
+              -10
+            ],
+            [
+              -33,
+              24
+            ],
+            [
+              -15,
+              58
+            ],
+            [
+              30,
+              59
+            ]
+          ]
+        },
+        "promontory_polygon_meters": [
+          {
+            "x_m": 420,
+            "z_m": -450,
+            "landmark": "الرأس الصخري الشمالي الشرقي (معبد آشور)"
+          },
+          {
+            "x_m": 180,
+            "z_m": -480,
+            "landmark": "الجرف الشمالي (الزقورة والقصر القديم)"
+          },
+          {
+            "x_m": -180,
+            "z_m": -470,
+            "landmark": "الجرف الشمالي الغربي (آنو–أدد والقصر الجديد)"
+          },
+          {
+            "x_m": -460,
+            "z_m": -380,
+            "landmark": "الزاوية الشمالية الغربية (بوابة تابيرا)"
+          },
+          {
+            "x_m": -400,
+            "z_m": -100,
+            "landmark": "السور الغربي"
+          },
+          {
+            "x_m": -280,
+            "z_m": 220,
+            "landmark": "الزاوية الجنوبية الغربية (صفوف المسلات)"
+          },
+          {
+            "x_m": -120,
+            "z_m": 540,
+            "landmark": "الطرف الجنوبي الغربي للمدينة الجديدة"
+          },
+          {
+            "x_m": 280,
+            "z_m": 560,
+            "landmark": "الطرف الجنوبي الشرقي للمدينة الجديدة"
+          },
+          {
+            "x_m": 380,
+            "z_m": 220,
+            "landmark": "الضفة الشرقية (House N4 والقصر البارثي)"
+          },
+          {
+            "x_m": 410,
+            "z_m": -180,
+            "landmark": "الجرف الشرقي المطل على دجلة"
+          }
+        ]
+      },
+      "source": "ASSUR-NORD (SRC-32), ASSUR 1914 Abb. 10 (SRC-33); labelled secondary plans SRC-34..37 for identifications (Nabu temple, House N4, Stelenreihen)"
+    },
+    {
+      "version": "1.8.1",
+      "date": "2026-11-25",
+      "summary_ar": "إضافة مضلع مصطبة الحرم الشمالي (northern_terrace_polygon_meters) المستخرج من map_align.py لكي يقرأ محرك الخريطة HTML التضاريس (مضلع النتوء، المصطبة، فتحات البوابات، إزاحة دجلة، مراكز التسوية) من قاعدة المعرفة بدلاً من مصفوفات ثابتة. لم تتغير إحداثيات أي معلم.",
+      "fields_affected": [
+        "fortifications_and_infrastructure.northern_terrace_polygon_meters",
+        "fortifications_and_infrastructure.northern_terrace_polygon_source"
+      ]
+    },
+    {
+      "version": "1.8.2",
+      "date": "2026-12-14",
+      "summary_ar": "توضيح قواعد التحقق ومصدر هندسة العرض، وتمييز إحصاءات البعثة من حصيلة البيت N4 وتحديث تسميته وأسانيده. بقيت الإحداثيات والأبعاد ومستويات الثقة دون تغيير.",
+      "fields_affected": [
+        "governance_and_rules",
+        "monuments[n4]",
+        "excavations_and_epigraphy_data",
+        "sources_registry"
+      ],
+      "source": "SRC-38, SRC-39, SRC-40, validate.mjs, survey.js"
+    },
+    {
+      "date": "2026-12-14",
+      "version": "1.9.0",
+      "summary_ar": "مطابقة حدود المدينة الجديدة مع شبكة 1914 ومعالجة اتصال السور الشرقي بالجنوبي. تبقى هندسة المسح السابقة للمقارنة. لم تُنقل مراكز المعالم من رموز الخريطة التفسيرية.",
+      "fields_affected": [
+        "fortifications_and_infrastructure",
+        "historical_plan"
+      ],
+      "source": "SRC-32, SRC-33, SRC-36, SRC-37",
+      "previous_south_outer": [
+        [
+          30.91,
+          44.73
+        ],
+        [
+          31.13,
+          49.25
+        ],
+        [
+          31.86,
+          67.1
+        ],
+        [
+          33.46,
+          78.39
+        ],
+        [
+          37.31,
+          81.62
+        ],
+        [
+          66.79,
+          99.36
+        ]
+      ],
+      "previous_south_quay": [
+        [
+          62.95,
+          50.97
+        ],
+        [
+          63.91,
+          61.62
+        ],
+        [
+          64.87,
+          77.75
+        ],
+        [
+          66.79,
+          99.36
+        ]
+      ]
+    },
+    {
+      "version": "1.9.1",
+      "date": "2026-12-14",
+      "summary_ar": "مراجعة مخارج الأسوار وضبط محاور العبور وربط السور الداخلي بالرصيف. تبقى إحداثيات الضبط منفصلة عن مراكز الفتحات في geometry_and_orientation.portals.",
+      "source": "ASSUR-NORD, ashur-map@2x.jpg, abb-10_big.png",
+      "fields_affected": [
+        "fortifications_and_infrastructure",
+        "monuments.geometry_and_orientation"
+      ]
+    },
+    {
+      "version": "1.10.0",
+      "date": "2026-12-16",
+      "summary_ar": "تسجيل ثلاثة مصادر كانت مستعملة في سجلات المعالم دون رقم في السجل (SRC-41 إلى SRC-43)، تمهيداً لربط كل ادعاء بمصدره في claims.json.",
+      "source": "مراجعة تغطية المصادر 2026-12-16",
+      "fields_affected": [
+        "sources_registry"
+      ]
+    }
+  ]
+}

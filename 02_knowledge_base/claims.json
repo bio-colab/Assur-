@@ -1,0 +1,1323 @@
+{
+  "version": "1.0.0",
+  "note_ar": "كل ادعاء مولّد من حقول السجل نفسه ومربوط بمصادر مسجلة بأرقامها. الأساس: موثّق يعني أن السجل ينسبه لمصدره، وتقديري يعني أن السجل نفسه يصفه بالتقدير، واستنتاجي يعني اختيار إعادة تشكيل لا نصّ له في السجل. رقم الصفحة الدقيق داخل كل مصدر ما يزال عملاً لاحقاً؛ المحدد الحالي هو نص المراجع في السجل.",
+  "monuments": {
+    "ashur": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه h3–i4 (أقصى الشمال الشرقي) · دقة موضع ±5م",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01",
+          "SRC-11",
+          "SRC-17"
+        ],
+        "locator_ar": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "110 × 62م — مجمع رئيسي + فناء كبير (~110 × 62 م)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01",
+          "SRC-11",
+          "SRC-17"
+        ],
+        "locator_ar": "Haller & Andrae 1955 (WVDOG 67)؛ Andrae 1938 Abb. 14؛ Gries 2017 (WVDOG 149)؛ WiBiLex §4.2.1."
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "20م في النموذج",
+        "basis": "inferred",
+        "source_ids": [
+          "SRC-01",
+          "SRC-11",
+          "SRC-17"
+        ],
+        "locator_ar": "لا ارتفاع باقٍ موثق في السجل؛ الارتفاع اختيار إعادة تشكيل"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "فجر السلالات الثالث (~2500 ق.م) حتى 614 ق.م",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01",
+          "SRC-11",
+          "SRC-17"
+        ],
+        "locator_ar": "Haller & Andrae 1955 (WVDOG 67)؛ Andrae 1938 Abb. 14؛ Gries 2017 (WVDOG 149)؛ WiBiLex §4.2.1."
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "verified_excavation",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01",
+          "SRC-11",
+          "SRC-17"
+        ],
+        "locator_ar": "مصحّح في v1.4.0: ضُبط موضع معبد آشور إلى (32,-37) وزاويته إلى +24°، وأُنهي السور الشرقي عند مصطبته الجنوبية (لا يخترق الفناء الشرقي Ostanbau) وفق رسم والتر أندريه 1938."
+      }
+    ],
+    "zig": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه g4–h5 (غرب معبد آشور مباشرة) · دقة موضع ±5م",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01",
+          "SRC-41"
+        ],
+        "locator_ar": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "61 × 62م — 61 × 62 م | الارتفاع الباقي ~30 م",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01",
+          "SRC-41"
+        ],
+        "locator_ar": "Miglus 1985 (MDOG 117)؛ Andrae 1938؛ WiBiLex §4.2.1؛ UNESCO."
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "32م في النموذج",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01",
+          "SRC-41"
+        ],
+        "locator_ar": "الارتفاع الباقي ~30م كما في ملاحظة الأبعاد"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "تأسيس شمشي-أدد الأول (1808–1776 ق.م)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01",
+          "SRC-41"
+        ],
+        "locator_ar": "Miglus 1985 (MDOG 117)؛ Andrae 1938؛ WiBiLex §4.2.1؛ UNESCO."
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "verified_excavation",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01",
+          "SRC-41"
+        ],
+        "locator_ar": "فُصلت عن معبد آشور ووُضعت غربه مباشرةً وفق المخطط الميداني، مع الحفاظ على أبعادها الدقيقة (61×62 م)."
+      }
+    ],
+    "old": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه f4–g5 (غرب الزقورة الكبرى) · دقة موضع ±5م",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-04"
+        ],
+        "locator_ar": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "110 × 98م — 110 × 98 م (≥10 أفنية و172 غرفة)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-04"
+        ],
+        "locator_ar": "Preusser 1955 (WVDOG 66)؛ Pedde & Lundström 2008 (WVDOG 120)؛ Cambridge World History."
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "14.5م في النموذج",
+        "basis": "inferred",
+        "source_ids": [
+          "SRC-04"
+        ],
+        "locator_ar": "لا ارتفاع باقٍ موثق في السجل؛ الارتفاع اختيار إعادة تشكيل"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "العصر الآشوري القديم والأوسط والحديث (حتى 614 ق.م)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-04"
+        ],
+        "locator_ar": "Preusser 1955 (WVDOG 66)؛ Pedde & Lundström 2008 (WVDOG 120)؛ Cambridge World History."
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "verified_excavation",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-04"
+        ],
+        "locator_ar": "مُعاير في v1.1.0: عُدّل الإحداثي من (7,-34) إلى (2,-34) ليقع مركز القصر (110×98 م) بدقة ضمن المربعين e3–f4 غرب الزقورة الكبرى."
+      }
+    ],
+    "aa": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه e5–e6 (غرب القصر القديم) · دقة موضع ±5م",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01"
+        ],
+        "locator_ar": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "76 × 56م — معبد مزدوج متناظر + زقورتان صغيرتان (~76 × 56 م)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01"
+        ],
+        "locator_ar": "Andrae 1909 (WVDOG 10)؛ Werner 2016 (WVDOG 145)؛ WiBiLex §4.2.2."
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "19.5م في النموذج",
+        "basis": "inferred",
+        "source_ids": [
+          "SRC-01"
+        ],
+        "locator_ar": "لا ارتفاع باقٍ موثق في السجل؛ الارتفاع اختيار إعادة تشكيل"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "العصر الآشوري الأوسط (تغلات فلاسر الأول 1114–1076 ق.م)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01"
+        ],
+        "locator_ar": "Andrae 1909 (WVDOG 10)؛ Werner 2016 (WVDOG 145)؛ WiBiLex §4.2.2."
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "verified_excavation",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01"
+        ],
+        "locator_ar": "وُضع غرب القصر القديم مباشرةً، ومُثّلت فيه الزقورتان التوأمان اللتان تحفّان الحرمين المتناظرين."
+      }
+    ],
+    "newp": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه c5–d6 (المصطبة الشمالية الغربية) · دقة موضع ±5م",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01"
+        ],
+        "locator_ar": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "165 × 155م — مساحة المصطبة ~27,000 م² (~165 × 160 م)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01"
+        ],
+        "locator_ar": "WiBiLex §4.1.2 & §4.6 (Aaron Schmitt)؛ Miglus 1996 (WVDOG 93)."
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "11م في النموذج",
+        "basis": "inferred",
+        "source_ids": [
+          "SRC-01"
+        ],
+        "locator_ar": "لا ارتفاع باقٍ موثق في السجل؛ الارتفاع اختيار إعادة تشكيل"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "توكولتي نينورتا الأول (1233–1197 ق.م) ثم أحياء W1 الحديثة",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01"
+        ],
+        "locator_ar": "WiBiLex §4.1.2 & §4.6 (Aaron Schmitt)؛ Miglus 1996 (WVDOG 93)."
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "verified_excavation",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01"
+        ],
+        "locator_ar": "مصحّح في v1.4.0: أُزيحت مصطبة القصر الجديد قليلاً إلى (-25,-29) بزاوية -18° لفضّ التداخل الهندسي مع بوابة تابيرا في الزاوية الشمالية الغربية."
+      }
+    ],
+    "tab": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه a6–b7 (Gurgurri-Tor) · دقة موضع ±5م",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-08",
+          "SRC-09",
+          "SRC-29"
+        ],
+        "locator_ar": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "34 × 32م — بوابة مزدوجة محصّنة (~34 × 32 م) | ممر بعرض ~4.5 م وثلاثة عقود متتابعة بارتفاع ~8 م (أطلال) و~16 م (إعادة التشكيل)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-08",
+          "SRC-09",
+          "SRC-29"
+        ],
+        "locator_ar": "Andrae 1913 (WVDOG 23)؛ ASOR 2020؛ ALIPH Foundation؛ Miglus 2010؛ WiBiLex §4.4."
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "16م في النموذج",
+        "basis": "inferred",
+        "source_ids": [
+          "SRC-08",
+          "SRC-09",
+          "SRC-29"
+        ],
+        "locator_ar": "لا ارتفاع باقٍ موثق في السجل؛ الارتفاع اختيار إعادة تشكيل"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "نحو القرن 14 ق.م وجددها آشور-دان الثاني وشلمنصر الثالث",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-08",
+          "SRC-09",
+          "SRC-29"
+        ],
+        "locator_ar": "Andrae 1913 (WVDOG 23)؛ ASOR 2020؛ ALIPH Foundation؛ Miglus 2010؛ WiBiLex §4.4."
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "verified_excavation",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-08",
+          "SRC-09",
+          "SRC-29"
+        ],
+        "locator_ar": "مصحّح وفق خريطة البعثة الألمانية الأصلية ASSUR-NORD وWiBiLex: بوابة تابيرا (Gurgurri-Tor B1) تقع في المربع b6–b7 متصلة بالساحة الخارجية Platz، وليس a3–b3 (التي تمثل الزاوية الصخرية الشمالية)."
+      }
+    ],
+    "sin": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه f6 (جنوب القصر القديم) · دقة موضع ±5م",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01"
+        ],
+        "locator_ar": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "62 × 48م — معبد مزدوج متناظر (~62 × 48 م)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01"
+        ],
+        "locator_ar": "Haller & Andrae 1955 (WVDOG 67)؛ Werner 2009 (WVDOG 122)؛ WiBiLex §4.2.3."
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "14.5م في النموذج",
+        "basis": "inferred",
+        "source_ids": [
+          "SRC-01"
+        ],
+        "locator_ar": "لا ارتفاع باقٍ موثق في السجل؛ الارتفاع اختيار إعادة تشكيل"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "العصر الآشوري الأوسط المبكر (القرن 15 ق.م وما بعده)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01"
+        ],
+        "locator_ar": "Haller & Andrae 1955 (WVDOG 67)؛ Werner 2009 (WVDOG 122)؛ WiBiLex §4.2.3."
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "verified_excavation",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01"
+        ],
+        "locator_ar": "مُعاير في v1.1.0: ضُبط الإحداثي إلى (-1,-21) ليتمركز بدقة ضمن المربعين e4–f5 جنوب القصر القديم."
+      }
+    ],
+    "ish": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه d6–e7 (جنوب غرب القصر القديم) · دقة موضع ±5م",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-02",
+          "SRC-01"
+        ],
+        "locator_ar": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "56 × 44م — حرم متعاقب الطبقات (~56 × 44 م)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-02",
+          "SRC-01"
+        ],
+        "locator_ar": "Andrae 1922؛ Bär 2003 (WVDOG 105)؛ Schmitt 2012 (WVDOG 137)؛ Assur Project 2024."
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "13.5م في النموذج",
+        "basis": "inferred",
+        "source_ids": [
+          "SRC-02",
+          "SRC-01"
+        ],
+        "locator_ar": "لا ارتفاع باقٍ موثق في السجل؛ الارتفاع اختيار إعادة تشكيل"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "فجر السلالات الثالث (~2500 ق.م)؛ فحم 2024: 2896–2702 ق.م",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-02",
+          "SRC-01"
+        ],
+        "locator_ar": "Andrae 1922؛ Bär 2003 (WVDOG 105)؛ Schmitt 2012 (WVDOG 137)؛ Assur Project 2024."
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "verified_excavation",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-02",
+          "SRC-01"
+        ],
+        "locator_ar": "صُحّح موقعه من جوار الزقورة شرقاً إلى موضعه الحقيقي جنوب غرب القصر القديم وجنوب معبد آنو–أدد، مع إضافة نتائج تنقيبات 2024."
+      }
+    ],
+    "nabu": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه e7 (ملاصق لمعبد عشتار جنوباً غربياً) · دقة موضع ±5م",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01"
+        ],
+        "locator_ar": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "50 × 42م — معبد مزدوج (~50 × 42 م)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01"
+        ],
+        "locator_ar": "Schmitt 2012 (WVDOG 137)؛ WiBiLex §4.2.5."
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "13.5م في النموذج",
+        "basis": "inferred",
+        "source_ids": [
+          "SRC-01"
+        ],
+        "locator_ar": "لا ارتفاع باقٍ موثق في السجل؛ الارتفاع اختيار إعادة تشكيل"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "العصر الآشوري الحديث المتأخر (سين-شر-إيشكون 627–612 ق.م)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01"
+        ],
+        "locator_ar": "Schmitt 2012 (WVDOG 137)؛ WiBiLex §4.2.5."
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "verified_excavation",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01"
+        ],
+        "locator_ar": "معلم رئيسي مفقود أُضيف بجوار معبد عشتار ومعبد سين–شمش."
+      }
+    ],
+    "eastp": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه h6 (~100 م جنوب شرق القصر القديم) · لا دقة موضع مسجلة",
+        "basis": "estimated",
+        "source_ids": [
+          "SRC-04"
+        ],
+        "locator_ar": "لا مرجع خريطة في السجل؛ الموضع من وصف السجل ومصادره"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "58 × 48م — مجمع قصري آشوري حديث (~58 × 48 م)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-04"
+        ],
+        "locator_ar": "Duri 2002؛ Miglus 2013؛ WiBiLex §4.1.3؛ Cambridge World History."
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "12م في النموذج",
+        "basis": "inferred",
+        "source_ids": [
+          "SRC-04"
+        ],
+        "locator_ar": "لا ارتفاع باقٍ موثق في السجل؛ الارتفاع اختيار إعادة تشكيل"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "العصر الآشوري الحديث (شلمنصر الثالث 858–824 ق.م)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-04"
+        ],
+        "locator_ar": "Duri 2002؛ Miglus 2013؛ WiBiLex §4.1.3؛ Cambridge World History."
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "provisional_needs_review",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-04"
+        ],
+        "locator_ar": "أُضيف استناداً إلى تنقيبات الهيئة العراقية للآثار (1999–2002) ودراسات ميغلوس وكامبريدج."
+      }
+    ],
+    "n4": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه h7–i8 (W2 - Wohnstadt) · لا دقة موضع مسجلة",
+        "basis": "estimated",
+        "source_ids": [
+          "SRC-03",
+          "SRC-01",
+          "SRC-16",
+          "SRC-42",
+          "SRC-39",
+          "SRC-40"
+        ],
+        "locator_ar": "secondary labelled plans SRC-34..37 (after Andrae)"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "22 × 18م — بيت فناء آشوري حديث (~22 × 18 م، ~400 م²) بنظام (بابانو/بيتانو) + مدفن مقبب",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-03",
+          "SRC-01",
+          "SRC-16",
+          "SRC-42",
+          "SRC-39",
+          "SRC-40"
+        ],
+        "locator_ar": "Pedersén (1986), N4 · Arbøll (2021), §2.3.1, p. 20 · May (2018), pp. 63–80."
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "9م في النموذج",
+        "basis": "inferred",
+        "source_ids": [
+          "SRC-03",
+          "SRC-01",
+          "SRC-16",
+          "SRC-42",
+          "SRC-39",
+          "SRC-40"
+        ],
+        "locator_ar": "لا ارتفاع باقٍ موثق في السجل؛ الارتفاع اختيار إعادة تشكيل"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "العصر الآشوري الحديث (نحو 725–614 ق.م – 4 أجيال)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-03",
+          "SRC-01",
+          "SRC-16",
+          "SRC-42",
+          "SRC-39",
+          "SRC-40"
+        ],
+        "locator_ar": "Pedersén (1986), N4 · Arbøll (2021), §2.3.1, p. 20 · May (2018), pp. 63–80."
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "verified_excavation",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-03",
+          "SRC-01",
+          "SRC-16",
+          "SRC-42",
+          "SRC-39",
+          "SRC-40"
+        ],
+        "locator_ar": "يشير W2 إلى القطاع السكني وN4 إلى المكتبة المرتبطة بالبيت. يستند موضع العرض التقريبي إلى المقارنة بالمخططات الثانوية المذكورة في map_reference. لا يمثّل مجسّم البيت رفعاً تفصيلياً للغرف."
+      }
+    ],
+    "stela": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه h11–i11 (Stelenreihen) · لا دقة موضع مسجلة",
+        "basis": "estimated",
+        "source_ids": [
+          "SRC-14",
+          "SRC-01"
+        ],
+        "locator_ar": "secondary labelled plans SRC-34..37 (after Andrae)"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "110 × 5م — ساحة ممتدة (~110 × 22 م) تضم ~140 مسلة",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-14",
+          "SRC-01"
+        ],
+        "locator_ar": "Andrae 1913b (WVDOG 24)؛ Miglus 1984؛ Oracc؛ WiBiLex §4.5."
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "8.5م في النموذج",
+        "basis": "inferred",
+        "source_ids": [
+          "SRC-14",
+          "SRC-01"
+        ],
+        "locator_ar": "لا ارتفاع باقٍ موثق في السجل؛ الارتفاع اختيار إعادة تشكيل"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "العصران الآشوري الأوسط والحديث",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-14",
+          "SRC-01"
+        ],
+        "locator_ar": "Andrae 1913b (WVDOG 24)؛ Miglus 1984؛ Oracc؛ WiBiLex §4.5."
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "verified_excavation",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-14",
+          "SRC-01"
+        ],
+        "locator_ar": "مصحّح وفق خريطة ASSUR-NORD وWiBiLex: صف الصفائح التذكارية (Stelenreihen SP) يقع في المربع h10–i10 في الممر الجنوبي بين السورين بجوار القصر الفرثي."
+      }
+    ],
+    "par": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه h9–h10 (Parthischer Palast) · لا دقة موضع مسجلة",
+        "basis": "estimated",
+        "source_ids": [
+          "SRC-10",
+          "SRC-43",
+          "SRC-20"
+        ],
+        "locator_ar": "لا مرجع خريطة في السجل؛ الموضع من وصف السجل ومصادره"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "85 × 66م — مجمع قصري بأربعة إيوانات (~85 × 66 م)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-10",
+          "SRC-43",
+          "SRC-20"
+        ],
+        "locator_ar": "Andrae & Lenzen 1933 (WVDOG 57)؛ Encyclopaedia Iranica؛ Hauser 2011؛ UNESCO."
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "14.5م في النموذج",
+        "basis": "inferred",
+        "source_ids": [
+          "SRC-10",
+          "SRC-43",
+          "SRC-20"
+        ],
+        "locator_ar": "لا ارتفاع باقٍ موثق في السجل؛ الارتفاع اختيار إعادة تشكيل"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "العصر البارثي (القرن 1–3 الميلادي)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-10",
+          "SRC-43",
+          "SRC-20"
+        ],
+        "locator_ar": "Andrae & Lenzen 1933 (WVDOG 57)؛ Encyclopaedia Iranica؛ Hauser 2011؛ UNESCO."
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "provisional_needs_review",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-10",
+          "SRC-43",
+          "SRC-20"
+        ],
+        "locator_ar": "مصحّح وفق خريطة ASSUR-NORD: يقع شمال صف الصفائح التذكارية مباشرة في h9–h10."
+      }
+    ],
+    "aki": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه z3–a3 (Assur-Festhaus F) · دقة موضع ±5م",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01",
+          "SRC-14"
+        ],
+        "locator_ar": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "66 × 56م — معبد فناء احتفالي (~66 × 56 م)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01",
+          "SRC-14"
+        ],
+        "locator_ar": "Andrae & Haller 1955؛ Miglus 1993؛ Frahm 1997؛ WiBiLex §4.3؛ Oracc."
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "11.5م في النموذج",
+        "basis": "inferred",
+        "source_ids": [
+          "SRC-01",
+          "SRC-14"
+        ],
+        "locator_ar": "لا ارتفاع باقٍ موثق في السجل؛ الارتفاع اختيار إعادة تشكيل"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "عهد الملك سنحاريب (704–681 ق.م)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01",
+          "SRC-14"
+        ],
+        "locator_ar": "Andrae & Haller 1955؛ Miglus 1993؛ Frahm 1997؛ WiBiLex §4.3؛ Oracc."
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "verified_excavation",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01",
+          "SRC-14"
+        ],
+        "locator_ar": "مصحّح وموثّق وفق خريطة ASSUR-NORD: بيت أكيتو F في مجرى النهر القديم Altes Flussbett في المربع z3–a3."
+      }
+    ],
+    "and": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه i1–i2 (الشمال الشرقي على ضفة دجلة أسفل معبد آشور) · لا دقة موضع مسجلة",
+        "basis": "estimated",
+        "source_ids": [
+          "SRC-02"
+        ],
+        "locator_ar": "لا مرجع خريطة في السجل؛ الموضع من وصف السجل ومصادره"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "38 × 28م — مجمع البعثة والقاعة الكبرى (~38 × 28 م)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-02"
+        ],
+        "locator_ar": "LMU Munich (Assur Project 2023–2025)؛ Maul 1998."
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "11.5م في النموذج",
+        "basis": "inferred",
+        "source_ids": [
+          "SRC-02"
+        ],
+        "locator_ar": "لا ارتفاع باقٍ موثق في السجل؛ الارتفاع اختيار إعادة تشكيل"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "1903–1914 | رُمّم أيلول 2022 – كانون الثاني 2023",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-02"
+        ],
+        "locator_ar": "LMU Munich (Assur Project 2023–2025)؛ Maul 1998."
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "provisional_needs_review",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-02"
+        ],
+        "locator_ar": "مصحّح في v1.4.0: أُزيح بيت أندريه إلى (38.5,-52) ليجلس بالكامل على مصطبة ضفة دجلة خارج حافة انحدار الجرف الصخري دون تداخل."
+      }
+    ],
+    "newtown": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه e11–g12 (وسط المدينة الجديدة – ālu eššu) · لا دقة موضع مسجلة",
+        "basis": "estimated",
+        "source_ids": [
+          "SRC-02"
+        ],
+        "locator_ar": "لا مرجع خريطة في السجل؛ الموضع من وصف السجل ومصادره"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "72 × 14م — مسح مغناطيسي ومقاومة كهربائية لكامل المدينة الجديدة (~250 × 500 م)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-02"
+        ],
+        "locator_ar": "Radner & Squitieri 2024 (Exploring Assur 1)؛ LMU Munich 2023–2025."
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "5م في النموذج",
+        "basis": "inferred",
+        "source_ids": [
+          "SRC-02"
+        ],
+        "locator_ar": "لا ارتفاع باقٍ موثق في السجل؛ الارتفاع اختيار إعادة تشكيل"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "توسعة بوزور-آشور الثالث (~1540 ق.م) حتى العصر البارثي",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-02"
+        ],
+        "locator_ar": "Radner & Squitieri 2024 (Exploring Assur 1)؛ LMU Munich 2023–2025."
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "provisional_needs_review",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-02"
+        ],
+        "locator_ar": "محدّث في v1.2.0: خُصص لتمثيل نطاق المسح الجيوفيزيائي (فاسبيندر 2023–2024) بعد فصل قطاعات التنقيب NT1 وNT2 والمدفن البارثي كمعالم مستقلة."
+      }
+    ],
+    "nt1_buildings": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه g11 (تلّة شرق المدينة الجديدة قرب دجلة) · لا دقة موضع مسجلة",
+        "basis": "estimated",
+        "source_ids": [
+          "SRC-21",
+          "SRC-22",
+          "SRC-23"
+        ],
+        "locator_ar": "لا مرجع خريطة في السجل؛ الموضع من وصف السجل ومصادره"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "20 × 16م — المبنى الآشوري الحديث B (~260 م²) + المبنى الهلنستي A (~200 م²) وصومعة حبوب + المبنى C",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-21",
+          "SRC-22",
+          "SRC-23"
+        ],
+        "locator_ar": "Radner, Kreppner, Richter & Squitieri – Exploring Assur Vols. 1–3 (LMU Munich 2023–2025)."
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "9.5م في النموذج",
+        "basis": "inferred",
+        "source_ids": [
+          "SRC-21",
+          "SRC-22",
+          "SRC-23"
+        ],
+        "locator_ar": "لا ارتفاع باقٍ موثق في السجل؛ الارتفاع اختيار إعادة تشكيل"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "العصر الآشوري الأوسط والحديث حتى السلوقي (تابوت مؤرخ 159/158 ق.م)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-21",
+          "SRC-22",
+          "SRC-23"
+        ],
+        "locator_ar": "Radner, Kreppner, Richter & Squitieri – Exploring Assur Vols. 1–3 (LMU Munich 2023–2025)."
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "provisional_needs_review",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-21",
+          "SRC-22",
+          "SRC-23"
+        ],
+        "locator_ar": "مضاف في v1.2.0 من تقارير بعثة جامعة ميونخ والهيئة العراقية للآثار (مواسم 2023 و2024 و2025) بمحاذاة منطقة SBAH 2002 (New Town 4)."
+      }
+    ],
+    "nt1_tomb": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه h11 (جنوب شرق المدينة الجديدة قرب NT1) · لا دقة موضع مسجلة",
+        "basis": "estimated",
+        "source_ids": [
+          "SRC-21",
+          "SRC-22"
+        ],
+        "locator_ar": "لا مرجع خريطة في السجل؛ الموضع من وصف السجل ومصادره"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "8 × 6م — مدفن غرفة مقبب بمساحة 46 م² (~8 × 6 م) مبني بالآجر",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-21",
+          "SRC-22"
+        ],
+        "locator_ar": "LMU Munich Preliminary Report 2023 (Radner & Squitieri 2024)."
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "6.5م في النموذج",
+        "basis": "inferred",
+        "source_ids": [
+          "SRC-21",
+          "SRC-22"
+        ],
+        "locator_ar": "لا ارتفاع باقٍ موثق في السجل؛ الارتفاع اختيار إعادة تشكيل"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "العصر البارثي (يقطع طبقات المبنى السلوقي A)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-21",
+          "SRC-22"
+        ],
+        "locator_ar": "LMU Munich Preliminary Report 2023 (Radner & Squitieri 2024)."
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "provisional_needs_review",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-21",
+          "SRC-22"
+        ],
+        "locator_ar": "مضاف في v1.2.0 استناداً إلى تقرير موسم 2023 لبعثة جامعة ميونخ والهيئة العراقية للآثار."
+      }
+    ],
+    "nt2_shaft": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه e11 (أخفض نقطة أمام السور الجنوبي) · لا دقة موضع مسجلة",
+        "basis": "estimated",
+        "source_ids": [
+          "SRC-22"
+        ],
+        "locator_ar": "لا مرجع خريطة في السجل؛ الموضع من وصف السجل ومصادره"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "10 × 4م — خندق 10×2 م بعمق 6 م + بئر تصريف دائري محفور بالصخر بقطر 3 م",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-22"
+        ],
+        "locator_ar": "LMU Munich Preliminary Report 2024 (Operation NT2)."
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "4م في النموذج",
+        "basis": "inferred",
+        "source_ids": [
+          "SRC-22"
+        ],
+        "locator_ar": "لا ارتفاع باقٍ موثق في السجل؛ الارتفاع اختيار إعادة تشكيل"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "النصف الثاني من القرن 14 ق.م حتى العصر البارثي",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-22"
+        ],
+        "locator_ar": "LMU Munich Preliminary Report 2024 (Operation NT2)."
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "provisional_needs_review",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-22"
+        ],
+        "locator_ar": "مضاف في v1.2.0 استناداً إلى تقرير موسم 2024 لبعثة جامعة ميونخ والهيئة العراقية للآثار."
+      }
+    ],
+    "west_residential_terrace": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه c6–d6 (W1 - Palastterrasse) · لا دقة موضع مسجلة",
+        "basis": "estimated",
+        "source_ids": [
+          "SRC-24",
+          "SRC-02"
+        ],
+        "locator_ar": "ASSUR-NORD"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "32 × 24م — عمليتا Ostabschnitt وWestabschnitt + أول مسح مغناطيسي بالعراق (2 هكتار)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-24",
+          "SRC-02"
+        ],
+        "locator_ar": "Miglus et al. 2000 (MDOG 132) & 2002 (MDOG 134)؛ Hrouda 1991؛ Assur.de."
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "7م في النموذج",
+        "basis": "inferred",
+        "source_ids": [
+          "SRC-24",
+          "SRC-02"
+        ],
+        "locator_ar": "لا ارتفاع باقٍ موثق في السجل؛ الارتفاع اختيار إعادة تشكيل"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "العصران الآشوري الأوسط والحديث حتى البارثي",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-24",
+          "SRC-02"
+        ],
+        "locator_ar": "Miglus et al. 2000 (MDOG 132) & 2002 (MDOG 134)؛ Hrouda 1991؛ Assur.de."
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "verified_excavation",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-24",
+          "SRC-02"
+        ],
+        "locator_ar": "مصحّح وموثّق وفق خريطة ASSUR-NORD ومخططات ميغلوس وهراودا 1989-2001: القطاع السكني W1 في مصطبة القصر (dB 5IV وdA 6III-IV) ويشمل البيوت ذات القبور المقببة."
+      }
+    ],
+    "dittmann_sounding": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه e7 (شرق معبد عشتار مباشرة) · لا دقة موضع مسجلة",
+        "basis": "estimated",
+        "source_ids": [
+          "SRC-25"
+        ],
+        "locator_ar": "لا مرجع خريطة في السجل؛ الموضع من وصف السجل ومصادره"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "16 × 12م — خندق سبر طبقي عميق شرق معبد عشتار لدراسة طبقات الألف الثالث ق.م",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-25"
+        ],
+        "locator_ar": "Dittmann 1990 (MDOG 122)؛ Assur.de Excavation History."
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "4م في النموذج",
+        "basis": "inferred",
+        "source_ids": [
+          "SRC-25"
+        ],
+        "locator_ar": "لا ارتفاع باقٍ موثق في السجل؛ الارتفاع اختيار إعادة تشكيل"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "الألف الثالث ق.م (فجر السلالات) حتى العصر الآشوري",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-25"
+        ],
+        "locator_ar": "Dittmann 1990 (MDOG 122)؛ Assur.de Excavation History."
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "provisional_needs_review",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-25"
+        ],
+        "locator_ar": "مضاف في v1.2.0 لتوثيق بعثة جامعة برلين الحرة بقيادة راينهارد ديتمان (1988–1989)."
+      }
+    ],
+    "west_gate": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه d10 (Westtor) · دقة موضع ±5م",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-06"
+        ],
+        "locator_ar": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "24 × 22م — 24 × 22 م تقدير لكتلة كل مدخل. المسافة بين مركزي الفتحتين نحو 41 م من لوحة الشمال.",
+        "basis": "estimated",
+        "source_ids": [
+          "SRC-06"
+        ],
+        "locator_ar": "Andrae 1913 (WVDOG 23)؛ QuickBird-2 Satellite Study (Feature 10)؛ Miglus 1982."
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "13م في النموذج",
+        "basis": "inferred",
+        "source_ids": [
+          "SRC-06"
+        ],
+        "locator_ar": "لا ارتفاع باقٍ موثق في السجل؛ الارتفاع اختيار إعادة تشكيل"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "العصران الآشوري الأوسط والحديث",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-06"
+        ],
+        "locator_ar": "Andrae 1913 (WVDOG 23)؛ QuickBird-2 Satellite Study (Feature 10)؛ Miglus 1982."
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "verified_satellite_and_field",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-06"
+        ],
+        "locator_ar": "مصحّح وفق خريطة ASSUR-NORD وWiBiLex: البوابة الغربية (Westtor B) تقع في المربع d9–e9 وتخترق كلاً من السور الداخلي Binnenwall والسور الخارجي Aussenwall."
+      }
+    ],
+    "tigris_gate": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه c8–c9 (الزاوية الجنوبية الغربية للسور الداخلي) · لا دقة موضع مسجلة",
+        "basis": "estimated",
+        "source_ids": [
+          "SRC-31"
+        ],
+        "locator_ar": "لا مرجع خريطة في السجل؛ الموضع من وصف السجل ومصادره"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "26 × 22م — بوابة زاوية مع البرج الكبير لبوابة دجلة (~26 × 22 م) عند التقاء السور الداخلي بسور المدينة الجديدة",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-31"
+        ],
+        "locator_ar": "Miglus 1982 (269–270)؛ Grayson RIMA 2 (A.0.87.3 & A.0.89.7)؛ UCM Fortifications Study."
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "15م في النموذج",
+        "basis": "inferred",
+        "source_ids": [
+          "SRC-31"
+        ],
+        "locator_ar": "لا ارتفاع باقٍ موثق في السجل؛ الارتفاع اختيار إعادة تشكيل"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "العصر الآشوري الأوسط والحديث (تغلات فلاسر الأول وآشور-بيل-كالا)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-31"
+        ],
+        "locator_ar": "Miglus 1982 (269–270)؛ Grayson RIMA 2 (A.0.87.3 & A.0.89.7)؛ UCM Fortifications Study."
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "provisional_needs_review",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-31"
+        ],
+        "locator_ar": "أُضيفت في v1.6.0 استناداً إلى نقوش حفر الخندق بين بوابة تابيرا وبوابة دجلة (Miglus 1982)."
+      }
+    ],
+    "south_inner_gate": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه k10 (Südtor) · دقة موضع ±5م",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-06"
+        ],
+        "locator_ar": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "22 × 18م — بوابة وصل داخلية (~22 × 18 م) موثّقة بالأقمار الاصطناعية (QuickBird-2 المعلم 11)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-06"
+        ],
+        "locator_ar": "QuickBird-2 Satellite Study (Feature 11)؛ Andrae 1913 (WVDOG 23)؛ Miglus 2010."
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "12.5م في النموذج",
+        "basis": "inferred",
+        "source_ids": [
+          "SRC-06"
+        ],
+        "locator_ar": "لا ارتفاع باقٍ موثق في السجل؛ الارتفاع اختيار إعادة تشكيل"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "العصر الآشوري الأوسط (توسعة بوزور-آشور الثالث) والحديث",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-06"
+        ],
+        "locator_ar": "QuickBird-2 Satellite Study (Feature 11)؛ Andrae 1913 (WVDOG 23)؛ Miglus 2010."
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "verified_satellite_and_field",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-06"
+        ],
+        "locator_ar": "مصحّح وفق خريطة ASSUR-NORD: البوابة الجنوبية Südtor تقع في المربع l10 في السور الداخلي المطل على المدينة الجديدة."
+      }
+    ],
+    "mushlalu_gate": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه g3–g4 (حافة الجرف الشمالي بين القصر القديم والزقورة) · دقة موضع ±5م",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-30"
+        ],
+        "locator_ar": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "22 × 18م — بوابة ملكية محصنة (~22 × 18 م) على الجرف الشمالي (abul nērab šarri / mušlālu)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-30"
+        ],
+        "locator_ar": "Götteradressbuch (Gate 2)؛ Andrae 1913 (WVDOG 23)؛ ResearchGate Names of Assyrian Gates."
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "13م في النموذج",
+        "basis": "inferred",
+        "source_ids": [
+          "SRC-30"
+        ],
+        "locator_ar": "لا ارتفاع باقٍ موثق في السجل؛ الارتفاع اختيار إعادة تشكيل"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "العصر الآشوري القديم (إيريشوم الأول / شمشي-أدد الأول) حتى الحديث",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-30"
+        ],
+        "locator_ar": "Götteradressbuch (Gate 2)؛ Andrae 1913 (WVDOG 23)؛ ResearchGate Names of Assyrian Gates."
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "verified_excavation",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-30"
+        ],
+        "locator_ar": "أُضيفت في v1.6.0 كجزء من منظومة سور الجرف الشمالي والبوابات الموثّقة في نصوص GAB."
+      }
+    ],
+    "prinzen_palast": [
+      {
+        "kind_ar": "الموضع",
+        "value_ar": "شبكة أندريه k8–l9 (P4 - Prinzen-Palast / Sanherib-Bau) · دقة موضع ±5م",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01"
+        ],
+        "locator_ar": "ASSUR-NORD (W. Andrae, DOG excavations 1903–1914)"
+      },
+      {
+        "kind_ar": "الأبعاد",
+        "value_ar": "45 × 70م — قصر ولي العهد المشيد على رصيف دجلة الحجري في عهد سنحاريب",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01"
+        ],
+        "locator_ar": "Andrae WVDOG / WiBiLex §4.3"
+      },
+      {
+        "kind_ar": "الارتفاع المعروض",
+        "value_ar": "12م في النموذج",
+        "basis": "inferred",
+        "source_ids": [
+          "SRC-01"
+        ],
+        "locator_ar": "لا ارتفاع باقٍ موثق في السجل؛ الارتفاع اختيار إعادة تشكيل"
+      },
+      {
+        "kind_ar": "التأريخ",
+        "value_ar": "عصر سنحاريب (~704-681 ق.م)",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01"
+        ],
+        "locator_ar": "Andrae WVDOG / WiBiLex §4.3"
+      },
+      {
+        "kind_ar": "درجة الثقة",
+        "value_ar": "verified_excavation",
+        "basis": "documented",
+        "source_ids": [
+          "SRC-01"
+        ],
+        "locator_ar": "أُضيف وفق خريطة البعثة الألمانية الأصلية ASSUR-NORD (P4) وموقع WiBiLex الأكاديمي."
+      }
+    ]
+  }
+}

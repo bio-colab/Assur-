@@ -8,8 +8,8 @@ const chromeOptions = process.env.CHROME_PATH
   ? { executablePath: process.env.CHROME_PATH }
   : { channel: "chrome" };
 
-async function assertEventually(check, message) {
-  const deadline = Date.now() + 8000;
+async function assertEventually(check, message, timeout = 8000) {
+  const deadline = Date.now() + timeout;
   do {
     if (await check()) return;
     await new Promise((resolve) => setTimeout(resolve, 60));
@@ -22,6 +22,10 @@ async function physicalNavigation(browser) {
   try {
     await page.goto(mapUrl);
     const results = await page.evaluate(() => {
+      // The closure walk expects the Tigris gate shut, which is the
+      // historical-plan state; the merged default opening mode is
+      // reconstruction, where that gate is open and the walk passes.
+      enterHistory();
       rebuildNavigationGrid();
       const tab = objMap.tab.o;
       function walkLine(start, end) {
@@ -168,7 +172,10 @@ async function atlasNavigation(browser, errors) {
 
     await page.click("#btn-compare");
     assert.equal(await page.locator("#sheet").isVisible(), true);
-    await page.click("#end-comparison");
+    // noWaitAfter: under SwiftShader load this click's scheduled
+    // navigation wait timed out although the click itself landed;
+    // the visibility assertion below is the actual check.
+    await page.click("#end-comparison", { noWaitAfter: true });
     assert.equal(await page.locator("#compare").isVisible(), false);
     await page.click("#atlas-overview");
     await page.click('[data-monument="ashur"]');
@@ -581,7 +588,14 @@ async function smoke() {
       pathToFileURL(resolve(__dirname, "../01_map_3d/assur-3d-map-verified.html")).href,
       { waitUntil: "commit", timeout: 120000 },
     );
-    await page.waitForFunction(() => typeof UI !== "undefined" && typeof showGeneral === "function");
+    // Not waitForFunction: it polls via in-page eval, which the map's
+    // CSP (script-src 'unsafe-inline', no 'unsafe-eval') rightly blocks.
+    // page.evaluate runs in an isolated world and is unaffected.
+    await assertEventually(
+      () => page.evaluate(() => typeof UI !== "undefined" && typeof showGeneral === "function").catch(() => false),
+      "map globals should initialise after reload",
+      30000,
+    );
     await page.evaluate(() => showGeneral("reconstruct"));
     await page.waitForTimeout(900); // let render frames run at default rd
     // Sun toggle across real frames: parameters differ between presets.
@@ -627,7 +641,11 @@ async function smoke() {
         "#monument=n4&era=4",
       { waitUntil: "commit", timeout: 120000 },
     );
-    await page.waitForFunction(() => typeof UI !== "undefined" && UI.selectedId === "n4");
+    await assertEventually(
+      () => page.evaluate(() => typeof UI !== "undefined" && UI.selectedId === "n4").catch(() => false),
+      "deep link should select N4 after load",
+      30000,
+    );
     result.push(
       ...(await page.evaluate(() => [
         UI.selectedId === "n4",

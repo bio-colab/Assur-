@@ -634,6 +634,39 @@ async function smoke() {
         return out;
       })),
     );
+    // 1.29.1: smoke must read at portrait distance (rd 390) after real
+    // frames — a 3-unit, alpha-0.16 column was ~7 faint px and invisible
+    // in the device visual check. Distance-compensated scale + darker,
+    // denser puffs; count actually-visible sprites and their height.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => { rd = rdGoal = 390; });
+    await page.waitForTimeout(600);
+    result.push(
+      ...(await page.evaluate(() => {
+        const vis = smokeSprites.filter((sp) => sp.visible && smokeGroup.visible);
+        return [
+          vis.length >= 40,
+          vis.every((sp) => sp.scale.y >= 4 && sp.scale.x >= 2),
+          vis.every((sp) => sp.material.opacity >= 0.5),
+        ];
+      })),
+    );
+    // 1.29.1: yellow-orange must actually be in the glazed texture —
+    // sample its pixels (rules + rosette petals + centre), not just
+    // trust the drawing code. Was mip-averaged away at 9/128 rows.
+    result.push(
+      ...(await page.evaluate(() => {
+        const img = matGlaze.map.image;
+        const data = img.getContext("2d").getImageData(0, 0, img.width, img.height).data;
+        let yellow = 0, turq = 0, total = img.width * img.height;
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          if (r > 175 && g > 105 && g < 195 && b < 95) yellow++;
+          if (g > 95 && b > 95 && r < 90) turq++;
+        }
+        return [yellow / total > 0.1, turq / total > 0.25];
+      })),
+    );
     // Deep link: hash load opens the monument card and sets the era.
     await page.goto("about:blank", { waitUntil: "commit", timeout: 120000 });
     await page.goto(

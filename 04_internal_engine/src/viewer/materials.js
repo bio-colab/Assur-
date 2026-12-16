@@ -30,7 +30,7 @@ const VISUAL_PALETTE = {
   // Atmosphere (1.26.0), from the Ashurbanipal-city reference image as
   // visual inspiration only — Nineveh's scale/form is not Assur evidence.
   riverDeep: { hex: 0x24506e, tag: "licence" }, // deeper blue Tigris contrast
-  smokeGrey: { hex: 0xd8d2c8, tag: "licence" }, // hearth/workshop smoke
+  smokeGrey: { hex: 0xa79c8d, tag: "licence" }, // hearth/workshop smoke
   palmGreen: { hex: 0x4d7c3a, tag: "inferred" }, // bank/grove planting
   skyHorizonGolden: { hex: 0xd9a86c, tag: "licence" },
   skyZenith: { hex: 0x8fb4c9, tag: "licence" },
@@ -371,7 +371,7 @@ const glazeTex = makeCanvasTex(
       ctx.fillStyle = css(P.glazeBlack);
       ctx.fillRect(0, y === 0 ? 14 : y, w, 2);
       ctx.fillStyle = css(P.glazeYellowOrange);
-      ctx.fillRect(0, y === 0 ? 16 : y - 9, w, 9); // 1.29 thicker rule: yellow read as absent
+      ctx.fillRect(0, y === 0 ? 16 : y - 16, w, 16); // 1.29.1: 16/128 rows yellow, was 9 and mip-averaged away
     }
     // Rosettes: documented motif, licence arrangement.
     for (let x = 64; x < w; x += 128) {
@@ -383,13 +383,13 @@ const glazeTex = makeCanvasTex(
         ctx.strokeStyle = css(P.glazeBlack);
         ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.ellipse(0, -25, 7.5, 17, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, -25, 9.5, 19, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       }
-      ctx.fillStyle = css(P.glazeWhite);
+      ctx.fillStyle = css(P.glazeYellowOrange);
       ctx.beginPath();
-      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.arc(0, 0, 11, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.restore();

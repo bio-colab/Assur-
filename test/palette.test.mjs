@@ -104,5 +104,13 @@ test("visual residuals 1.29: bands both walls, certainty hides palms, quay/stree
   assert.match(city, /mooring post/);
   assert.match(city, /opacity: 0\.52/); // muted fields
   const materials = read("04_internal_engine/src/viewer/materials.js");
-  assert.match(materials, /y - 9, w, 9/); // thicker yellow-orange rule
+  assert.match(materials, /y - 16, w, 16/); // thicker yellow-orange rule
+});
+
+test("glazed yellow rules are wide enough to survive mipmapping (1.29.1)", () => {
+  const m = materials.match(/glazeYellowOrange\);\s*ctx\.fillRect\(0, y === 0 \? 16 : y - (\d+), w, (\d+)\)/);
+  assert.ok(m, "yellow rule drawing found");
+  assert.ok(Number(m[2]) >= 14, "yellow rule >=14 of 128 texture rows");
+  const monuments = read("04_internal_engine/src/viewer/monuments.js");
+  assert.match(monuments, /len \/ 1\.1/, "band UV repeats reduced so rosettes keep scale");
 });

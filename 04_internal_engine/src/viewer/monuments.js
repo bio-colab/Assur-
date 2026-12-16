@@ -75,9 +75,9 @@ function addPalmTree(parent, x, y, z) {
     pivot.position.set(x, y + 1.36, z);
     pivot.rotation.y = -a;
     // 1.29: narrower, longer, more droop — soft crown, not a star.
-    const frond = new THREE.Mesh(new THREE.ConeGeometry(0.11, 1.12, 4), leafMat);
+    const frond = new THREE.Mesh(new THREE.ConeGeometry(0.17, 1.12, 5), leafMat);
     const fs = 0.88 + 0.07 * ((i * 5) % 4);
-    frond.scale.set(fs, fs, 0.22 * fs);
+    frond.scale.set(fs, fs, 0.4 * fs); // 1.29.1 wider blade: top reads rosette, not star
     frond.position.set(0.46 * fs, 0.02, 0);
     frond.rotation.z = -Math.PI / (1.85 + 0.09 * (i % 3));
     frond.castShadow = true;
@@ -340,7 +340,7 @@ function buildMonument(o) {
       const band = new THREE.Mesh(new THREE.BoxGeometry(len, 0.38, 0.12), matGlaze); // 1.29 prouder/taller: opposite wall read as missing
       const uv = band.geometry.attributes.uv;
       for (let i = 0; i < uv.count; i++)
-        uv.setX(i, uv.getX(i) * Math.max(1, Math.round(len / 0.6)));
+        uv.setX(i, uv.getX(i) * Math.max(1, Math.round(len / 1.1))); // 1.29.1: fewer repeats, rosette/yellow not squished away
       band.position.set(x, y, z);
       band.rotation.y = rotY;
       band.castShadow = true;

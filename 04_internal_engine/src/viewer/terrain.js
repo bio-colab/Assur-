@@ -368,7 +368,7 @@ for (let i = 0; i < rwPos.count; i++) {
 riverWaterGeo.computeVertexNormals();
 const riverMat = new THREE.MeshStandardMaterial({
   map: riverTex,
-  color: 0x9bd0db,
+  color: 0x7d9fae, // 1.29.1 desaturated: turquoise strip in new town too salient
   roughness: 0.26,
   metalness: 0.15,
   transparent: true,

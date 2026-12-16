@@ -77,7 +77,7 @@ function facadeKit(group, id) {
         band.position.set((a[0] + b[0]) / 2, base + by, (a[1] + b[1]) / 2);
         band.rotation.y = -ang;
         const uv = band.geometry.attributes.uv;
-        for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * Math.max(1, Math.round(L / 0.5)));
+        for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * Math.max(1, Math.round(L / 0.9)));
         band.userData.monumentId = id;
         group.add(band);
         clickMeshes.push(band);

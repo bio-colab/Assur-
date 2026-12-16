@@ -28,9 +28,9 @@ const smokeReducedMotion =
     const y = 248 - t * 232;
     const r = 7 + t * 17;
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    const a = 0.16 * (1 - t * 0.75);
-    g.addColorStop(0, "rgba(216,210,200," + a.toFixed(3) + ")");
-    g.addColorStop(1, "rgba(216,210,200,0)");
+    const a = 0.34 * (1 - t * 0.7); // 1.29.1: was ~0.16, invisible on bright sand
+    g.addColorStop(0, "rgba(122,112,100," + a.toFixed(3) + ")");
+    g.addColorStop(1, "rgba(122,112,100,0)");
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -43,14 +43,15 @@ const smokeReducedMotion =
       map: tex,
       color: VISUAL_PALETTE.smokeGrey.hex,
       transparent: true,
-      opacity: src.kind === "workshop" ? 0.9 : 0.78,
+      opacity: src.kind === "workshop" ? 0.95 : 0.88,
       depthWrite: false,
     });
     const spr = new THREE.Sprite(mat);
     const baseY = getSurfaceElevation(src.x, src.z) + src.h;
     const height = src.kind === "workshop" ? 3.8 : 3.0; // 1.29: taller/softer so columns read at full-city view, still thin
     spr.position.set(src.x, baseY + height / 2, src.z);
-    spr.scale.set(1.3, height, 1);
+    spr.scale.set(1.5, height, 1);
+    spr.renderOrder = 5;
     spr.userData.smoke = src;
     spr.userData.baseY = baseY;
     spr.userData.height = height;
@@ -73,19 +74,28 @@ function syncSmoke() {
 // Gentle rise/sway; called from the camera loop with elapsed seconds.
 // No allocation: mutates sprite position/scale/opacity in place.
 function updateSmoke(t) {
-  if (smokeReducedMotion || !smokeGroup.visible) return;
+  if (!smokeGroup.visible) return;
+  // Distance compensation [licence]: a 3-unit column is ~7px tall at
+  // the portrait default (rd 390) and vanished against bright sand.
+  // Scale grows sub-linearly with orbit distance so smoke reads at
+  // full-city view in both orientations, thin at close-up.
+  const dist = Math.min(2.8, Math.max(1, (typeof rd === "number" ? rd : 213) / 150));
+  const wScale = Math.pow(dist, 0.75), hScale = Math.pow(dist, 0.55);
   for (const spr of smokeSprites) {
     if (!spr.visible) continue;
     const src = spr.userData.smoke;
-    const cycle = (t * 0.07 + src.phase) % 1;
+    const cycle = smokeReducedMotion ? 0.35 : (t * 0.07 + src.phase) % 1;
     spr.position.y =
-      spr.userData.baseY + spr.userData.height / 2 + cycle * 0.35;
-    spr.position.x = src.x + Math.sin(t * 0.25 + src.phase * 6.28) * 0.08 + cycle * 0.22;
+      spr.userData.baseY + (spr.userData.height * hScale) / 2 + cycle * 0.35;
+    spr.position.x = src.x + (smokeReducedMotion ? 0 :
+      Math.sin(t * 0.25 + src.phase * 6.28) * 0.08 + cycle * 0.22);
     const grow = 0.9 + cycle * 0.35;
-    spr.scale.set(1.3 * grow, spr.userData.height * (0.94 + cycle * 0.12), 1);
+    spr.scale.set(1.5 * grow * wScale,
+      spr.userData.height * hScale * (0.94 + cycle * 0.12), 1);
     spr.material.opacity =
-      spr.userData.baseOpacity * (1 - cycle * 0.45);
-    spr.material.rotation = Math.sin(t * 0.12 + src.phase * 6.28) * 0.05;
+      spr.userData.baseOpacity * (1 - cycle * 0.35);
+    spr.material.rotation = smokeReducedMotion ? 0 :
+      Math.sin(t * 0.12 + src.phase * 6.28) * 0.05;
   }
 }
 syncSmoke();

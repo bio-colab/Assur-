@@ -124,3 +124,10 @@ test("DATA.md declares atmosphere licence and the Nineveh warning", () => {
   assert.match(data, /ليست دليلاً/);
   assert.match(data, /الساعة الذهبية/);
 });
+
+test("smoke is distance-compensated and dense enough to read (1.29.1)", () => {
+  const atmo = readFileSync(new URL("../04_internal_engine/src/viewer/atmosphere.js", import.meta.url), "utf8");
+  assert.match(atmo, /0\.34 \* \(1 - t/, "puff alpha raised from 0.16");
+  assert.match(atmo, /Math\.pow\(dist, 0\.75\)/, "width grows with orbit distance");
+  assert.match(atmo, /smokeReducedMotion \? 0\.35/, "reduced motion still gets scaled static smoke");
+});

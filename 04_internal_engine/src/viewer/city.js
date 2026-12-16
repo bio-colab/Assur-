@@ -68,9 +68,9 @@ const CITY_DETAIL_KINDS = new Set(["ships", "vegetation", "market", "workshops",
       pivot.position.set(x + 0.08 * s, y + 1.2 * s, z);
       pivot.rotation.y = -(i / 11) * Math.PI * 2 + (x * 0.37) % 1 + (i % 3) * 0.09;
       // 1.29: narrower, longer, more droop, varied — soft crown, not a star.
-      const frond = new THREE.Mesh(new THREE.ConeGeometry(0.11, 1.15, 4), greens[i % 2]);
+      const frond = new THREE.Mesh(new THREE.ConeGeometry(0.17, 1.15, 5), greens[i % 2]);
       const fs = s * (0.88 + 0.07 * ((i * 5) % 4));
-      frond.scale.set(fs, fs, 0.22 * fs);
+      frond.scale.set(fs, fs, 0.4 * fs); // 1.29.1 wider blade, rosette from top
       frond.position.set(0.46 * fs, 0.02 * fs, 0);
       frond.rotation.z = -Math.PI / (1.85 + 0.09 * (i % 3));
       frond.castShadow = true;
@@ -231,19 +231,31 @@ const CITY_DETAIL_KINDS = new Set(["ships", "vegetation", "market", "workshops",
       // Documented width stays el.width (4.5 m Tabira passage); darker
       // packed surface + pale edge stones are declared visual emphasis
       // [licence] so the route reads at full-city view.
-      grp.add(ribbon(el.path, el.width, stdMat({ color: 0x8a6c42, roughness: 1 }), 0.07));
+      grp.add(ribbon(el.path, el.width, stdMat({ color: 0x7d5f36, roughness: 1 }), 0.07));
+      // Continuous pale edge lines [licence emphasis] so the route is a
+      // line at full-city view, not dotted stones alone.
+      const edgeMat = stdMat({ color: 0xe2d2ac, roughness: 0.95 });
+      for (const side of [-1, 1]) {
+        const off = el.path.map(([x, z], i, a) => {
+          const [px, pz] = a[Math.max(0, i - 1)], [qx, qz] = a[Math.min(a.length - 1, i + 1)];
+          const l = Math.hypot(qx - px, qz - pz) || 1;
+          return [x + (-(qz - pz) / l) * side * (el.width / 2 + 0.04),
+                  z + ((qx - px) / l) * side * (el.width / 2 + 0.04)];
+        });
+        grp.add(ribbon(off, 0.09, edgeMat, 0.09));
+      }
       const edgeStone = stdMat({ color: 0xd8c9a4, roughness: 0.95 });
       for (let i = 0; i < el.path.length - 1; i++) {
         const [x1, z1] = el.path[i], [x2, z2] = el.path[i + 1];
         const len = Math.hypot(x2 - x1, z2 - z1);
         const nx = -(z2 - z1) / len, nz = (x2 - x1) / len;
-        const n = Math.max(2, Math.floor(len / 1.1));
+        const n = Math.max(2, Math.floor(len / 0.8));
         for (let k = 0; k <= n; k++) {
           const t = k / n, x = x1 + (x2 - x1) * t, z = z1 + (z2 - z1) * t;
           for (const side of [-1, 1]) {
             const ex = x + nx * side * (el.width / 2 + 0.05);
             const ez = z + nz * side * (el.width / 2 + 0.05);
-            grp.add(box(0.16, 0.12, 0.16, edgeStone, ex,
+            grp.add(box(0.2, 0.14, 0.2, edgeStone, ex,
               getSurfaceElevation(ex, ez) + 0.1, ez, t * 3 + side));
           }
         }

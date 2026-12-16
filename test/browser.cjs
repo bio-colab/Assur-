@@ -3,11 +3,104 @@ const { chromium } = require("playwright-core");
 const assert = require("node:assert/strict");
 const { pathToFileURL } = require("node:url");
 const { resolve } = require("node:path");
+const mapUrl = pathToFileURL(resolve(__dirname, "../01_map_3d/assur-3d-map-verified.html")).href;
+const chromeOptions = process.env.CHROME_PATH
+  ? { executablePath: process.env.CHROME_PATH }
+  : { channel: "chrome" };
+
+async function assertEventually(check, message) {
+  const deadline = Date.now() + 8000;
+  do {
+    if (await check()) return;
+    await new Promise((resolve) => setTimeout(resolve, 60));
+  } while (Date.now() < deadline);
+  assert.fail(message);
+}
+
+async function atlasNavigation(browser, errors) {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: "reduce",
+    offline: true,
+  });
+  try {
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto(mapUrl);
+    assert.equal(await page.locator("#atlas-intro").isVisible(), true);
+    assert.equal(await page.locator("#atlas-report").getAttribute("href"),
+      "../03_research_report/assur-german-excavations-1903-1914.html");
+    await page.click("#btn-dir");
+    assert.equal(await page.locator("#btn-dir").getAttribute("aria-expanded"), "true");
+    await page.fill("#dir-search", "not a record");
+    assert.equal(await page.locator("#dir-empty").isVisible(), true);
+    await page.fill("#dir-search", "N4");
+    assert.equal(await page.locator(".dir-item").count(), 1);
+    await page.click(".dir-item");
+    assert.match(await page.locator("#pn").innerText(), /1,242/);
+    assert.equal(await page.locator("#btn-dir").getAttribute("aria-expanded"), "false");
+    assert.match(new URL(page.url()).hash, /monument=n4/);
+    await page.click("#pn-cl");
+    await page.click("#atlas-time summary");
+    assert.equal(await page.locator("#era-range").isVisible(), true);
+    await page.click("#atlas-layers summary");
+    assert.equal(await page.locator("#atlas-layers").getAttribute("open"), "");
+    assert.equal(await page.locator("#era-range").isVisible(), false);
+    await page.click("#btn-walk");
+    assert.equal(await page.locator("#walk-touch").isVisible(), true);
+    const startingPosition = await page.evaluate(() => [walkPos.x, walkPos.z]);
+    await page.locator('[data-walk-key="KeyW"]').hover();
+    await page.mouse.down();
+    try {
+      await assertEventually(
+        () => page.evaluate(([x, z]) => Math.hypot(walkPos.x - x, walkPos.z - z) > 0.001, startingPosition),
+        "holding a touch control should move along the map",
+      );
+    } finally {
+      await page.mouse.up();
+    }
+    assert.equal(await page.evaluate(() => keys.KeyW), false);
+    await page.click("#walk-exit");
+    assert.equal(await page.locator("#walk-touch").isVisible(), false);
+    await page.click("#btn-compare");
+    assert.equal(await page.locator("#sheet").isVisible(), true);
+    await page.click("#end-comparison");
+    assert.equal(await page.locator("#compare").isVisible(), false);
+    await page.click("#atlas-overview");
+    await page.click('[data-monument="ashur"]');
+    assert.match(new URL(page.url()).hash, /monument=ashur/);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  } finally {
+    await page.close();
+  }
+}
+
+async function atlasWithoutWebGL() {
+  const browser = await chromium.launch({ ...chromeOptions, args: ["--disable-webgl"] });
+  try {
+    const page = await browser.newPage({ offline: true, viewport: { width: 390, height: 844 } });
+    await page.goto(mapUrl + "#monument=n4");
+    assert.equal(await page.locator("#atlas-fallback").isVisible(), true);
+    assert.equal(await page.locator("#bar").isVisible(), false);
+    assert.match(await page.locator("#fallback-records details[open]").innerText(), /1,242/);
+    await page.selectOption("#fallback-reference", "2");
+    const map = page.locator("#fallback-map");
+    await assertEventually(
+      () => map.evaluate((img) => img.complete && img.naturalWidth > 0),
+      "the selected reference map should load offline",
+    );
+    assert.equal(await map.getAttribute("alt"), "لوحة آشور الشمالية");
+    assert.equal(await page.locator("#fallback-map-link").getAttribute("download"), "assur-north.webp");
+    console.log("Non-WebGL atlas passed");
+  } finally {
+    await browser.close();
+  }
+}
+
 async function smoke() {
   const browser = await chromium.launch({
-    ...(process.env.CHROME_PATH
-      ? { executablePath: process.env.CHROME_PATH }
-      : { channel: "chrome" }),
+    ...chromeOptions,
     args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
   });
   try {
@@ -167,21 +260,8 @@ async function smoke() {
         click(s);
       }
       checks.push(!UI.historic && generatedWorld.visible && !document.getElementById("btn-survey"));
-      for (const mode of ["reconstruct", "ruins", "historic"]) {
-        if (mode === "historic") click("#btn-history");
-        else showGeneral(mode);
-        for (const [id] of viewpoints) {
-          views.value = id;
-          views.onchange();
-          checks.push(
-            views.value === id &&
-              tg.toArray().every(Number.isFinite) &&
-              rd > 0 &&
-              Number.isFinite(rd) &&
-              (mode === "historic" ? UI.historic : !UI.historic && UI.renderMode === mode),
-          );
-        }
-      }
+      showGeneral("reconstruct");
+      click("#btn-history");
       click("#btn-mode");
       for (let i = 0; i < 2; i++) {
         click("#btn-walk");
@@ -268,14 +348,14 @@ async function smoke() {
       );
       eraRange.value = "0";
       eraRange.dispatchEvent(new Event("input"));
-      // Atmosphere [licence]: golden hour default, smoke columns over
+      // Atmosphere [licence]: midday default, smoke columns over
       // fabric/workshops, hidden by certainty and in the earliest era.
-      checks.push(UI.sunPreset === "golden" && SUN_PRESETS.golden.tag === "licence" &&
-        document.getElementById("btn-sun").textContent.includes("الذهبية"));
-      click("#btn-sun");
-      checks.push(UI.sunPreset === "midday");
+      checks.push(UI.sunPreset === "midday" && SUN_PRESETS.golden.tag === "licence" &&
+        document.getElementById("btn-sun").textContent.includes("الظهيرة"));
       click("#btn-sun");
       checks.push(UI.sunPreset === "golden");
+      click("#btn-sun");
+      checks.push(UI.sunPreset === "midday");
       checks.push(smokeGroup.visible && smokeSprites.length >= 40 &&
         smokeSprites.some((s) => s.visible));
       click("#btn-certainty");
@@ -354,6 +434,25 @@ async function smoke() {
       checks.push(!modalBg.classList.contains("open"));
       return checks;
     });
+    // Read each applied camera state across a browser task boundary. This
+    // lets the render loop settle and makes failures identify the view.
+    for (const mode of ["reconstruct", "ruins", "historic"]) {
+      await page.evaluate((mode) => {
+        if (mode === "historic") enterHistory();
+        else showGeneral(mode);
+      }, mode);
+      for (const id of await page.evaluate(() => viewpoints.map(([id]) => id))) {
+        await page.evaluate((id) => {
+          views.value = id;
+          views.onchange();
+        }, id);
+        assert.equal(await page.evaluate(({ id, mode }) =>
+          views.value === id && tg.toArray().every(Number.isFinite) &&
+          Number.isFinite(rd) && rd > 0 && Number.isFinite(rdGoal) && rdGoal > 0 &&
+          (mode === "historic" ? UI.historic : !UI.historic && UI.renderMode === mode),
+        { id, mode }), true, `${mode} / ${id}`);
+      }
+    }
     // Deep link: hash load opens the monument card and sets the era.
     await page.goto("about:blank");
     await page.goto(
@@ -383,17 +482,21 @@ async function smoke() {
     );
     await page.click('nav a[href="#n4"]');
     result.push(await page.evaluate(() => location.hash === "#n4"));
+    await page.close();
     assert.deepEqual(errors, []);
     assert.ok(
       result.every(Boolean),
       JSON.stringify(result.map((ok, i) => (ok ? null : i)).filter((i) => i !== null)),
     );
     console.log("Offline Chrome checks passed:", result.length);
+    await atlasNavigation(browser, errors);
+    assert.deepEqual(errors, []);
+    console.log("Mobile atlas controls passed");
   } finally {
     await browser.close();
   }
 }
-smoke().catch((e) => {
+smoke().then(atlasWithoutWebGL).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });

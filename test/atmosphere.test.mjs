@@ -53,14 +53,14 @@ test("atmosphere visibility leaves certainty, ruins, plan and far LOD", () => {
   assert.equal(m.atmosphereVisible({ ...base, renderMode: "ruins" }, 0), false);
 });
 
-test("golden hour is the tagged licence default, midday stays selectable", () => {
+test("midday is the initial light and the golden hour remains available", () => {
   const scene = read("04_internal_engine/src/viewer/scene.js");
   assert.match(scene, /golden: \{\s*\n\s*tag: "licence"/);
   assert.match(scene, /midday: \{\s*\n\s*tag: "licence"/);
   assert.match(scene, /applySunPreset\(UI\.sunPreset\)/);
   assert.match(scene, /sky-gradient-licence/);
   const state = read("04_internal_engine/src/ui/state.js");
-  assert.match(state, /sunPreset: "golden"/);
+  assert.match(state, /sunPreset: "midday"/);
   const materials = read("04_internal_engine/src/viewer/materials.js");
   for (const name of ["riverDeep", "smokeGrey", "skyHorizonGolden", "skyZenith"])
     assert.match(materials, new RegExp(name + ': \\{ hex: 0x[0-9a-f]+, tag: "licence" \\}'), name);

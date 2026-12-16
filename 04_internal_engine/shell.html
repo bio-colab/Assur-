@@ -25,42 +25,104 @@
  <div id="comparison-note"><span id="quality"></span> · اسحب للتحريك وكبّر بالعجلة <bdi id="coords"></bdi></div>
 </div>
 
-<div id="hd">
+<header id="hd">
   <div class="title-wrap">
-    <b>آشور | قلعة الشرقاط</b>
-    <div class="sub">خريطة ثلاثية الأبعاد · {{COUNT}} معلماً أثرياً و{{GEO_COUNT}} معالم جغرافية · كل وحدة تمثّل 10 أمتار</div>
+    <span class="atlas-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+    <div><h1>آشور</h1><p>الأطلس الأثري لقلعة الشرقاط</p></div>
   </div>
-  <div class="meta-pill">35°27′23″N 43°15′33″E · 1u = 10m</div>
+  <nav class="atlas-links" aria-label="عن الأطلس">
+    <a href="report.html" id="atlas-report" target="_blank" rel="noopener">تقرير التنقيبات <span aria-hidden="true">↗</span></a>
+    <button id="btn-audit" aria-haspopup="dialog">دليل القراءة</button>
+  </nav>
+</header>
+
+<section id="atlas-intro" aria-labelledby="atlas-intro-title">
+  <p class="site-context">صلاح الدين، العراق</p>
+  <h2 id="atlas-intro-title">مدينة آشور القديمة</h2>
+  <p class="site-summary">استكشف المعابد والقصور والأسوار، وافتح مخططات التنقيب لمعرفة ما يستند إليه هذا التصوّر.</p>
+  <div class="atlas-featured" aria-label="معالم للبدء">
+    <button type="button" data-monument="ashur">معبد آشور <span aria-hidden="true">←</span></button>
+    <button type="button" data-monument="tab">بوابة تابيرا <span aria-hidden="true">←</span></button>
+    <button type="button" data-monument="n4">البيت <bdi>N4</bdi> <span aria-hidden="true">←</span></button>
+  </div>
+</section>
+
+<div id="atlas-nav" aria-label="اتجاه الخريطة">
+  <button id="nt" title="توجيه نحو الشمال" aria-label="توجيه نحو الشمال">↑</button>
+  <button id="atlas-overview" title="منظر المدينة كاملة" aria-label="منظر المدينة كاملة">⌂</button>
 </div>
 
-<div id="bar">
-  <button id="btn-dir" class="on" title="{{COUNT}} معلماً أثرياً و{{GEO_COUNT}} معالم جغرافية">دليل المعالم ({{TOTAL}})</button>
-  <button id="btn-history">آشور المتأخرة</button>
-  <button id="btn-roofs">إخفاء الأسقف التقديرية</button>
-<span id="era-ctl" title="شريط الزمن: يعرض المعالم التي يؤرخ سجلها وجوداً في العصر المختار">
-  <label for="era-range">الزمن</label>
-  <input id="era-range" type="range" min="0" max="7" step="1" value="0" aria-label="اختيار العصر">
-  <span id="era-label">كل العصور</span>
-</span>
-<button id="btn-certainty" aria-pressed="false" title="تلوين المشهد بحسب درجة ثقة كل معلم">اليقين البصري</button>
-<button id="btn-dem" aria-pressed="false" title="استبدال التضاريس الإجرائية بنموذج ارتفاع حقيقي (SRTM عبر Terrarium)">تضاريس حقيقية DEM</button>
-<button id="btn-fabric" class="on" aria-pressed="true" title="نموذج كثافة احتمالي للنسيج السكني حول المناطق السكنية الموثقة، ليس بيوتاً موثقة، ويختفي في عرض اليقين">النسيج السكني</button>
-<button id="btn-city" class="on" aria-pressed="true" title="عناصر مدينة حية نموذجية مرسّخة بسجلات موثقة: الشارع الموكبي والميناء والسفن والسوق والماء والغطاء النباتي، إعادة بناء معلنة لا بقايا منقّبة، وتختفي في عرض اليقين">الشارع والميناء</button>
-<button id="btn-inscriptions" aria-pressed="false" title="من بنى، متى، وبأي نص ادّعى ذلك: علامات ذهبية بأسماء الملوك البناة كما في سجلات المعالم، تراعي العصر المختار">النقوش الملكية</button>
-<button id="btn-compare">مطابقة الخرائط</button>
-<select id="map-view" aria-label="زوايا المشاهدة"><option value="">زوايا المشاهدة</option></select>
-<button id="btn-mode" class="mode-btn">النمط: إعادة التشكيل الآشوري</button>
-  <button id="btn-walk" class="mode-btn">🚶 جولة راجلة (شخص أول)</button>
-  <button id="btn-sun" class="on" title="إضاءة ساعة ذهبية افتراضية (رخصة بصرية)، والظهيرة متاحة بالتبديل">الإضاءة: الساعة الذهبية</button>
-  <button id="dr">طيران درون</button>
-  <button id="nt">الشمال ↑</button>
-  <button id="btn-compass-3d" class="on">بوصلة التل 3D</button>
-  <button id="btn-routes">مسارات البوابات التوضيحية</button>
-  <button id="btn-grid" class="on">شبكة 100م</button>
-  <button id="btn-contour" class="on">خطوط الكنتور (10م)</button>
-  <button id="btn-lbl">التسميات</button>
-  <button id="btn-audit" class="audit-btn">دليل قراءة الخريطة</button>
-</div>
+<nav id="bar" aria-label="أدوات الأطلس">
+  <button id="btn-dir" title="{{COUNT}} معلماً أثرياً و{{GEO_COUNT}} معالم جغرافية" aria-controls="dir" aria-expanded="false">المعالم <span class="atlas-count">{{TOTAL}}</span></button>
+  <details id="atlas-time">
+    <summary>العصر</summary>
+    <div class="atlas-popover">
+      <h2>عرض المعالم حسب العصر</h2>
+      <div id="era-ctl">
+        <output id="era-label" for="era-range">كل العصور</output>
+        <input id="era-range" type="range" min="0" max="7" step="1" value="0" aria-label="اختيار العصر">
+      </div>
+      <p>يعرض الشريط المعالم المسجّلة في العصر المختار. شكل المبنى المعروض قد يعود إلى طور آخر.</p>
+    </div>
+  </details>
+  <button id="btn-compare">الخرائط</button>
+  <details id="atlas-layers">
+    <summary>العرض</summary>
+    <div class="atlas-popover">
+      <section aria-label="المشهد">
+        <h2>المشهد</h2>
+        <div class="atlas-options">
+          <button id="btn-history">آشور المتأخرة</button>
+          <button id="btn-mode" class="mode-btn">النمط: إعادة التشكيل الآشوري</button>
+          <button id="btn-walk" class="mode-btn">جولة راجلة</button>
+          <button id="dr">طيران درون</button>
+          <button id="btn-sun" aria-pressed="false" title="التبديل بين ضوء الظهيرة وإضاءة الساعة الذهبية التفسيرية">الإضاءة: الظهيرة</button>
+          <select id="map-view" aria-label="زوايا المشاهدة"><option value="">زوايا المشاهدة</option></select>
+        </div>
+      </section>
+      <section aria-label="الأدلة والطبقات">
+        <h2>الأدلة والطبقات</h2>
+        <div class="atlas-options">
+          <button id="btn-certainty" aria-pressed="false" title="تلوين المشهد بحسب درجة ثقة كل معلم">اليقين البصري</button>
+          <button id="btn-roofs">إخفاء الأسقف التقديرية</button>
+          <button id="btn-inscriptions" aria-pressed="false" title="من بنى، متى، وبأي نص ادّعى ذلك: علامات ذهبية بأسماء الملوك البناة كما في سجلات المعالم، تراعي العصر المختار">النقوش الملكية</button>
+          <button id="btn-dem" aria-pressed="false" title="استبدال التضاريس الإجرائية بنموذج ارتفاع حقيقي (SRTM عبر Terrarium)">تضاريس حقيقية DEM</button>
+          <button id="btn-fabric" class="on" aria-pressed="true" title="نموذج كثافة احتمالي للنسيج السكني حول المناطق السكنية الموثقة، ليس بيوتاً موثقة، ويختفي في عرض اليقين">النسيج السكني</button>
+          <button id="btn-city" class="on" aria-pressed="true" title="عناصر مدينة حية نموذجية مرسّخة بسجلات موثقة: الشارع الموكبي والميناء والسفن والسوق والماء والغطاء النباتي، إعادة بناء معلنة لا بقايا منقّبة، وتختفي في عرض اليقين">الشارع والميناء</button>
+          <button id="btn-routes">مسارات البوابات التوضيحية</button>
+          <button id="btn-grid" class="on">شبكة 100م</button>
+          <button id="btn-contour" class="on">خطوط الكنتور (10م)</button>
+          <button id="btn-lbl">التسميات</button>
+          <button id="btn-compass-3d" class="on">بوصلة التل 3D</button>
+        </div>
+        <p>النسيج السكني ومسارات الشارع والميناء تصوّرات. يبيّن «اليقين البصري» ما يستند إلى التنقيب وما يبقى تقديرياً.</p>
+      </section>
+    </div>
+  </details>
+</nav>
+
+<main id="atlas-fallback" hidden>
+  <div class="fallback-header">
+    <h2>خريطة آشور التاريخية</h2>
+    <p>العرض ثلاثي الأبعاد غير متاح في هذا المتصفح. يمكنك قراءة المخططات وسجل المعالم هنا.</p>
+  </div>
+  <div class="fallback-grid">
+    <figure>
+      <label for="fallback-reference">المخطط المرجعي</label>
+      <select id="fallback-reference">
+        <option value="0">المخطط الملوّن لآشور</option>
+        <option value="1">خريطة آشور 1914</option>
+        <option value="2">لوحة آشور الشمالية</option>
+      </select>
+      <img id="fallback-map" alt="المخطط المرجعي المختار لآشور">
+      <figcaption><a id="fallback-map-link" download>تنزيل المخطط بحجمه الأصلي</a></figcaption>
+    </figure>
+    <section aria-labelledby="fallback-list-title">
+      <h3 id="fallback-list-title">المعالم الأثرية</h3>
+      <div id="fallback-records"></div>
+    </section>
+  </div>
+</main>
 
 <div id="certainty-legend" hidden>
   <b>كيف تقرأ اليقين؟</b>
@@ -79,11 +141,13 @@
 
 <div id="fabric-note">النسيج السكني: نموذج كثافة احتمالي حول المناطق السكنية الموثقة والشوارع المرسومة، ليس بيوتاً موثقة</div>
 
-<aside id="dir">
+<aside id="dir" class="closed" inert aria-label="دليل المعالم">
   <div class="dir-hd">
-    <b>دليل معالم آشور</b>
-    <button id="dir-close" style="padding:2px 8px;font-size:11.5px">إخفاء</button>
+    <h2>معالم آشور</h2>
+    <button id="dir-close" aria-label="إغلاق دليل المعالم">×</button>
   </div>
+  <label class="sr-only" for="dir-search">ابحث في المعالم</label>
+  <input id="dir-search" type="search" placeholder="ابحث بالاسم أو رمز المعلم" autocomplete="off">
   <div class="filters" id="filters">
     <button data-cat="all" class="on">الكل</button>
     <button data-cat="معبد">معابد</button>
@@ -93,6 +157,7 @@
     <button data-cat="تضاريس">تضاريس ({{GEO_COUNT}})</button>
   </div>
   <div class="dir-list" id="dir-list"></div>
+  <p id="dir-empty" role="status" hidden>لا توجد معالم مطابقة.</p>
 </aside>
 
 <!-- Interactive Archaeological Compass HUD -->
@@ -128,14 +193,20 @@
 
 <div id="hud">
   <span class="scale-bar"><span class="scale-line"></span><span>100 م (مربع شبكة أندريه)</span></span>
-  <span>تقدير المساحة المسوّرة في النموذج ≈ 65 هكتاراً</span>
   <span class="mode-tag" id="hud-mode">إعادة التشكيل (أندريه)</span>
 </div>
 
-<div id="pn"></div>
+<section id="pn" aria-label="بطاقة المعلم" tabindex="-1"></section>
 
 <div id="walk-hud">
-  <span>🚶 <strong>وضع الجولة الراجلة:</strong> تحرك بـ <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · الأسهم لتوجيه النظر · <kbd>Shift</kbd> للركض · اسحب الشاشة للنظر</span>
+  <span class="walk-keyboard">تحرّك بـ <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> واسحب لتوجيه النظر</span>
+  <div id="walk-touch" aria-label="حركة الجولة الراجلة">
+    <button data-walk-key="KeyW" aria-label="التقدّم">↑</button>
+    <button data-walk-key="KeyA" aria-label="التحرّك يساراً">←</button>
+    <button data-walk-key="KeyS" aria-label="التراجع">↓</button>
+    <button data-walk-key="KeyD" aria-label="التحرّك يميناً">→</button>
+  </div>
+  <button id="walk-exit">إنهاء الجولة</button>
 </div>
 
 <div id="modal-bg" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -165,6 +236,9 @@
 </script>
 <script>
 /* MAP_SCRIPT */
+</script>
+<script>
+/* ATLAS_SCRIPT */
 </script>
 </body>
 </html>

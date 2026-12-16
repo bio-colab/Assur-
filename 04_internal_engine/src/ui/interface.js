@@ -137,6 +137,7 @@ const btnSun = document.getElementById("btn-sun");
 function syncSunButton() {
   btnSun.textContent = SUN_PRESETS[UI.sunPreset].label_ar;
   btnSun.classList.toggle("on", UI.sunPreset === "golden");
+  btnSun.setAttribute("aria-pressed", String(UI.sunPreset === "golden"));
 }
 btnSun.addEventListener("click", () => {
   UI.sunPreset = UI.sunPreset === "golden" ? "midday" : "golden";
@@ -148,14 +149,33 @@ syncSunButton();
 // ===== Directory UI & Filtering =====
 const dirEl = document.getElementById("dir");
 const dirList = document.getElementById("dir-list");
+const dirSearch = document.getElementById("dir-search");
+const dirEmpty = document.getElementById("dir-empty");
+
+function normaliseDirectoryText(value) {
+  return value.normalize("NFKD").replace(/[\p{M}ـ]/gu, "").toLocaleLowerCase("ar").trim();
+}
+
+function matchesDirectory(record, terms) {
+  const text = normaliseDirectoryText([record.n, record.code, record.id, record.grid, record.k].join(" "));
+  return terms.every((term) => text.includes(term));
+}
+
+function openDirectoryRecord(select, id) {
+  select(id);
+  if (matchMedia("(max-width: 800px)").matches) setDirectoryOpen(false);
+  pnEl.focus({ preventScroll: true });
+}
 
 function renderDir() {
   syncHistory();
-  dirList.innerHTML = "";
+  const top = dirList.scrollTop;
+  const terms = normaliseDirectoryText(dirSearch.value).split(/\s+/).filter(Boolean);
+  dirList.replaceChildren();
   B.forEach((o) => {
     const visible = UI.activeCat === "all" || UI.activeCat === "تضاريس" || o.cat === UI.activeCat;
 
-    if (UI.activeCat === "تضاريس" || !visible) return;
+    if (UI.activeCat === "تضاريس" || !visible || !matchesDirectory(o, terms)) return;
     const btn = document.createElement("button");
     if (UI.historic && omitted.has(o.id)) btn.title = "خارج العرض التاريخي · يفتح إعادة التشكيل العام";
     btn.className = "dir-item" + (UI.selectedId === o.id ? " active" : "");
@@ -185,11 +205,12 @@ function renderDir() {
       " · " +
       tag +
       "</div>";
-    btn.addEventListener("click", () => selectMonument(o.id));
+    btn.addEventListener("click", () => openDirectoryRecord(selectMonument, o.id));
     dirList.appendChild(btn);
   });
   if (UI.activeCat === "all" || UI.activeCat === "تضاريس") {
     G.forEach((g) => {
+      if (!matchesDirectory(g, terms)) return;
       const btn = document.createElement("button");
       btn.className = "dir-item" + (UI.selectedId === g.id ? " active" : "");
       btn.innerHTML =
@@ -201,11 +222,18 @@ function renderDir() {
         '<div class="d-meta">' +
         esc(g.k) +
         ' · <span style="color:#89c6dc">معلم جغرافي ثابت</span></div>';
-      btn.addEventListener("click", () => selectGeo(g.id));
+      btn.addEventListener("click", () => openDirectoryRecord(selectGeo, g.id));
       dirList.appendChild(btn);
     });
   }
+  dirList.scrollTop = top;
+  dirEmpty.hidden = dirList.childElementCount !== 0;
 }
+
+dirSearch.addEventListener("input", () => {
+  dirList.scrollTop = 0;
+  renderDir();
+});
 
 document.getElementById("filters").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-cat]");
@@ -345,6 +373,7 @@ function selectMonument(id) {
 
   const statusText = o.status === "fixed" ? "سجل عُدّل أثناء المراجعة" : "سجل أُضيف أثناء المراجعة";
   pnEl.style.display = "block";
+  pnEl.scrollTop = 0;
   pnEl.innerHTML =
     '<div class="pn-hd"><h3>' +
     esc(o.n) +
@@ -470,13 +499,23 @@ function selectMonument(id) {
 
 // ===== Controls & Modals =====
 const btnDir = document.getElementById("btn-dir");
+function setDirectoryOpen(open) {
+  dirEl.classList.toggle("closed", !open);
+  dirEl.inert = !open;
+  btnDir.classList.toggle("on", open);
+  btnDir.setAttribute("aria-expanded", String(open));
+}
 btnDir.addEventListener("click", () => {
-  const closed = dirEl.classList.toggle("closed");
-  btnDir.classList.toggle("on", !closed);
+  const open = dirEl.classList.contains("closed");
+  setDirectoryOpen(open);
+  if (open) {
+    if (matchMedia("(pointer: coarse)").matches) document.getElementById("dir-close").focus();
+    else dirSearch.focus();
+  }
 });
 document.getElementById("dir-close").addEventListener("click", () => {
-  dirEl.classList.add("closed");
-  btnDir.classList.remove("on");
+  if (dirEl.contains(document.activeElement)) btnDir.focus();
+  setDirectoryOpen(false);
 });
 
 const btnGrid = document.getElementById("btn-grid");

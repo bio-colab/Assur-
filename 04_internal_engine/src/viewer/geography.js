@@ -75,6 +75,7 @@ function selectGeo(id) {
   }
 
   pnEl.style.display = "block";
+  pnEl.scrollTop = 0;
   pnEl.innerHTML =
     '<div class="pn-hd"><h3>' +
     esc(g.n) +

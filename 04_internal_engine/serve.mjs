@@ -1,14 +1,15 @@
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 const routes = new Map([
-  ["/", "assur-3d-map-verified.html"],
-  ["/assur-3d-map-verified.html", "assur-3d-map-verified.html"],
+  ["/", "01_map_3d/assur-3d-map-verified.html"],
+  ["/assur-3d-map-verified.html", "01_map_3d/assur-3d-map-verified.html"],
+  ["/report.html", "03_research_report/assur-german-excavations-1903-1914.html"],
 ]);
 createServer((req, res) => {
   const name = routes.get(req.url.split("?")[0]);
   if (!name) return res.writeHead(404).end();
   try {
-    const bytes = readFileSync(new URL("../01_map_3d/" + name, import.meta.url));
+    const bytes = readFileSync(new URL("../" + name, import.meta.url));
     res
       .writeHead(200, {
         "Content-Type": "text/html; charset=utf-8",

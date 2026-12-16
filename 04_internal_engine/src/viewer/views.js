@@ -18,6 +18,11 @@ const viewpoints = [
 function releaseView() {
   views.value = "";
 }
+function overviewDistance() {
+  const width = document.documentElement.clientWidth || window.innerWidth || 1;
+  const height = document.documentElement.clientHeight || window.innerHeight || width;
+  return THREE.MathUtils.clamp(175 * height / width, 213, 390);
+}
 function walkElevation(x, z) {
   return approachElevation(x, z);
 }
@@ -34,7 +39,8 @@ views.onchange = () => {
   if (id === "city") {
     th = 0.08;
     ph = 0.78;
-    rd = rdGoal = Math.min(390, Math.max(213, (175 * innerHeight) / innerWidth));
+    rdGoal = overviewDistance();
+    rd = rdGoal;
     tg.set(2, 0, 33);
   } else {
     const entry = objMap[id],
@@ -48,7 +54,14 @@ views.onchange = () => {
       bounds.min.y = Math.max(bounds.min.y, 0);
       box.union(bounds);
     });
-    const sphere = box.getBoundingSphere(new THREE.Sphere());
+    // A historical view can hide the chosen record or all its meshes.
+    // Frame its recorded position instead of inheriting the previous view.
+    const sphere = box.isEmpty()
+      ? new THREE.Sphere(
+        new THREE.Vector3(entry.o.x, getSurfaceElevation(entry.o.x, entry.o.z), entry.o.z),
+        Math.max(entry.o.w, entry.o.d, entry.o.h, 1) / 2,
+      )
+      : box.getBoundingSphere(new THREE.Sphere());
     tg.copy(sphere.center);
     th =
       entry.o.style === "gate" || entry.o.style === "city_gate"
@@ -56,7 +69,8 @@ views.onchange = () => {
         : 0.28;
     ph = id === "tab" ? 1.12 : 0.58;
     const half = THREE.MathUtils.degToRad(cam.fov / 2);
-    rd = rdGoal = (1.1 * sphere.radius) / Math.sin(Math.atan(Math.tan(half) * Math.min(1, cam.aspect)));
+    rdGoal = (1.1 * sphere.radius) / Math.sin(Math.atan(Math.tan(half) * Math.min(1, cam.aspect)));
+    rd = rdGoal;
   }
   targetGoal.copy(tg);
 };

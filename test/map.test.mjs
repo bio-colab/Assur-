@@ -11,7 +11,7 @@ test("Web output matches the complete data projection", () => {
   assert.deepEqual(data, project(kb));
   assert.equal(data.MONUMENTS.length, kb.monuments.length);
   assert.equal(data.GEOGRAPHY.length, kb.geography_and_topography.fixed_features.length);
-  assert.ok(html.includes("دليل المعالم (" + (data.MONUMENTS.length + data.GEOGRAPHY.length) + ")"));
+  assert.ok(html.includes('<span class="atlas-count">' + (data.MONUMENTS.length + data.GEOGRAPHY.length) + "</span>"));
   assert.doesNotMatch(html, /<script src="https?:|__INJECT_|\{\{[A-Z_]+\}\}/);
 });
 test("SAT permits contact and detects penetration", () => {

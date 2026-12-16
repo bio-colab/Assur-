@@ -206,9 +206,10 @@ const dataScript =
   atlas +
   ";";
 const viewerRaw = three + "\n" + js;
-const viewerScript = three + "\n" + minifyJs(js);
-new Script(dataScript + "\n" + viewerScript);
-if (/<\/script/i.test(dataScript + viewerScript)) throw new Error("Unexpected script terminator");
+const viewerScript = three + "\n" + minifyJs(js) + "\n;document.documentElement.dataset.viewer = \"ready\";";
+const atlasScript = minifyJs(read("src/ui/atlas.js"));
+new Script(dataScript + "\n" + viewerScript + "\n" + atlasScript);
+if (/<\/script/i.test(dataScript + viewerScript + atlasScript)) throw new Error("Unexpected script terminator");
 const kb1 = (n) => Math.round(n / 1024) + "KB";
 console.log(
   "Bundles: data", kb1(dataScript.length),
@@ -223,6 +224,7 @@ for (const [token, value] of Object.entries({
   "/* MAP_STYLE */": minifyCss(read("src/map.css")),
   "/* MAP_DATA_SCRIPT */": dataScript,
   "/* MAP_SCRIPT */": viewerScript,
+  "/* ATLAS_SCRIPT */": atlasScript,
 })) {
   if (!html.includes(token)) throw new Error("Missing " + token);
   html = html.replaceAll(token, () => String(value));

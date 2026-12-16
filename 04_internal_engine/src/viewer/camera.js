@@ -18,10 +18,13 @@ let walkPitch = 0.04;
 const keys = {};
 
 window.addEventListener("keydown", (e) => {
-  keys[e.code] = true;
+  if (!e.target.closest?.("input, select, textarea, [contenteditable]")) keys[e.code] = true;
 });
 window.addEventListener("keyup", (e) => {
   keys[e.code] = false;
+});
+window.addEventListener("blur", () => {
+  for (const key of Object.keys(keys)) keys[key] = false;
 });
 
 const btnWalk = document.getElementById("btn-walk");
@@ -42,11 +45,23 @@ function toggleWalkMode(enable) {
     }
     walkPos.y = walkElevation(walkPos.x, walkPos.z) + 0.17;
   } else {
+    for (const key of Object.keys(keys)) keys[key] = false;
     targetGoal.set(walkPos.x, 0, walkPos.z);
     rdGoal = 120;
   }
 }
 btnWalk.addEventListener("click", () => toggleWalkMode());
+document.getElementById("walk-exit").addEventListener("click", () => toggleWalkMode(false));
+for (const button of document.querySelectorAll("[data-walk-key]")) {
+  const key = button.dataset.walkKey;
+  button.addEventListener("pointerdown", (event) => {
+    button.setPointerCapture(event.pointerId);
+    keys[key] = true;
+  });
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    button.addEventListener(type, () => { keys[key] = false; });
+  }
+}
 
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
@@ -82,6 +97,7 @@ window.addEventListener("pointerup", (e) => {
   }
   dn = false;
 });
+window.addEventListener("pointercancel", () => { dn = false; });
 window.addEventListener("pointermove", (e) => {
   if (!dn) return;
   const dx = e.clientX - lx,
@@ -134,7 +150,7 @@ for (const key of ["btn-grid", "btn-compass-3d", "btn-contour"]) document.getEle
 document.getElementById("dir-close").click();
 th = 0.08;
 ph = 0.78;
-rd = rdGoal = Math.min(390, Math.max(213, (175 * innerHeight) / innerWidth));
+rd = rdGoal = overviewDistance();
 tg.set(2, 0, 33);
 targetGoal.copy(tg);
 

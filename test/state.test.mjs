@@ -10,7 +10,7 @@ const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 // together.
 const DEFAULTS = {
   renderMode: "reconstruct",
-  sunPreset: "golden",
+  sunPreset: "midday",
   activeCat: "all",
   selectedId: null,
   showLabels: false,

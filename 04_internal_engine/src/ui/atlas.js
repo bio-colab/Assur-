@@ -106,6 +106,7 @@
     closeMenus();
   });
   byId("btn-walk").addEventListener("click", closeMenus);
+  byId("dr").addEventListener("click", closeMenus);
   byId("atlas-overview").addEventListener("click", () => {
     views.value = "city";
     views.onchange();

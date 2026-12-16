@@ -33,8 +33,7 @@ function selectGeo(id) {
   if (!entry) return;
   const g = entry.o;
   UI.selectedId = id;
-  auto = false;
-  document.getElementById("dr").classList.remove("on");
+  stopFlight();
 
   targetGoal.set(g.x, Math.max(0, getTerrainY(g.x, g.z) * 0.5), g.z);
   rdGoal = Math.max(95, Math.min(rd, 155));

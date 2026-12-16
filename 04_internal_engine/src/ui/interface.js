@@ -102,6 +102,7 @@ const hudMode = document.getElementById("hud-mode");
 function updateModeLabel() {
   hudMode.textContent = UI.isWalkMode
     ? "جولة راجلة (شخص أول)"
+    : flightOn ? "استطلاع بالدرون"
     : UI.historic
       ? "آشور المتأخرة"
       : UI.renderMode === "ruins"
@@ -109,6 +110,7 @@ function updateModeLabel() {
         : "إعادة التشكيل (أندريه)";
 }
 function showGeneral(mode) {
+  stopFlight();
   releaseView();
   UI.historic = false;
   UI.renderMode = mode;
@@ -127,6 +129,7 @@ function showGeneral(mode) {
   if (typeof syncFabric === "function") syncFabric();
   if (typeof syncCity === "function") syncCity();
   if (typeof syncSmoke === "function") syncSmoke();
+  if (UI.isWalkMode) resettleWalker();
   updateModeLabel();
 }
 btnMode.addEventListener("click", () =>
@@ -254,18 +257,12 @@ function selectMonument(id) {
   const o = entry.o;
   if (UI.historic && omitted.has(id)) showGeneral("reconstruct");
   UI.selectedId = id;
-  auto = false;
-  document.getElementById("dr").classList.remove("on");
+  stopFlight();
 
   targetGoal.set(o.x, 0, o.z);
   rdGoal = Math.min(rd, 90);
 
-  if (UI.isWalkMode) {
-    walkPos.set(o.x - 2, 0, o.z + Math.max(3, o.d * 0.6));
-    walkPos.y = getSurfaceElevation(walkPos.x, walkPos.z) + 0.17;
-    walkYaw = Math.atan2(o.x - walkPos.x, o.z - walkPos.z);
-    walkPitch = 0.08;
-  }
+  if (UI.isWalkMode) placeWalker(o);
 
   labels.forEach((l) => l.div.classList.toggle("active", l.o && l.o.id === id));
   renderDir();
@@ -456,11 +453,9 @@ function selectMonument(id) {
     renderImgs();
   });
   document.getElementById("pn-zoom").addEventListener("click", () => {
-    if (UI.isWalkMode) {
-      walkPos.set(o.x - 1, 0, o.z + Math.max(2, o.d * 0.4));
-      walkPos.y = getSurfaceElevation(walkPos.x, walkPos.z) + 0.17;
-      walkYaw = Math.atan2(o.x - walkPos.x, o.z - walkPos.z);
-    } else {
+    if (UI.isWalkMode) placeWalker(o);
+    else {
+      stopFlight();
       targetGoal.set(o.x, 0, o.z);
       rdGoal = 42;
     }
@@ -556,13 +551,13 @@ if (compassBox) {
     if (UI.isWalkMode) {
       walkYaw = Math.PI; // Face True North
       walkPitch = 0.04;
+    } else if (flightOn) {
+      flightYaw = Math.PI;
     } else {
       th = 0; // Face True North
       ph = 0.88;
       targetGoal.set(2, 0, -10);
       rdGoal = Math.min(rd, 140);
-      auto = false;
-      document.getElementById("dr").classList.remove("on");
     }
   });
 }

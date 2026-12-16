@@ -33,8 +33,7 @@ views.onchange = () => {
   if (UI.isWalkMode) toggleWalkMode(false);
   if (UI.activeCat !== "all") document.querySelector('#filters [data-cat="all"]').click();
   document.getElementById("pn-cl")?.click();
-  auto = false;
-  document.getElementById("dr").classList.remove("on");
+  stopFlight();
   views.value = id;
   if (id === "city") {
     th = 0.08;

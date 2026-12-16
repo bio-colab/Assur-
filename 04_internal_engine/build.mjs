@@ -29,6 +29,7 @@ const order = [
   "viewer/atmosphere", // smoke columns [licence], after fabric+city sources
   "viewer/geo",
   "viewer/compare",
+  "viewer/navigation",
   "viewer/camera",
   "ui/inscriptions", // after camera: markers reuse its label machinery
   "ui/deeplink", // last: reads hash, may select a monument and set the era

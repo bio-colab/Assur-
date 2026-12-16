@@ -17,6 +17,91 @@ async function assertEventually(check, message) {
   assert.fail(message);
 }
 
+async function physicalNavigation(browser) {
+  const page = await browser.newPage({ viewport: { width: 960, height: 640 }, offline: true, reducedMotion: "reduce" });
+  try {
+    await page.goto(mapUrl);
+    const results = await page.evaluate(() => {
+      rebuildNavigationGrid();
+      const tab = objMap.tab.o;
+      function walkLine(start, end) {
+        const [x, z] = start;
+        const feet = walkEntry(x, z, approachElevation(x, z) + 0.14);
+        if (!feet) throw Error("No walking surface at " + start.join(","));
+        const initial = feet.y;
+        const length = Math.hypot(end[0] - x, end[1] - z);
+        const steps = Math.ceil(length / 0.014);
+        const dx = (end[0] - x) / steps, dz = (end[1] - z) / steps;
+        let moved = 0;
+        for (let i = 0; i < steps && walkStep(feet, dx, dz); i++) moved++;
+        return {
+          completed: moved === steps, travelled: moved * length / steps,
+          heightChange: feet.y - initial, end: feet.toArray(),
+        };
+      }
+      const gate = walkLine(gateAxis(tab, 2.25), gateAxis(tab, -2.25));
+      const jamb = walkLine(gateAxis(tab, 2.25, 0.31), gateAxis(tab, -2.25, 0.31));
+      const ramp = walkLine(gateAxis(tab, 9.7), gateAxis(tab, 2.1));
+      const stair = buildingStairs[0];
+      const ziggurat = walkLine(gateAxis(stair.o, -(stair.start + stair.run - 0.05)),
+        gateAxis(stair.o, -(stair.start + 0.15)));
+      const north = objMap.mushlalu_gate.o;
+      const landing = walkLine(gateAxis(north, 1.2, -0.9), gateAxis(north, 1.2, -4.8));
+      const river = objMap.tigris_gate.o;
+      const closure = walkLine(gateAxis(river, 1.8), gateAxis(river, -1.8));
+
+      const groundRay = new THREE.Raycaster();
+      const samples = [[-44.65, 1.1], [-100.7, 54.3], [7.4, 12.55]];
+      function surfaceError(mesh) {
+        mesh.updateMatrixWorld();
+        return Math.max(...samples.map(([x, z]) => {
+          groundRay.set(new THREE.Vector3(x, 20, z), new THREE.Vector3(0, -1, 0));
+          return Math.abs(meshGroundHeight(x, z) - groundRay.intersectObject(mesh)[0].point.y);
+        }));
+      }
+      const proceduralError = surfaceError(ground);
+      setDem(true);
+      const demError = surfaceError(demMesh);
+      setDem(false);
+
+      const droneStart = flightFloor(tab.x, tab.z) + 0.5;
+      const nearRoof = new THREE.Vector3(tab.x, droneStart, tab.z);
+      for (let i = 0; i < 40; i++) flightStep(nearRoof, 0, 0, -0.04);
+      const roofClearance = nearRoof.y - flightFloor(tab.x, tab.z);
+
+      startFlight();
+      const hoverStart = flightPosition.clone();
+      updateFlight(0.06);
+      const hoverDrift = flightPosition.distanceTo(hoverStart);
+      keys.KeyE = true;
+      keys.KeyW = true;
+      for (let i = 0; i < 45; i++) updateFlight(1 / 60);
+      const flown = Math.hypot(flightPosition.x - hoverStart.x, flightPosition.z - hoverStart.z);
+      const gained = flightPosition.y - hoverStart.y;
+      stopFlight(true);
+
+      return {
+        gate, jamb, ramp, ziggurat, landing, closure,
+        proceduralError, demError, roofClearance, hoverDrift, flown, gained,
+        moat: moatIncision(-39.71, 7.84),
+      };
+    });
+    assert.equal(results.gate.completed, true, JSON.stringify(results.gate));
+    assert.ok(!results.jamb.completed && results.jamb.travelled < 2, JSON.stringify(results.jamb));
+    assert.ok(results.ramp.completed && results.ramp.heightChange > 0.5, JSON.stringify(results.ramp));
+    assert.ok(results.ziggurat.completed && results.ziggurat.heightChange > 2, JSON.stringify(results.ziggurat));
+    assert.ok(!results.landing.completed && results.landing.travelled > 3 &&
+      results.landing.end[1] > 0.25 && results.landing.end[1] < 0.4, JSON.stringify(results.landing));
+    assert.ok(!results.closure.completed && results.closure.travelled < 2, JSON.stringify(results.closure));
+    assert.ok(results.proceduralError < 0.0001 && results.demError < 0.0001, JSON.stringify(results));
+    assert.ok(Math.abs(results.roofClearance) < 0.0001 && results.hoverDrift < 0.0001, JSON.stringify(results));
+    assert.ok(results.flown > 0.4 && results.gained > 0.25 && results.moat > 0.2, JSON.stringify(results));
+    console.log("Physical navigation passed: gate, jamb, ramp, two stairs, water, DEM and drone clearance");
+  } finally {
+    await page.close();
+  }
+}
+
 async function atlasNavigation(browser, errors) {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
@@ -47,6 +132,8 @@ async function atlasNavigation(browser, errors) {
     await page.click("#atlas-layers summary");
     assert.equal(await page.locator("#atlas-layers").getAttribute("open"), "");
     assert.equal(await page.locator("#era-range").isVisible(), false);
+    await page.click("#atlas-travel summary");
+    assert.equal(await page.locator("#atlas-layers").getAttribute("open"), null);
     await page.click("#btn-walk");
     assert.equal(await page.locator("#walk-touch").isVisible(), true);
     const startingPosition = await page.evaluate(() => [walkPos.x, walkPos.z]);
@@ -63,6 +150,22 @@ async function atlasNavigation(browser, errors) {
     assert.equal(await page.evaluate(() => keys.KeyW), false);
     await page.click("#walk-exit");
     assert.equal(await page.locator("#walk-touch").isVisible(), false);
+    await page.click("#atlas-travel summary");
+    await page.click("#dr");
+    assert.equal(await page.locator("#flight-touch").isVisible(), true);
+    const takeoffHeight = await page.evaluate(() => flightPosition.y);
+    await page.locator('[data-flight-key="KeyE"]').hover();
+    await page.mouse.down();
+    try {
+      await assertEventually(() => page.evaluate((height) => flightPosition.y > height + 0.01, takeoffHeight),
+        "holding the ascend control should raise the drone");
+    } finally {
+      await page.mouse.up();
+    }
+    assert.equal(await page.evaluate(() => keys.KeyE), false);
+    await page.click("#flight-exit");
+    assert.equal(await page.locator("#flight-touch").isVisible(), false);
+
     await page.click("#btn-compare");
     assert.equal(await page.locator("#sheet").isVisible(), true);
     await page.click("#end-comparison");
@@ -489,6 +592,7 @@ async function smoke() {
       JSON.stringify(result.map((ok, i) => (ok ? null : i)).filter((i) => i !== null)),
     );
     console.log("Offline Chrome checks passed:", result.length);
+    await physicalNavigation(browser);
     await atlasNavigation(browser, errors);
     assert.deepEqual(errors, []);
     console.log("Mobile atlas controls passed");

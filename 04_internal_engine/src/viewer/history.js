@@ -126,20 +126,41 @@ for (const [id, plan] of Object.entries(PLAN.plans)) {
     }
   }
 }
-for (const path of PLAN.street)
-  traceStroke(
-    historicLayer,
-    path.map((p, i) =>
-      path === PLAN.street[1] && i === path.length - 1
-        ? gateAxis(objMap.west_gate.o, -1.08)
-        : mapPoint(p),
-    ),
-    0.52,
-    0.035,
-    roadFinish,
-    null,
-    1.65,
-  );
+// Drape the plan's route over the topography, leaving the mapped centreline intact.
+function addHistoricStreet(points) {
+  const positions = [], indices = [];
+  let previous = null;
+  for (let i = 1; i < points.length; i++) {
+    const [x, z] = points[i - 1], [u, v] = points[i];
+    const length = Math.hypot(u - x, v - z);
+    if (length < 0.001) continue;
+    const count = Math.ceil(length / 0.55);
+    const dx = (v - z) * 0.26 / length, dz = (x - u) * 0.26 / length;
+    for (let j = 0; j <= count; j++) {
+      const t = j / count, cx = x + t * (u - x), cz = z + t * (v - z);
+      const next = positions.length / 3;
+      for (const side of [-1, 1]) {
+        const px = cx + dx * side, pz = cz + dz * side;
+        positions.push(px, approachElevation(px, pz) + 0.024, pz);
+      }
+      if (previous !== null) indices.push(previous, next, previous + 1, previous + 1, next, next + 1);
+      previous = next;
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  const street = new THREE.Mesh(geo, roadFinish);
+  street.receiveShadow = true;
+  historicLayer.add(street);
+}
+for (const path of PLAN.street) {
+  addHistoricStreet(path.map((p, i) =>
+    path === PLAN.street[1] && i === path.length - 1
+      ? gateAxis(objMap.west_gate.o, -1.08)
+      : mapPoint(p)));
+}
 const house = PLAN.privateHouse.map((p) => mapPoint(p));
 const [ha, hb] = [house[3], house[4]];
 const jamb = (t) => ha.map((x, i) => x + (hb[i] - x) * t);
@@ -153,6 +174,7 @@ function syncRoofs() {
   for (const roof of inferredRoofs) roof.visible = UI.roofsOn;
   roofControl.textContent = UI.roofsOn ? "إخفاء الأسقف التقديرية" : "إظهار الأسقف التقديرية";
   roofControl.setAttribute("aria-pressed", String(UI.roofsOn));
+  if (UI.isWalkMode) resettleWalker();
 }
 roofControl.onclick = () => {
   UI.roofsOn = !UI.roofsOn;
@@ -180,6 +202,7 @@ function syncHistory() {
 }
 function enterHistory() {
   if (UI.isWalkMode) toggleWalkMode(false);
+  stopFlight();
   document.getElementById("pn-cl")?.click();
   document.querySelector('#filters [data-cat="all"]').click();
   releaseView();

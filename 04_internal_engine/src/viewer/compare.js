@@ -64,6 +64,7 @@ function zoomAt(f, x = innerWidth / 2, y = innerHeight / 2) {
 }
 byID("btn-compare").onclick = () => {
   if (UI.isWalkMode) toggleWalkMode(false);
+  stopFlight();
   releaseView();
   UI.comparing = true;
   comparison.hidden = false;

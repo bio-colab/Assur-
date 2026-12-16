@@ -6,7 +6,7 @@
    through UI.<name> so the whole interface state is visible in one place.
 
    Engine internals deliberately stay local to their files and are NOT UI
-   state: camera kinematics (th, auto, walkYaw, walkPitch in camera.js)
+   state: camera kinematics (overview, walking and flight angles in camera.js)
    and the DEM mesh handle (demMesh in geo.js).
    ========================================================================== */
 const UI = {

@@ -60,5 +60,6 @@ function setDem(on) {
   } else {
     applyEra();
   }
+  if (UI.isWalkMode) resettleWalker();
 }
 demButton.addEventListener("click", () => setDem(!UI.demOn));

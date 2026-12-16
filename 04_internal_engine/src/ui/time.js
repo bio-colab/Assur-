@@ -26,6 +26,7 @@ function applyEra() {
   if (typeof updateDeepLink === "function") updateDeepLink();
   syncPhaseRings();
   renderDir();
+  if (UI.isWalkMode) resettleWalker();
 }
 eraRange.addEventListener("input", applyEra);
 

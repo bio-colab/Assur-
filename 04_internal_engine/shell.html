@@ -66,6 +66,17 @@
     </div>
   </details>
   <button id="btn-compare">الخرائط</button>
+  <details id="atlas-travel">
+    <summary>التنقّل</summary>
+    <div class="atlas-popover">
+      <h2>اختر طريقة الاستكشاف</h2>
+      <div class="atlas-options">
+          <button id="btn-walk" class="mode-btn" aria-pressed="false">جولة راجلة</button>
+          <button id="dr" aria-pressed="false">قيادة الدرون</button>
+      </div>
+      <p>امشِ عبر الممرات أو قُد الدرون لتحرّك الكاميرا وتغيّر ارتفاعها.</p>
+    </div>
+  </details>
   <details id="atlas-layers">
     <summary>العرض</summary>
     <div class="atlas-popover">
@@ -74,8 +85,6 @@
         <div class="atlas-options">
           <button id="btn-history">آشور المتأخرة</button>
           <button id="btn-mode" class="mode-btn">النمط: إعادة التشكيل الآشوري</button>
-          <button id="btn-walk" class="mode-btn">جولة راجلة</button>
-          <button id="dr">طيران درون</button>
           <button id="btn-sun" aria-pressed="false" title="التبديل بين ضوء الظهيرة وإضاءة الساعة الذهبية التفسيرية">الإضاءة: الظهيرة</button>
           <select id="map-view" aria-label="زوايا المشاهدة"><option value="">زوايا المشاهدة</option></select>
         </div>
@@ -209,6 +218,20 @@
   <button id="walk-exit">إنهاء الجولة</button>
 </div>
 
+<div id="flight-hud" aria-label="التحكم بالدرون">
+  <div class="flight-readout"><strong>الدرون</strong><output id="flight-altitude" aria-label="الارتفاع التقريبي"></output></div>
+  <span class="walk-keyboard"><kbd>W A S D</kbd> للتحرّك · <kbd>Q</kbd> للنزول · <kbd>E</kbd> للصعود · اسحب لتوجيه الكاميرا</span>
+  <div id="flight-touch" aria-label="حركة الدرون">
+    <button data-flight-key="KeyW" aria-label="التقدّم">↑</button>
+    <button data-flight-key="KeyA" aria-label="التحرّك يساراً">←</button>
+    <button data-flight-key="KeyS" aria-label="التراجع">↓</button>
+    <button data-flight-key="KeyD" aria-label="التحرّك يميناً">→</button>
+    <button data-flight-key="KeyQ" aria-label="النزول">−</button>
+    <button data-flight-key="KeyE" aria-label="الصعود">+</button>
+  </div>
+  <button id="flight-exit">إنهاء الطيران</button>
+</div>
+
 <div id="modal-bg" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div class="modal">
     <div class="modal-hd">
@@ -224,7 +247,8 @@
         <li><strong>زوايا المشاهدة</strong> تقرّب الكاميرا إلى المعلم في العرض الحالي. اسحب لتغيير زاوية النظر أو اختر المدينة كاملة للعودة.</li>
         <li><strong>إعادة التشكيل</strong> تبني الكتل من أبعاد المعالم وموادها. اخترها ثم اضغط الزر نفسه لعرض <strong>الأطلال</strong>. تحاكي الخامات البرمجية المظهر، ولا تعرض صوراً فضائية مباشرة.</li>
         <li><strong>الشبكة</strong> طول ضلع المربع 100 متر. يزداد x شرقاً وz جنوباً وy صعوداً. يفحص البناء مركز المعلم بهامش 35 متراً حول نطاقه، ولا يحدّد هذا الهامش دقة التنقيب.</li>
-        <li><strong>الجولة</strong> اسحب لتدوير المنظر واستخدم عجلة الفأرة للتقريب. في وضع المشي تحرّك بمفاتيح <bdi>W A S D</bdi> ووجّه النظر بالأسهم أو بالسحب. اضغط زر الجولة مجدداً للخروج.</li>
+        <li><strong>الجولة</strong> اسحب لتدوير المنظر واستخدم عجلة الفأرة للتقريب. في وضع المشي تحرّك بمفاتيح <bdi>W A S D</bdi> ووجّه النظر بالأسهم أو بالسحب. يمكنك استخدام أسهم اللمس على الهاتف. اضغط «إنهاء الجولة» للخروج.</li>
+        <li><strong>الدرون</strong> استخدم <bdi>W A S D</bdi> للتحرّك و<bdi>Q / E</bdi> لتغيير الارتفاع. اسحب لتوجيه الكاميرا. الارتفاع المعروض فوق سطح النموذج.</li>
       </ul>
     </div>
   </div>

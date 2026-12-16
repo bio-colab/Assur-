@@ -640,17 +640,25 @@ async function smoke() {
     // denser puffs; count actually-visible sprites and their height.
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => { rd = rdGoal = 390; });
-    await page.waitForTimeout(600);
-    result.push(
-      ...(await page.evaluate(() => {
+    // Poll, don't fixed-sleep: the scale only updates inside a render
+    // frame (updateSmoke), and a SwiftShader frame after a viewport
+    // resize can take longer than any fixed wait in CI — 600 ms was
+    // not enough there (browser job failed in 20 s on 1.29.1 while
+    // the same assertions are arithmetically guaranteed once a frame
+    // runs at rd 390). Same thresholds, just wait for the frame.
+    let smokeSample = null;
+    await assertEventually(async () => {
+      smokeSample = await page.evaluate(() => {
         const vis = smokeSprites.filter((sp) => sp.visible && smokeGroup.visible);
         return [
           vis.length >= 40,
           vis.every((sp) => sp.scale.y >= 4 && sp.scale.x >= 2),
           vis.every((sp) => sp.material.opacity >= 0.5),
         ];
-      })),
-    );
+      }).catch(() => null);
+      return !!smokeSample && smokeSample.every(Boolean);
+    }, "smoke should reach portrait scale after real frames at rd 390", 30000);
+    result.push(...smokeSample);
     // 1.29.1: yellow-orange must actually be in the glazed texture —
     // sample its pixels (rules + rosette petals + centre), not just
     // trust the drawing code. Was mip-averaged away at 9/128 rows.

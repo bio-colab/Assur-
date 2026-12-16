@@ -220,6 +220,25 @@ async function smoke() {
       );
       click("#btn-certainty");
       checks.push(!UI.certaintyOn && provMesh.material === provOrig);
+      // Housing fabric: probability density model, on by default, hidden
+      // by certainty view, era-aware per anchoring zone.
+      checks.push(UI.fabricOn && fabricGroup.visible && FABRIC.blocks.length >= 100);
+      click("#btn-fabric");
+      checks.push(!UI.fabricOn && !fabricGroup.visible);
+      click("#btn-fabric");
+      checks.push(UI.fabricOn && fabricGroup.visible);
+      click("#btn-certainty");
+      checks.push(UI.certaintyOn && !fabricGroup.visible);
+      click("#btn-certainty");
+      checks.push(!UI.certaintyOn && fabricGroup.visible);
+      eraRange.value = "1"; // Early Dynastic: no anchored housing zone yet
+      eraRange.dispatchEvent(new Event("input"));
+      checks.push([...fabricZoneMeshes.values()].every((m) => !m.visible));
+      eraRange.value = "5"; // Neo-Assyrian empire: east quarter (N4) shows
+      eraRange.dispatchEvent(new Event("input"));
+      checks.push(fabricZoneMeshes.get("east_quarter").visible);
+      eraRange.value = "0";
+      eraRange.dispatchEvent(new Event("input"));
       // Real terrain: DEM mesh replaces procedural ground and restores.
       click("#btn-dem");
       checks.push(UI.demOn && demMesh && demMesh.visible && !ground.visible && !mound.visible);

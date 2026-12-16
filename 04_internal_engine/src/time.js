@@ -19,6 +19,7 @@ function applyEra() {
       era.name_ar + " · " + era.range_ar + " · يظهر " + shown + " معلماً يؤرخ سجله وجوداً فيه";
   }
   syncHistory();
+  if (typeof syncFabric === "function") syncFabric();
   syncPhaseRings();
   renderDir();
 }
@@ -76,6 +77,7 @@ const certaintyMats = {
 };
 function setCertainty(on) {
   UI.certaintyOn = on;
+  if (typeof syncFabric === "function") syncFabric(); // probability leaves certainty view
   certaintyButton.classList.toggle("on", on);
   certaintyButton.setAttribute("aria-pressed", String(on));
   certaintyLegend.hidden = !on;

@@ -22,6 +22,7 @@ const DEFAULTS = {
   comparing: false,
   showingAllGateRoutes: false,
   isWalkMode: false,
+  fabricOn: true,
 };
 
 test("state.js is first in build order", () => {

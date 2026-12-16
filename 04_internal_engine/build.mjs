@@ -22,6 +22,7 @@ const order = [
   "views",
   "history",
   "time",
+  "fabric", // after time: era/certainty hooks call syncFabric
   "geo",
   "compare",
   "camera",
@@ -57,6 +58,34 @@ const georef = JSON.parse(read("../02_knowledge_base/georeference.json"));
 const dem = JSON.parse(read("../02_knowledge_base/dem.json"));
 if (dem.elevations_m.length !== 171 || dem.elevations_m.some((r) => r.length !== 171))
   throw new Error("DEM grid must be 171x171");
+const fabric = JSON.parse(read("../02_knowledge_base/fabric.json"));
+{
+  // Fabric is a probability density model; build enforces its declared
+  // bounds so it can never silently become precise-looking invention.
+  const zoneIds = new Set(fabric.zones.map((z) => z.id));
+  const recordIds = new Set(kb.monuments.map((m) => m.id));
+  if (!(fabric.blocks.length >= 100 && fabric.blocks.length <= 2000))
+    throw new Error("fabric block count out of declared bounds");
+  for (const z of fabric.zones)
+    for (const id of z.basis)
+      if (!recordIds.has(id)) throw new Error("fabric zone basis unknown record " + id);
+  for (const b of fabric.blocks) {
+    if (!zoneIds.has(b.zone)) throw new Error("fabric block unknown zone " + b.zone);
+    if (!(b.h >= 0.35 && b.h <= 0.75)) throw new Error("fabric height out of declared range");
+    if (!(b.w >= 0.9 && b.w <= 1.8 && b.d >= 0.8 && b.d <= 1.5))
+      throw new Error("fabric footprint out of declared range");
+    for (const m of kb.monuments) {
+      const dx = b.x - m.coordinates_engine_1u_10m.x;
+      const dz = b.z - m.coordinates_engine_1u_10m.z;
+      const rot = (-m.geometry_and_orientation.azimuth_deg * Math.PI) / 180;
+      const lx = dx * Math.cos(-rot) - dz * Math.sin(-rot);
+      const lz = dx * Math.sin(-rot) + dz * Math.cos(-rot);
+      if (Math.abs(lx) < m.dimensions_meters.width_m / 20 + 0.8 &&
+          Math.abs(lz) < m.dimensions_meters.depth_m / 20 + 0.8)
+        throw new Error("fabric block inside monument footprint+margin: " + m.id);
+    }
+  }
+}
 const reg = JSON.parse(read("../02_knowledge_base/registration.json"));
 const plan = JSON.parse(read("../02_knowledge_base/historical-plan.json"));
 const rasters = ["ashur-map@2x.jpg", "abb-10_big.png", "assur-nord.png"].map((name, i) => {
@@ -73,7 +102,7 @@ const rasters = ["ashur-map@2x.jpg", "abb-10_big.png", "assur-nord.png"].map((na
   }
   return "data:image/" + ["jpeg", "png", "webp"][i] + ";base64," + b64;
 });
-const atlas = JSON.stringify({ REG: reg, PLAN: plan, RASTERS: rasters, CHRONO: chrono, GEOREF: georef, DEM: dem, CLAIMS: claims, PHASES: phases }).replaceAll("<", "\\u003c");
+const atlas = JSON.stringify({ REG: reg, PLAN: plan, RASTERS: rasters, CHRONO: chrono, GEOREF: georef, DEM: dem, CLAIMS: claims, PHASES: phases, FABRIC: fabric }).replaceAll("<", "\\u003c");
 const three = bundleThree(
   read("vendor/three.core.min.js"),
   read("vendor/three.module.min.js"),
@@ -83,7 +112,7 @@ const script =
   "\nconst DATA = " +
   JSON.stringify(data).replaceAll("<", "\\u003c") +
   ";\n" +
-  "const {REG,PLAN,RASTERS,CHRONO,GEOREF,DEM,CLAIMS,PHASES}=" +
+  "const {REG,PLAN,RASTERS,CHRONO,GEOREF,DEM,CLAIMS,PHASES,FABRIC}=" +
   atlas +
   ";\n" +
   js;

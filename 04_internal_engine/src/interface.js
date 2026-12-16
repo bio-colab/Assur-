@@ -63,6 +63,7 @@ function showGeneral(mode) {
   btnMode.textContent = isRuins ? "النمط: الأطلال التقريبية" : "النمط: إعادة التشكيل الآشوري";
   btnMode.classList.toggle("ruins", isRuins);
   renderDir();
+  if (typeof syncFabric === "function") syncFabric();
   updateModeLabel();
 }
 btnMode.addEventListener("click", () =>

@@ -23,4 +23,5 @@ const UI = {
   comparing: false, // reference-map comparison mode
   showingAllGateRoutes: false, // all gate routes drawn at once
   isWalkMode: false, // first-person walk mode
+  fabricOn: true, // probabilistic housing fabric (density model, not documented houses)
 };

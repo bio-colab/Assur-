@@ -7,11 +7,23 @@
 | التغيير | المصدر | ما يلزم مراجعته معه |
 |---|---|---|
 | اسم، نص، درجة ثقة، قياس أو إحداثي | [قاعدة المعرفة](02_knowledge_base/assur-knowledge-base.json) | [تحويل البيانات](04_internal_engine/data.mjs) والبطاقة وموضع المجسّم |
-| زوايا المشاهدة | [تأطير المعالم](04_internal_engine/src/views.js) | [التحكم بالكاميرا](04_internal_engine/src/camera.js) |
-| واجهة ودليل القراءة | [قالب الصفحة](04_internal_engine/shell.html) و[التنسيق](04_internal_engine/src/map.css) | [التحكم والبطاقات](04_internal_engine/src/interface.js) و[الكاميرا](04_internal_engine/src/camera.js) |
-| معمار وتضاريس | [المباني](04_internal_engine/src/monuments.js) و[التضاريس](04_internal_engine/src/terrain.js) | [المواد](04_internal_engine/src/materials.js) و[الألوان](04_internal_engine/colors.mjs) |
+| زوايا المشاهدة | [تأطير المعالم](04_internal_engine/src/viewer/views.js) | [التحكم بالكاميرا](04_internal_engine/src/viewer/camera.js) |
+| واجهة ودليل القراءة | [قالب الصفحة](04_internal_engine/shell.html) و[التنسيق](04_internal_engine/src/map.css) | [التحكم والبطاقات](04_internal_engine/src/ui/interface.js) و[الكاميرا](04_internal_engine/src/viewer/camera.js) |
+| معمار وتضاريس | [المباني](04_internal_engine/src/viewer/monuments.js) و[التضاريس](04_internal_engine/src/viewer/terrain.js) | [المواد](04_internal_engine/src/viewer/materials.js) و[الألوان](04_internal_engine/colors.mjs) |
 | قواعد هندسية | [المدقّق](04_internal_engine/validate.mjs) | قواعد `REV` في قاعدة المعرفة وحالات الرفض في [الاختبارات](test/) |
 | نص بحثي أو إحالة | [التقرير المستقل](03_research_report/assur-german-excavations-1903-1914.html) | النص المقابل في قاعدة المعرفة ورقم المصدر وفهرس التقرير |
+
+## المعمارية: فصل البيانات عن العرض (1.23.0)
+
+| الطبقة | المجلد | القاعدة |
+|---|---|---|
+| البيانات | `04_internal_engine/src/data/` | loader مستقل نقي: لا DOM ولا THREE؛ يحوّل JSON الخام إلى نموذج مفهرس `DATA_MODEL` |
+| المخططات | `04_internal_engine/src/schema/` + `02_knowledge_base/*.schema.json` | عقد JSON موثق يُفرض عند البناء (قاعدة المعرفة، اللقى، النقوش، النسيج، التسلسل الزمني) |
+| العرض | `04_internal_engine/src/viewer/` | مشهد Three.js: لا يقرأ JSON خاماً، يستهلك النموذج |
+| الواجهة | `04_internal_engine/src/ui/` | حالة وربط فقط: بطاقات، زمن، نقوش، روابط عميقة |
+| التصدير | `04_internal_engine/src/export/` | GeoJSON وglTF تخطيطي حتميان |
+
+الناتج يبقى ملف HTML واحداً مكتملاً بذاته يعمل من `file://`: الحزم مقسمة منطقياً إلى كتلتين مضمّنتين (بيانات/عرض) لا ملفات منفصلة، لأن القطع الفيزيائية تكسر التحميل المحلي. البناء يصغّر JS/CSS بتحويل محافظ بلا تبعيات (حذف تعليقات وفراغات، دون إعادة تسمية أو دمج أسطر) ويطبع أحجام الحزم. LOD: عند بعد الكاميرا ≥110 وحدات يختفي النسيج السكني والتسميات العادية وتبقى علامات النقوش. ضغط DRACO مؤجل بصراحة: مشفّره (wasm/native) غير متاح دون اتصال في بيئة البناء، والـglTF الحالي صناديق تخطيطية صغيرة أصلاً؛ لا يُدّعى ضغط غير منفذ.
 
 ## مسار البناء
 

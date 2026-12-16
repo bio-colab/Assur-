@@ -1,7 +1,8 @@
 import { readFileSync, writeFileSync, renameSync } from "node:fs";
 import { Script } from "node:vm";
 import { project } from "./data.mjs";
-import { validateSchema } from "./schema.mjs";
+import { validateSchema } from "./src/schema/schema.mjs";
+import { minifyJs, minifyCss } from "./src/schema/minify.mjs";
 import { bundleThree } from "./bundle-three.mjs";
 const file = (name) => new URL(name, import.meta.url);
 const read = (name) => readFileSync(file(name), "utf8").replace(/\r\n/g, "\n");
@@ -9,30 +10,32 @@ const kb = JSON.parse(read("../02_knowledge_base/assur-knowledge-base.json"));
 validateSchema(kb, JSON.parse(read("../02_knowledge_base/assur-knowledge-base.schema.json")));
 const data = project(kb);
 const order = [
-  "state", // UI state first: everything below may read UI.* at init
-  "scene",
-  "materials",
-  "terrain",
-  "facades",
-  "compass",
-  "routes",
-  "monuments",
-  "geography",
-  "interface",
-  "views",
-  "history",
-  "time",
-  "fabric", // after time: era/certainty hooks call syncFabric
-  "geo",
-  "compare",
-  "camera",
-  "inscriptions", // after camera: markers reuse its label machinery
-  "deeplink", // last: reads hash, may select a monument and set the era
+  "ui/state", // UI state first: everything below may read UI.* at init
+  "data/loader", // pure data model (no DOM/THREE) before viewer/ui
+  "viewer/scene",
+  "viewer/materials",
+  "viewer/terrain",
+  "viewer/facades",
+  "viewer/compass",
+  "viewer/routes",
+  "viewer/monuments",
+  "viewer/geography",
+  "ui/interface",
+  "viewer/views",
+  "viewer/history",
+  "ui/time",
+  "viewer/fabric", // after time: era/certainty hooks call syncFabric
+  "viewer/geo",
+  "viewer/compare",
+  "viewer/camera",
+  "ui/inscriptions", // after camera: markers reuse its label machinery
+  "ui/deeplink", // last: reads hash, may select a monument and set the era
 ];
 const js = order.map((name) => read("src/" + name + ".js")).join("\n;\n");
 for (const [, key] of js.matchAll(/\bDATA\.(\w+)/g))
   if (!Object.hasOwn(data, key)) throw new Error("Unknown DATA." + key);
 const chrono = JSON.parse(read("../02_knowledge_base/chronology.json"));
+validateSchema(chrono, JSON.parse(read("../02_knowledge_base/chronology.schema.json")));
 for (const m of kb.monuments) {
   const span = chrono.monuments[m.id];
   if (!span || !(span.from >= 0 && span.from <= span.to && span.to < chrono.eras.length))
@@ -61,6 +64,7 @@ const dem = JSON.parse(read("../02_knowledge_base/dem.json"));
 if (dem.elevations_m.length !== 171 || dem.elevations_m.some((r) => r.length !== 171))
   throw new Error("DEM grid must be 171x171");
 const fabric = JSON.parse(read("../02_knowledge_base/fabric.json"));
+validateSchema(fabric, JSON.parse(read("../02_knowledge_base/fabric.schema.json")));
 {
   // Fabric is a probability density model; build enforces its declared
   // bounds so it can never silently become precise-looking invention.
@@ -89,6 +93,7 @@ const fabric = JSON.parse(read("../02_knowledge_base/fabric.json"));
   }
 }
 const finds = JSON.parse(read("../02_knowledge_base/finds.json"));
+validateSchema(finds, JSON.parse(read("../02_knowledge_base/finds.schema.json")));
 {
   // Finds/texts linked to place: entries exist only where a monument
   // record documents them; links only to verified external hosts.
@@ -112,6 +117,7 @@ const finds = JSON.parse(read("../02_knowledge_base/finds.json"));
   }
 }
 const inscriptions = JSON.parse(read("../02_knowledge_base/inscriptions.json"));
+validateSchema(inscriptions, JSON.parse(read("../02_knowledge_base/inscriptions.schema.json")));
 {
   // Royal inscriptions: only kings/dates the monument record itself
   // names; RINAP links only for its 744-609 BC scope (era 4 here).
@@ -156,24 +162,34 @@ const three = bundleThree(
   read("vendor/three.core.min.js"),
   read("vendor/three.module.min.js"),
 );
-const script =
-  three +
-  "\nconst DATA = " +
+// Bundle split (logical, inline): a data bundle and a viewer bundle as
+// separate inline script blocks. Physical chunk files are NOT used:
+// they would break file:// (module/CORS) and the single-file invariant.
+const dataScript =
+  "const DATA = " +
   JSON.stringify(data).replaceAll("<", "\\u003c") +
   ";\n" +
   "const {REG,PLAN,RASTERS,CHRONO,GEOREF,DEM,CLAIMS,PHASES,FABRIC,FINDS,INSCRIPTIONS,VERSIONS}=" +
   atlas +
-  ";\n" +
-  js;
-new Script(script);
-if (/<\/script/i.test(script)) throw new Error("Unexpected script terminator");
+  ";";
+const viewerRaw = three + "\n" + js;
+const viewerScript = three + "\n" + minifyJs(js);
+new Script(dataScript + "\n" + viewerScript);
+if (/<\/script/i.test(dataScript + viewerScript)) throw new Error("Unexpected script terminator");
+const kb1 = (n) => Math.round(n / 1024) + "KB";
+console.log(
+  "Bundles: data", kb1(dataScript.length),
+  "| viewer", kb1(viewerScript.length),
+  "(minify saved", kb1(viewerRaw.length - viewerScript.length) + ")",
+);
 let html = read("shell.html");
 for (const [token, value] of Object.entries({
   "{{TOTAL}}": data.MONUMENTS.length + data.GEOGRAPHY.length,
   "{{COUNT}}": data.MONUMENTS.length,
   "{{GEO_COUNT}}": data.GEOGRAPHY.length,
-  "/* MAP_STYLE */": read("src/map.css"),
-  "/* MAP_SCRIPT */": script,
+  "/* MAP_STYLE */": minifyCss(read("src/map.css")),
+  "/* MAP_DATA_SCRIPT */": dataScript,
+  "/* MAP_SCRIPT */": viewerScript,
 })) {
   if (!html.includes(token)) throw new Error("Missing " + token);
   html = html.replaceAll(token, () => String(value));

@@ -300,6 +300,7 @@ async function smoke() {
       return checks;
     });
     // Deep link: hash load opens the monument card and sets the era.
+    await page.goto("about:blank");
     await page.goto(
       pathToFileURL(resolve(__dirname, "../01_map_3d/assur-3d-map-verified.html")).href +
         "#monument=n4&era=4",
